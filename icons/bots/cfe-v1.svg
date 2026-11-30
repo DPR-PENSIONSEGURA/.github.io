@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Bot CFE: recibos de electricidad</title>
+  <defs>
+    <linearGradient id="bg" x1="20" y1="12" x2="143" y2="149" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF5D9"/><stop offset="1" stop-color="#FFDF9B"/></linearGradient>
+    <linearGradient id="paper" x1="45" y1="29" x2="108" y2="130" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF"/><stop offset="1" stop-color="#FFF9EB"/></linearGradient>
+    <linearGradient id="bolt" x1="67" y1="43" x2="93" y2="94" gradientUnits="userSpaceOnUse"><stop stop-color="#FFC34A"/><stop offset="1" stop-color="#ED8A20"/></linearGradient>
+    <linearGradient id="badge" x1="105" y1="100" x2="133" y2="131" gradientUnits="userSpaceOnUse"><stop stop-color="#6855AA"/><stop offset="1" stop-color="#30275F"/></linearGradient>
+  </defs>
+  <rect x="8" y="8" width="144" height="144" rx="38" fill="url(#bg)"/>
+  <circle cx="127" cy="39" r="25" fill="#FFF" opacity=".33"/>
+  <circle cx="26" cy="126" r="29" fill="#F3AF45" opacity=".18"/>
+  <ellipse cx="82" cy="130" rx="40" ry="7" fill="#A36317" opacity=".14"/>
+  <path d="M44 38C44 32 48 28 54 28H99L120 49V120C120 126 116 130 110 130H54C48 130 44 126 44 120V38Z" fill="#E9B967" opacity=".25" transform="translate(0 3)"/>
+  <path d="M40 36C40 30 44 26 50 26H97L118 47V118C118 124 114 128 108 128H50C44 128 40 124 40 118V36Z" fill="url(#paper)"/>
+  <path d="M97 26V40C97 45 99 47 104 47H118L97 26Z" fill="#FFE7B5"/>
+  <path d="M84 43L61 75C60 77 61 79 64 79H76L72 96L98 63C99 61 98 59 95 59H82L87 45C88 42 86 41 84 43Z" fill="url(#bolt)"/>
+  <path d="M54 105H91M54 114H78" stroke="#DFD3BC" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="119" cy="116" r="23" fill="#FFF"/>
+  <circle cx="119" cy="116" r="18" fill="url(#badge)"/>
+  <path d="M112 115V122M117 115V122M123 115V122M128 115V122M111 110H127" stroke="#FFF" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M28 48V56M24 52H32" stroke="#D9A24A" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="132" cy="78" r="3" fill="#D9A24A" opacity=".65"/>
+</svg>

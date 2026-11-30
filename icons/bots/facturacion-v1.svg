@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Asistente de facturación: tickets y facturas verificadas</title>
+  <defs>
+    <linearGradient id="bg" x1="16" y1="13" x2="145" y2="149" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF0E7"/><stop offset="1" stop-color="#FFD2BD"/></linearGradient>
+    <linearGradient id="paper" x1="47" y1="29" x2="102" y2="132" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF"/><stop offset="1" stop-color="#FFF6F0"/></linearGradient>
+    <linearGradient id="badge" x1="101" y1="96" x2="132" y2="128" gradientUnits="userSpaceOnUse"><stop stop-color="#4FAF98"/><stop offset="1" stop-color="#177960"/></linearGradient>
+    <linearGradient id="head" x1="51" y1="44" x2="100" y2="63" gradientUnits="userSpaceOnUse"><stop stop-color="#8B73C7"/><stop offset="1" stop-color="#4E3B88"/></linearGradient>
+  </defs>
+  <rect x="8" y="8" width="144" height="144" rx="38" fill="url(#bg)"/>
+  <circle cx="124" cy="38" r="24" fill="#FFF" opacity=".35"/>
+  <circle cx="28" cy="126" r="30" fill="#ED9B78" opacity=".2"/>
+  <ellipse cx="82" cy="130" rx="43" ry="7" fill="#A75E47" opacity=".13"/>
+  <path d="M42 29L48 34L55 28L62 34L69 28L76 34L83 28L90 34L97 28L104 34L111 29V127L104 122L97 128L90 122L83 128L76 122L69 128L62 122L55 128L48 122L42 127V29Z" fill="url(#paper)"/>
+  <rect x="53" y="45" width="47" height="20" rx="6" fill="url(#head)"/>
+  <path d="M60 55H78M88 52V58M85 55H91" stroke="#FFF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M54 77H81M54 86H70M54 110H78" stroke="#DACBC5" stroke-width="4" stroke-linecap="round"/>
+  <path d="M91 76H99M91 85H99" stroke="#A79694" stroke-width="4" stroke-linecap="round"/>
+  <path d="M54 94V101M59 94V101M66 94V101M72 94V101M77 94V101M84 94V101" stroke="#7B698C" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="118" cy="113" r="25" fill="#FFF"/>
+  <circle cx="118" cy="113" r="20" fill="url(#badge)"/>
+  <path d="M108 113L115 120L129 106" stroke="#FFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 51V59M24 55H32" stroke="#DD947A" stroke-width="3" stroke-linecap="round"/>
+  <path d="M128 65V73M124 69H132" stroke="#DD947A" stroke-width="3" stroke-linecap="round"/>
+</svg>
