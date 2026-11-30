@@ -528,6 +528,7 @@
     </div>
 
     <script type="module">
+        import {crearDescargador} from './novyra-descargas.mjs?v=20261129-1';
         import { crearEditorLote } from "./novyra-lotes.mjs?v=20261114-infonavit-api";
         import { createMiucUI } from "./novyra-miuc.mjs?v=20261116-entrega-2";
         let editorLoteActivo = null;
@@ -2156,7 +2157,8 @@ function accionesSolicitud(s) {
     const url = normalizarUrlArchivo(s.archivoFinal);
     if (url) {
         const button = elementoTexto('button', s.descargado_cliente === true ? 'Descargar de nuevo' : 'Descargar documento', 'ux-action-primary'); button.type = 'button';
-        button.addEventListener('click', () => window.marcarDescargado(s.id, url)); box.append(button);
+        button.dataset.descargaId = String(s.id);
+        button.addEventListener('click', () => window.marcarDescargado(s.id, url, button)); box.append(button);
     }
     if(!url && textoBusquedaServicio(s.tipo)==='precalificacion miuc' && s.reembolsado!==true && grupoSolicitud(s)==='proceso'){
         const resume=elementoTexto('button','Continuar MIUC','ux-action-primary');resume.type='button';resume.addEventListener('click',()=>window.abrirConsultaMiuc(s.id));box.append(resume);
@@ -2348,36 +2350,11 @@ document.addEventListener('visibilitychange', () => {
             return '';
         }
 
-        window.marcarDescargado = async (id, url) => {
-            let archivoUrl = normalizarUrlArchivo(url);
-            if (!archivoUrl || /\/api\/v1\/infonavit-api\/result\//.test(archivoUrl)) {
-                try {
-                    const data = await requestDashboardApi(`/api/v1/dashboard/requests/${encodeURIComponent(id)}/file-url`);
-                    archivoUrl = normalizarUrlArchivo(data.url);
-                } catch (error) {
-                    alert(error.message || 'El documento final aun no esta listo para descarga.');
-                    return;
-                }
-            }
-
-            if (!archivoUrl) {
-                alert('El enlace del documento no es válido. Contacta a soporte para reenviar el archivo.');
-                return;
-            }
-
-            window.open(archivoUrl, '_blank', 'noopener,noreferrer');
-
-            try {
-                if (url) {
-                    await requestDashboardApi(`/api/v1/dashboard/requests/${encodeURIComponent(id)}/downloaded`, {
-                        method: "POST"
-                    });
-                }
-                cargarHistorial();
-            } catch (e) {
-                console.log("marcarDescargado", e);
-            }
-        };
+        window.marcarDescargado = crearDescargador({
+            api: requestDashboardApi,
+            buscarSolicitud: id => { const s = historialSolicitudesCache.find(item => String(item.id) === id); return s ? {...s, tipo: nombreVisibleServicio(s.tipo)} : null; },
+            actualizar: () => cargarHistorial()
+        });
 
         function cargarSaldo(options) { return leerSaldoCoordinado(options); }
         function escucharSaldo() { cargarSaldo(); iniciarLecturasPanel(); }
