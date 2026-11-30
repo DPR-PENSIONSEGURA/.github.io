@@ -229,6 +229,21 @@
   <script src="/novyra-instalar.js?v=20261031-1" defer></script>
 <link rel="stylesheet" href="/novyra-ads-slot.css?v=20261105-1">
 <script type="module" src="/novyra-ads-slot.mjs?v=20261105-1"></script>
+
+<style id="novyra-subdelegacion-announcement-style">
+  .nv-subdelegacion-announcement { display:flex; align-items:center; justify-content:space-between; gap:28px; position:relative; margin:0 0 28px; padding:30px 32px; overflow:hidden; border:1px solid rgba(196,181,253,.35); border-radius:28px; background:radial-gradient(ellipse at 100% 0,rgba(196,75,22,.55),transparent 62%),linear-gradient(120deg,#262262,#382768); color:#fff; box-shadow:0 16px 36px rgba(38,34,98,.16); }
+  .nv-subdelegacion-announcement__content { min-width:0; max-width:740px; }
+  .nv-subdelegacion-announcement__status { display:inline-flex; align-items:center; gap:8px; margin:0 0 12px; font-size:11px; font-weight:800; line-height:1.4; letter-spacing:.13em; text-transform:uppercase; color:#d1fae5; }
+  .nv-subdelegacion-announcement__status::before { content:""; width:8px; height:8px; flex:none; border-radius:50%; background:#6ee7b7; box-shadow:0 0 0 4px rgba(110,231,183,.12); }
+  .nv-subdelegacion-announcement h2 { margin:0; font-size:clamp(23px,2.5vw,34px); font-weight:900; line-height:1.25; letter-spacing:-.035em; color:#fff; }
+  .nv-subdelegacion-announcement__prices { color:#fde68a; white-space:nowrap; }
+  .nv-subdelegacion-announcement__description { margin:14px 0 0; font-size:14px; font-weight:400; line-height:1.6; color:#ede9fe; }
+  .nv-subdelegacion-announcement__link { display:inline-flex; align-items:center; justify-content:center; flex:none; gap:9px; min-height:48px; padding:13px 19px; border:1px solid rgba(255,255,255,.6); border-radius:14px; background:#fff; color:#262262; font-size:13px; font-weight:800; line-height:1.4; text-align:center; text-decoration:none; }
+  .nv-subdelegacion-announcement__link:hover { background:#f5f3ff; }
+  .nv-subdelegacion-announcement__link:focus-visible { outline:3px solid #fde68a; outline-offset:5px; }
+  @media(max-width:700px) { .nv-subdelegacion-announcement { flex-direction:column; align-items:stretch; gap:20px; padding:24px 22px; border-radius:22px; } .nv-subdelegacion-announcement__link { align-self:flex-start; } }
+  @media(max-width:380px) { .nv-subdelegacion-announcement { padding:22px 18px; } .nv-subdelegacion-announcement h2 { font-size:23px; } }
+</style>
 </head>
 <body data-nv-demo="true">
 <div class="nv-demo-announcement"><span><strong>Demostración pública</strong> · Explora el panel con datos de ejemplo.</span><a href="login.html">Iniciar sesión <span aria-hidden="true">↗</span></a></div>
@@ -285,6 +300,15 @@
                 </div>
             </header>
             <main class="p-6 max-w-7xl mx-auto">
+        <section id="anuncioSubdelegacionPrincipal" class="nv-subdelegacion-announcement" aria-labelledby="tituloAnuncioSubdelegacion">
+            <div class="nv-subdelegacion-announcement__content">
+                <p class="nv-subdelegacion-announcement__status">Disponibles en Novyra</p>
+                <h2 id="tituloAnuncioSubdelegacion">Sistemas de subdelegación activos en <span class="nv-subdelegacion-announcement__prices">$30 y $45</span></h2>
+                <p class="nv-subdelegacion-announcement__description">Solicita tus semanas de subdelegación con CURP y NSS.</p>
+            </div>
+            <a class="nv-subdelegacion-announcement__link" href="login.html">Solicitar en Novyra <span aria-hidden="true">↗</span></a>
+        </section>
+
         <section class="hero-card p-6 md:p-8 mb-7">
             <div id="avisoPrincipalDashboard" class="notice-strip p-4 mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-3 fade-up">
                 <div class="flex items-start gap-3"><span class="text-xl"></span><div><p class="text-[10px] font-black uppercase text-amber-600 tracking-widest">Bienvenido a Novyra</p><p class="text-sm font-bold text-slate-700">Conoce los servicios, busca un trámite y revisa sus requisitos. Para enviar una solicitud, entra a tu cuenta.</p></div></div>
