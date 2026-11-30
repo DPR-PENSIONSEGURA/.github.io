@@ -178,7 +178,7 @@
         .nv-bots-eyebrow { color:#047857; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.14em; margin:0 0 6px; }
         .nv-bots-heading h2 { font-size:20px; color:#0f172a; font-weight:800; margin:0; }
         .nv-bots-heading>p { color:#475569; font-size:13px; max-width:290px; line-height:1.5; }
-        .nv-bots-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+        .nv-bots-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
         .nv-bot-card { display:flex; flex-direction:column; gap:10px; padding:20px; border:1px solid #d1dfe0; border-radius:18px; background:#fff; text-decoration:none; color:#0f172a; }
         .nv-bot-card>strong { font-size:16px; font-weight:800; }
         .nv-bot-card>span { font-size:13px; line-height:1.5; }
@@ -186,6 +186,26 @@
         .nv-bot-card .nv-bot-cta { margin-top:auto; padding-top:6px; color:#047857; font-weight:800; }
         .nv-bot-card:hover { border-color:#059669; box-shadow:0 6px 20px #04785712; }
         .nv-bot-card:focus-visible { outline:3px solid #047857; outline-offset:3px; }
+        #botsWhatsApp .nv-bot-card > .nv-bot-trial { align-self:flex-start; padding:5px 9px; border-radius:999px; background:var(--nv-soft,#f0fdf4); color:var(--nv-text,#0f172a); font-size:11px; font-weight:800; }
+        #botsWhatsApp .nv-billing-details { margin-top:18px; padding:16px 18px; border:1px solid var(--nv-line,#d1dfe0); border-radius:18px; background:var(--nv-surface,#fff); color:var(--nv-text,#0f172a); }
+        #botsWhatsApp .nv-billing-details > summary { cursor:pointer; font-size:14px; font-weight:800; line-height:1.6; }
+        #botsWhatsApp .nv-billing-details > summary:focus-visible { outline:3px solid #7164c4; outline-offset:5px; border-radius:4px; }
+        #botsWhatsApp .nv-billing-body { padding-top:16px; font-size:13px; line-height:1.75; color:var(--nv-muted,#475569); }
+        #botsWhatsApp .nv-billing-body p { margin:0 0 14px; }
+        #botsWhatsApp .nv-billing-body h3 { margin:16px 0 10px; font-size:15px; font-weight:800; color:var(--nv-text,#0f172a); }
+        #botsWhatsApp .nv-billing-body strong { color:var(--nv-text,#0f172a); }
+        #botsWhatsApp .nv-billing-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+        #botsWhatsApp .nv-billing-body ol, #botsWhatsApp .nv-billing-body ul { padding-left:20px; margin:0 0 16px; list-style-position:outside; }
+        #botsWhatsApp .nv-billing-body ol { list-style-type:decimal; }
+        #botsWhatsApp .nv-billing-body ul { list-style-type:disc; }
+        #botsWhatsApp .nv-billing-body li { margin-bottom:8px; }
+        #botsWhatsApp .nv-billing-plans { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:14px 0; }
+        #botsWhatsApp .nv-billing-plans > div { display:flex; flex-direction:column; gap:5px; padding:16px; border:1px solid var(--nv-line,#d1dfe0); border-radius:14px; background:var(--nv-soft,#f8fafc); }
+        #botsWhatsApp .nv-billing-plans b { font-size:20px; color:var(--nv-text,#262262); }
+        #botsWhatsApp .nv-billing-contact { display:inline-flex; align-items:center; gap:8px; padding:11px 16px; border-radius:12px; background:#262262; color:#fff; text-decoration:none; font-weight:800; }
+        #botsWhatsApp .nv-billing-contact:focus-visible { outline:3px solid #7164c4; outline-offset:3px; }
+        @media(min-width:1100px) { .nv-bots-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+        @media(max-width:640px) { #botsWhatsApp .nv-billing-columns, #botsWhatsApp .nv-billing-plans { grid-template-columns:1fr; } #botsWhatsApp .nv-billing-details { padding:14px; } #botsWhatsApp .nv-billing-contact { display:flex; justify-content:center; text-align:center; } }
         @media(max-width:640px) { .nv-bots-section { padding:18px; } .nv-bots-heading { display:block; } .nv-bots-heading>p { margin-top:10px; } .nv-bots-grid { grid-template-columns:1fr; } .nv-bot-card { padding:18px; } }
     </style>
 <link rel="stylesheet" href="novyra-apariencia.css?v=20261107-planes1">
@@ -303,7 +323,41 @@
                 <a class="nv-bot-card" href="https://wa.me/528131983700?text=Hola%2C%20me%20gustar%C3%ADa%20informaci%C3%B3n%20de%20Sam%20Bot." target="_blank" rel="noopener noreferrer" aria-label="Pedir información de Sam Bot por WhatsApp"><strong>Sam Bot</strong><span>Actas y semanas cotizadas por WhatsApp.</span><span class="nv-bot-cta">Quiero información <span aria-hidden="true">↗</span></span></a>
                 <a class="nv-bot-card" href="https://wa.me/528131983700?text=Hola%2C%20me%20gustar%C3%ADa%20informaci%C3%B3n%20del%20bot%20de%20monograf%C3%ADas." target="_blank" rel="noopener noreferrer" aria-label="Pedir información de Bot de monografías por WhatsApp"><strong>Bot de monografías</strong><span>Monografías, biografías, mapas y esquemas.</span><span class="nv-bot-cta">Quiero información <span aria-hidden="true">↗</span></span></a>
                 <a class="nv-bot-card" href="https://wa.me/528131983700?text=Hola%2C%20me%20gustar%C3%ADa%20informaci%C3%B3n%20del%20bot%20CFE." target="_blank" rel="noopener noreferrer" aria-label="Pedir información de Bot CFE por WhatsApp"><strong>Bot CFE</strong><span>Conoce el bot de recibos CFE por WhatsApp.</span><span class="nv-bot-cta">Quiero información <span aria-hidden="true">↗</span></span></a>
+                <a class="nv-bot-card" href="https://wa.me/528131983700?text=Hola%2C%20me%20gustar%C3%ADa%20informaci%C3%B3n%20del%20asistente%20de%20facturaci%C3%B3n%20autom%C3%A1tica%20de%20tickets%20por%20WhatsApp." target="_blank" rel="noopener noreferrer" aria-label="Pedir información del asistente de facturación por WhatsApp"><strong>Asistente de facturación</strong><span>Envía la foto de tu ticket y recibe tu CFDI 4.0 en PDF y XML, a tu RFC.</span><span class="nv-bot-trial">Prueba 5 facturas gratis</span><span class="nv-bot-cta">Quiero información <span aria-hidden="true">↗</span></span></a>
             </div>
+            <details class="nv-billing-details" id="infoBotFacturacion">
+                <summary>Asistente de facturación: cómo funciona y paquetes</summary>
+                <div class="nv-billing-body">
+                    <p>Factura tus tickets de compra por WhatsApp, sin entrar a los portales de cada comercio. Recibe tu factura electrónica CFDI 4.0 en PDF y XML, a tu nombre y con tu RFC.</p>
+                    <div class="nv-billing-columns">
+                        <div><h3>¿Cómo funciona?</h3><ol>
+                            <li>Al contratar se crea un grupo exclusivo para tu negocio o familia. Pueden participar varias personas y todas facturan con el mismo RFC.</li>
+                            <li>Envía una sola vez tu Constancia de Situación Fiscal en PDF y tu correo electrónico.</li>
+                            <li>Después manda la foto de cada ticket: súper, farmacia, gasolina, restaurantes, casetas, tiendas de conveniencia y más. El sistema también lee códigos QR.</li>
+                            <li>El asistente captura los datos en el portal del comercio y entrega el PDF y el XML en el mismo grupo.</li>
+                            <li>Si un portal requiere atención manual, el equipo termina el trámite y entrega la factura por el mismo medio.</li>
+                        </ol></div>
+                        <div><h3>Control y acompañamiento</h3><ul>
+                            <li>Valida que la factura salga a tu RFC y no a público en general.</li>
+                            <li>Detecta tickets duplicados para evitar facturar dos veces.</li>
+                            <li>Escribe <strong>resumen</strong> para consultar el total facturado y el IVA del mes. En diciembre recibes un resumen anual y tus principales comercios.</li>
+                            <li>Te recuerda cada tres meses actualizar tu constancia y ofrece avisos sobre posibles gastos no deducibles.</li>
+                            <li>Con <strong>aclaracion</strong> envías tus dudas directamente al administrador por WhatsApp.</li>
+                        </ul></div>
+                    </div>
+                    <h3>Créditos prepagados, sin vencimiento</h3>
+                    <p><strong>Empieza con 5 facturas gratis.</strong> Elige el paquete que se adapte a tu volumen:</p>
+                    <div class="nv-billing-plans" role="list" aria-label="Paquetes del asistente de facturación">
+                        <div role="listitem"><strong>Personal</strong><span>30 créditos</span><b>$249 MXN</b></div>
+                        <div role="listitem"><strong>Pro</strong><span>100 créditos</span><b>$449 MXN</b></div>
+                        <div role="listitem"><strong>Despacho</strong><span>300 créditos</span><b>$1,099 MXN</b></div>
+                    </div>
+                    <p>La mayoría de las facturas cuestan <strong>1 crédito</strong>. Los portales más complejos requieren 2 o 3 créditos, nunca más de 3. <strong>Solo se descuenta si la factura se emite</strong>; si no se logra, no se cobra. Los créditos no vencen.</p>
+                    <p>Para recargar escribe <strong>recargar</strong> en el grupo y recibe las ligas de pago de Mercado Pago.</p>
+                    <p>Para personas físicas con actividad empresarial, RESICO, profesionistas, pequeños negocios, familias y despachos contables.</p>
+                    <a class="nv-billing-contact" href="https://wa.me/528131983700?text=Hola%2C%20quiero%20conocer%20la%20prueba%20de%205%20facturas%20gratis%20del%20asistente%20de%20facturaci%C3%B3n%20por%20WhatsApp." target="_blank" rel="noopener noreferrer">Quiero información y mi prueba gratis <span aria-hidden="true">↗</span></a>
+                </div>
+            </details>
         </section>
         <section id="historialPanel" class="bg-white/90 rounded-[2.5rem] p-6 shadow-xl border border-slate-200 mt-12 backdrop-blur">
             <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-xl font-bold">Mis solicitudes</h2><p class="ux-muted">Consulta el estado real y descarga tus documentos.</p></div><button id="actualizarSolicitudes" type="button" class="ux-page-button" onclick="window.actualizarSolicitudes()">Actualizar</button></div>
