@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./novyra-reintento-semanas.css?v=20261130-1">
     <title>NOVYRA SERVICES | Panel Asesor</title>
     <link rel="stylesheet" href="./novyra-miuc.css?v=20261116-1">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -529,6 +530,7 @@
 
     <script type="module">
         import {crearDescargador} from './novyra-descargas.mjs?v=20261129-1';
+        import {crearReintentoSemanas, puedeReintentarSemana, haySemanaPendiente} from './novyra-reintento-semanas.mjs?v=20261130-1';
         import { crearEditorLote } from "./novyra-lotes.mjs?v=20261114-infonavit-api";
         import { createMiucUI } from "./novyra-miuc.mjs?v=20261116-entrega-2";
         let editorLoteActivo = null;
@@ -1767,6 +1769,7 @@ fields += `
                 const val = (id) => document.getElementById(id) ? document.getElementById(id).value.trim() : "N/A";
 
                 const extra = {
+                    ...(t.reintento_origen_id ? {reintento_origen_id: t.reintento_origen_id} : {}),
                     ...(t.pideCreditoInfonavit?{credito_infonavit:val('credito_infonavit_p')}:{}),
                     ...(t.pidePeriodoInfonavit?{periodo_infonavit:val('periodo_infonavit_p').replace('-','')}:{}),
                     ...(t.pideEjercicioInfonavit?{ejercicio_infonavit:val('ejercicio_infonavit_p')}:{}),
@@ -2079,9 +2082,25 @@ vacuna_covid: val('vacuna_covid_p'),
             return `${encontrado[0]}: ${valorUtilSolicitud(encontrado[1])}`;
         }
 
-        window.reintentarConsultaLimite = async () => {
-            alert('El reintento de semanas cotizadas y vigencias está deshabilitado.');
-        };
+        const reintentoSemanas = crearReintentoSemanas({
+            api: requestDashboardApi,
+            actualizarCatalogo: cargarPreciosBackend,
+            obtenerServicio: () => Object.values(TRAMITES).flat().find(t => normalizarClavePrecio(t.nombre) === 'SEMANAS COTIZADAS'),
+            ocupado: () => editorLoteActivo?.busy === true || !document.getElementById('modalTramite').classList.contains('hidden'),
+            actualizarHistorial: rows => { historialSolicitudesCache = rows; firmaHistorial = null; window.buscarHistorialGlobal(); },
+            abrirFormulario: (s, t) => {
+                window.prepararTramite({...t, reintento_origen_id: String(s.id)});
+                const input = document.getElementById('curp_p');
+                if (!input || document.getElementById('modalTramite').classList.contains('hidden')) throw Error('No pudimos abrir el formulario de reintento.');
+                if (editorLoteActivo?.loadIdentifiers) editorLoteActivo.loadIdentifiers([s.curp]);
+                else input.value = s.curp;
+                const notice = document.createElement('aside'); notice.className = 'nv-retry-notice'; notice.setAttribute('role','note');
+                const title = document.createElement('strong'); title.textContent = 'Reintentar semanas cotizadas';
+                const text = document.createElement('p'); text.textContent = 'Revisa la CURP antes de confirmar. Se creará una nueva solicitud con tu tarifa o beneficio vigente, que verás al enviarla. La solicitud anterior se conserva en tu historial.';
+                notice.append(title,text); document.getElementById('formContent').prepend(notice); input.focus();
+            }
+        });
+        window.reintentarSemanas = id => reintentoSemanas.abrir(id);
 
 // Phase 2: display, authenticated reads and read-refresh coordination only.
 let filtroSolicitudes = 'todas', paginaSolicitudes = 1, busquedaSolicitudesAnterior = '';
@@ -2120,7 +2139,7 @@ function abrirDetalleSolicitud(s, trigger) {
     if (s.recuperacion_limite === true) detail('Reintento','Reintento por límite de consultas');
     if (s.finalizado === true && s.tiempo_entrega_texto) detail('Tiempo registrado',s.tiempo_entrega_texto);
     if (s.reembolsado === true) detail('Reembolso registrado',Number(s.monto_reembolsado) > 0 ? Number(s.monto_reembolsado).toLocaleString('es-MX',{style:'currency',currency:'MXN'}) : 'Registrado');
-    detail('Siguiente paso',normalizarUrlArchivo(s.archivoFinal) ? 'Puedes descargar tu documento desde la lista.' : grupoSolicitud(s) === 'proceso' ? 'Tu solicitud sigue abierta. No necesitas enviarla otra vez.' : 'Si necesitas ayuda, abre una aclaración.');
+    detail('Siguiente paso',normalizarUrlArchivo(s.archivoFinal) ? 'Puedes descargar tu documento desde la lista.' : grupoSolicitud(s) === 'proceso' ? 'Tu solicitud sigue abierta. No necesitas enviarla otra vez.' : puedeReintentarSemana(s) && !haySemanaPendiente(s, historialSolicitudesCache) ? 'Puedes reintentar desde la lista. Revisa los datos y confirma tu tarifa vigente antes de enviar.' : 'Si necesitas ayuda, abre una aclaración.');
     modal.append(list);
     modal.onclose = () => { if (trigger?.isConnected) trigger.focus(); };
     modal.showModal(); close.focus();
@@ -2162,6 +2181,9 @@ function accionesSolicitud(s) {
     }
     if(!url && textoBusquedaServicio(s.tipo)==='precalificacion miuc' && s.reembolsado!==true && grupoSolicitud(s)==='proceso'){
         const resume=elementoTexto('button','Continuar MIUC','ux-action-primary');resume.type='button';resume.addEventListener('click',()=>window.abrirConsultaMiuc(s.id));box.append(resume);
+    }
+    if (!url && puedeReintentarSemana(s) && !haySemanaPendiente(s, historialSolicitudesCache)) {
+        box.append(reintentoSemanas.crearBoton(s));
     }
     const content = document.createElement('div'); content.className = 'ux-row-actions';
     while (box.firstChild) content.append(box.firstChild);
