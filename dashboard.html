@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="./novyra-reintento-semanas.css?v=20261130-1">
+    <link rel="stylesheet" href="./novyra-semanas-form.css?v=20261130-1">
     <title>NOVYRA SERVICES | Panel Asesor</title>
     <link rel="stylesheet" href="./novyra-miuc.css?v=20261116-1">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -531,6 +532,7 @@
     <script type="module">
         import {crearDescargador} from './novyra-descargas.mjs?v=20261129-1';
         import {crearReintentoSemanas, puedeReintentarSemana, haySemanaPendiente} from './novyra-reintento-semanas.mjs?v=20261130-1';
+        import {crearFormularioSemanas} from './novyra-semanas-form.mjs?v=20261130-1';
         import { crearEditorLote } from "./novyra-lotes.mjs?v=20261114-infonavit-api";
         import { createMiucUI } from "./novyra-miuc.mjs?v=20261116-entrega-2";
         let editorLoteActivo = null;
@@ -1377,6 +1379,13 @@ function prepararPasosCuestionario(content) {
         window.prepararTramite = (t) => {
             if (!t || t.pausado === true || editorLoteActivo?.busy) return;
             if(t.pideMiuc)return window.abrirConsultaMiuc();
+            if(t.pideSemanasNss){
+                editorLoteActivo=crearFormularioSemanas({content:document.getElementById('formContent'),t,api:requestDashboardApi,
+                    beneficios:()=>{const p=paqueteParaTramite(t);return {paquete:p?{id:p.id,restantes:Math.max(0,Number(p.total)-Number(p.usados))}:null,premium:premiumState?.activo===true?Number(premiumState.solicitudes_restantes??premiumState.infonavit_restantes??0):0};},
+                    actualizar:async()=>{await cargarPreciosBackend();await cargarSaldo();await cargarHistorial();},
+                    finalizar:()=>document.getElementById('modalTramite').classList.add('hidden')});
+                window.abrirModal('modalTramite');return;
+            }
             const content = document.getElementById('formContent');
             t = {...t,paquete_id:paqueteParaTramite(t)?.id || null};
             let pFinal = obtenerPrecioTramite(t);
