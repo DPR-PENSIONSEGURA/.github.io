@@ -2154,6 +2154,7 @@ function abrirDetalleSolicitud(s, trigger) {
     modal.showModal(); close.focus();
 }
 function resumenErrorSolicitud(s) {
+    if (s.codigo_error === "IMSS_ALTA_DEMANDA") return "El sistema tardó mucho en responder. Reintenta en unos momentos.";
     const raw = String(s.estatus || '').trim();
     const status = textoBusquedaServicio(raw + ' ' + (s.codigo_error || ''));
     if (/limite|limit/.test(status)) return 'Límite de consultas';
