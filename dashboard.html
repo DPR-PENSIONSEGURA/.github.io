@@ -717,6 +717,12 @@ function aplicarPreciosBackend() {
     });
 }
 
+const SEMANAS_PAUSA_HASTA_20261204 = 1796394600000;
+const SEMANAS_PAUSA_AVISO_20261204 = "Las semanas cotizadas están temporalmente suspendidas. Se reactivan el 4 de diciembre a las 8:30 a. m., hora de Ciudad de México.";
+function semanasNormalesPausadas20261204(nombre) {
+    return Date.now() < SEMANAS_PAUSA_HASTA_20261204 && normalizarClavePrecio(nombre) === "SEMANAS COTIZADAS";
+}
+
 async function cargarPreciosBackend() {
     try {
         const data = await requestDashboardApi("/api/v1/dashboard/services", {
@@ -729,6 +735,14 @@ async function cargarPreciosBackend() {
         }
 
         TRAMITES = data.catalog || {};
+        if (semanasNormalesPausadas20261204("SEMANAS COTIZADAS")) {
+            Object.values(TRAMITES).flat().forEach(t => {
+                if (normalizarClavePrecio(t.nombre) === "SEMANAS COTIZADAS") {
+                    t.pausado = true;
+                    t.estadoServicio = SEMANAS_PAUSA_AVISO_20261204;
+                }
+            });
+        }
         OPCIONES_ESTADO_CUENTA_AFORE = Array.isArray(data.aforeOptions) ? data.aforeOptions : [];
         preciosBackend = data.prices || {};
         premiumState = data.premium || { activo: false };
@@ -880,6 +894,11 @@ async function cargarPreciosBackend() {
         ];
 
         async function requestDashboardApi(path, options = {}) {
+            if (path === "/api/v1/dashboard/requests" && String(options.method || "GET").toUpperCase() === "POST") {
+                let datos = options.body || {};
+                if (typeof datos === "string") { try { datos = JSON.parse(datos); } catch { datos = {}; } }
+                if (semanasNormalesPausadas20261204(datos.service_name || datos.tipo)) throw new Error(SEMANAS_PAUSA_AVISO_20261204);
+            }
             if (!auth.currentUser) {
                 throw new Error("Sesion no iniciada");
             }
@@ -1385,6 +1404,10 @@ function prepararPasosCuestionario(content) {
             return consultaMiuc.open({api:requestDashboardApi,price:obtenerPrecioTramite(t)||80,getPremium:()=>obtenerBeneficioPremium({...t,categoria:'INF'}),after:async()=>{await cargarPreciosBackend();await cargarSaldo();await cargarHistorial();}},reference||null);
         };
         window.prepararTramite = (t) => {
+            if (t && semanasNormalesPausadas20261204(t.nombre)) {
+                alert(SEMANAS_PAUSA_AVISO_20261204);
+                return;
+            }
             if (!t || t.pausado === true || editorLoteActivo?.busy) return;
             if(t.pideMiuc)return window.abrirConsultaMiuc();
             if(t.pideSemanasNss){
@@ -2584,5 +2607,6 @@ document.addEventListener('visibilitychange', () => {
 <script type="module" src="/novyra-recarga-bonos.mjs?v=20261124-1"></script>
 </body>
 </html>
+
 
 
