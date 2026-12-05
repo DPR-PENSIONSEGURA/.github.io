@@ -507,6 +507,7 @@ body > .max-w-7xl { max-width:1560px; }
 <link rel="stylesheet" href="panel-refresh.css?v=20261030-1">
 <link rel="stylesheet" href="admin-solicitudes.css?v=20261031-1">
 <script src="admin-entregas.js?v=20261110-reabrir1"></script>
+<link rel="stylesheet" href="/novyra-admin-weeks-resend.css?v=20261204-1">
 </head>
 <body class="p-4 md:p-8">
 <script src="panel-session.js?v=20261116-proveedores1"></script>
@@ -712,6 +713,7 @@ body > .max-w-7xl { max-width:1560px; }
         <section class="admin-vista" data-admin-view="solicitudes">
             <div onclick="window.toggleSeccion('contenidoSolicitudes', 'icoSoli')" class="nv-request-title flex justify-between items-center cursor-pointer bg-slate-200 p-4 rounded-2xl hover:bg-slate-300 transition select-none mb-4">
                 <h2 class="text-sm font-black uppercase italic text-slate-700 border-l-4 border-blue-600 pl-4">Solicitudes recientes</h2>
+                <button type="button" id="nvWeeksResend" class="nv-weeks-resend-trigger" hidden title="Buscar y reenviar semanas cotizadas en proceso" aria-label="Buscar y reenviar semanas cotizadas en proceso" aria-busy="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 7 7-7 7M12 5l7 7-7 7"/></svg></button>
                 <div id="icoSoli" class="bg-white w-8 h-8 rounded-full flex items-center justify-center shadow-sm font-black text-slate-400"></div>
             </div>
 
@@ -3509,6 +3511,7 @@ window.paginaSuscripcionAdmin=delta=>{paginaSuscripcionesAdmin=Math.max(0,pagina
 <script type="module" src="/admin/api/navigation.mjs?v=20261124-1"></script>
 <script type="module" src="/admin/pensiones/navigation.mjs?v=20261127-cobros1"></script>
 <script type="module" src="/admin/bots/navigation.mjs?v=20261129-2"></script>
+<script type="module" src="/novyra-admin-weeks-resend.mjs?v=20261204-1"></script>
 </body>
 </html>
 

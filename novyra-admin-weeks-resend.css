@@ -1,0 +1,23 @@
+.nv-weeks-resend-trigger{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;margin-left:auto;margin-right:10px;padding:9px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff;color:#2563eb;cursor:pointer;transition:background .18s,box-shadow .18s}
+.nv-weeks-resend-trigger[hidden]{display:none}
+.nv-weeks-resend-trigger:hover{background:#dbeafe}
+.nv-weeks-resend-trigger:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}
+.nv-weeks-resend-trigger:disabled{cursor:wait}
+.nv-weeks-resend-trigger svg{width:22px;height:22px}
+.nv-weeks-resend-trigger.is-busy svg{animation:nv-weeks-forward .75s ease-in-out infinite}
+@keyframes nv-weeks-forward{0%,100%{transform:translateX(-2px);opacity:.6}50%{transform:translateX(3px);opacity:1}}
+.nv-weeks-resend-dialog{width:min(92vw,500px);max-height:88dvh;padding:0;border:1px solid #dbeafe;border-radius:22px;background:#fff;color:#172554;box-shadow:0 24px 80px #0f172a33;overflow:auto}
+.nv-weeks-resend-dialog::backdrop{background:#0f172a99;backdrop-filter:blur(3px)}
+.nv-weeks-resend-card{padding:26px;margin:0}
+.nv-weeks-resend-card h2{font-size:20px;font-weight:800;margin:0 0 18px;line-height:1.25}
+.nv-weeks-resend-message{font-size:16px;line-height:1.55;font-weight:650;margin:0 0 12px}
+.nv-weeks-resend-detail{font-size:14px;line-height:1.6;color:#475569;margin:0 0 16px}
+.nv-weeks-resend-samples{max-height:160px;overflow:auto;font-size:13px;line-height:1.7;color:#475569;overflow-wrap:anywhere}
+.nv-weeks-resend-samples p{font-weight:700;margin:0 0 6px}
+.nv-weeks-resend-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:22px}
+.nv-weeks-resend-actions button{font:inherit;font-size:14px;font-weight:700;border-radius:11px;padding:11px 16px;cursor:pointer;border:1px solid #cbd5e1}
+.nv-weeks-resend-cancel{background:#f8fafc;color:#334155}
+.nv-weeks-resend-confirm{background:#2563eb;color:white;border-color:#2563eb!important}
+.nv-weeks-resend-actions button:disabled{opacity:.6;cursor:wait}
+.nv-weeks-resend-actions [hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.nv-weeks-resend-trigger.is-busy svg{animation:none}.nv-weeks-resend-trigger{transition:none}}
