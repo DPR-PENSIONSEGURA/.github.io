@@ -1,9 +1,9 @@
 const BASE='https://api-326bly7kmq-uc.a.run.app/api/v1/admin/panel/api-results';
 export const labels={completed:'Entregado',pending:'En proceso',error:'Con error',review:'Requiere revisión',cancelled:'Cancelado'};
-const stages={queued:'En cola',submitting:'Enviando a la API',waiting:'Esperando respuesta',delivering:'Guardando documento',dispatching:'Consultando la API',provider_succeeded:'Preparando la entrega',uncertain:'Respuesta incierta',review:'Revisión pendiente',types_ready:'Esperando elección del cliente',products_ready:'Esperando elección del cliente',pdf_failed:'Pendiente de recuperar el PDF',types_queued:'Consultando opciones',types_dispatching:'Consultando opciones',amounts_queued:'Consultando montos',amounts_dispatching:'Consultando montos',pdf_queued:'Preparando documento',pdf_dispatching:'Preparando documento',pdf_ready:'Preparando la entrega'};
+const stages={created:'Operación registrada',charging:'Registrando cargo',processing:'Consultando TAECEL',pending:'Pendiente de confirmación',provider_final:'Confirmando el resultado',refunded:'Saldo devuelto al cliente',not_charged:'Sin cargo al cliente',closed_by_admin:'Operación cerrada',queued:'En cola',submitting:'Enviando a la API',waiting:'Esperando respuesta',delivering:'Guardando documento',dispatching:'Consultando la API',provider_succeeded:'Preparando la entrega',uncertain:'Respuesta incierta',review:'Revisión pendiente',types_ready:'Esperando elección del cliente',products_ready:'Esperando elección del cliente',pdf_failed:'Pendiente de recuperar el PDF',types_queued:'Consultando opciones',types_dispatching:'Consultando opciones',amounts_queued:'Consultando montos',amounts_dispatching:'Consultando montos',pdf_queued:'Preparando documento',pdf_dispatching:'Preparando documento',pdf_ready:'Preparando la entrega'};
 const names={standard:'Semanas cotizadas',detailed:'Semanas detalladas',rights_validity:'Vigencia de derechos'};
 export const mexicoDay=(now=Date.now())=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now));
-export function documentUrl(value){try{const url=new URL(value);return url.protocol==='https:'&&((url.hostname==='res.cloudinary.com'&&url.pathname.startsWith('/de5abnhul/'))||(url.origin==='https://api-326bly7kmq-uc.a.run.app'&&/^\/api\/v1\/infonavit-api\/result\/[a-f0-9-]{36}$/i.test(url.pathname)))?url.href:null;}catch{return null;}}
+export function documentUrl(value){try{const url=new URL(value);return url.protocol==='https:'&&((url.hostname==='res.cloudinary.com'&&url.pathname.startsWith('/de5abnhul/'))||(url.origin==='https://api-326bly7kmq-uc.a.run.app'&&/^\/api\/v1\/(?:(?:infonavit-api|afore)\/result|taecel\/receipt)\/[a-f0-9-]{36}$/i.test(url.pathname)))?url.href:null;}catch{return null;}}
 const date=value=>value?new Intl.DateTimeFormat('es-MX',{dateStyle:'short',timeStyle:'short',timeZone:'America/Mexico_City'}).format(new Date(value)):'Sin registro';
 export async function api(path='',{signal}={}){
  const response=await fetch(BASE+path,{headers:{Authorization:'Bearer '+(sessionStorage.getItem('dpr_staff_token')||'')},cache:'no-store',signal});
@@ -12,7 +12,7 @@ export async function api(path='',{signal}={}){
 export function createMonitor(root,call=api){
  const $=id=>root.getElementById(id),form=$('filters'),dialog=$('detail');let page=1,pages=1,ready=false,sequence=0,listAbort,detailAbort,selected=null,timer;
  const make=(tag,text,cls)=>{const el=root.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
- const chip=item=>make('span',labels[item.status]||item.status,'chip '+item.status);
+ const chip=item=>make('span',item.source==='taecel'&&['completed','error','cancelled'].includes(item.status)?item.payment_status:labels[item.status]||item.status,'chip '+item.status);
  const status=(text,error=false)=>{$('message').textContent=text;$('message').className='notice'+(error?' failure':'');};
  function query(){const params=new URLSearchParams();for(const name of ['from','to','source','origin','status','q'])params.set(name,form.elements.namedItem(name).value);params.set('page',page);return '?'+params;}
  function renderRows(items){
@@ -21,6 +21,7 @@ export function createMonitor(root,call=api){
    const row=make('tr'),identity=make('td'),service=make('td'),state=make('td'),updated=make('td',date(item.updated_at),'date'),action=make('td');
    identity.append(make('span',item.identifier||'Identificador pendiente','identifier'),make('span','Folio: '+item.request_ref,'ref'));
    service.append(make('span',names[item.service]||item.service,'service'),make('span',item.provider,'sub'),make('span',item.origin==='sambot'?'Sam Bot':'Novyra','origin-label'));
+   if(item.source==='taecel'&&Number.isFinite(item.total))service.append(make('small','Total: '+new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(item.total),'sub'));
    state.append(chip(item));if(item.retry_at)state.append(make('small','Reintento '+item.retry_count+' de 2 · '+date(item.retry_at),'sub'));else if(stages[item.state])state.append(make('small',(item.retry_count?'Reintento '+item.retry_count+' de 2 · ':'')+stages[item.state],'sub'));
    const button=make('button','Ver respuesta','button secondary small');button.type='button';button.setAttribute('aria-label','Ver respuesta de '+(item.identifier||item.request_ref));button.addEventListener('click',()=>open(item));action.append(button);
    row.append(identity,service,state,updated,action);box.append(row);
@@ -42,7 +43,8 @@ export function createMonitor(root,call=api){
  function detailContent(data){
   const box=$('detail-content'),item=data.item;box.replaceChildren();$('detail-title').textContent='Respuesta de '+item.provider;
   box.append(chip(item));const grid=make('dl',undefined,'detail-meta');
-  field(grid,'Servicio',names[item.service]||item.service);field(grid,'CURP / NSS',item.identifier);field(grid,'Folio de Novyra / Sam Bot',item.request_ref);field(grid,'Origen',item.origin==='sambot'?'Sam Bot':'Novyra');field(grid,'Solicitud creada',date(item.created_at));field(grid,'Último cambio',date(item.updated_at));if(item.provider_uuid)field(grid,'Folio de la API',item.provider_uuid);box.append(grid);
+  field(grid,'Servicio',names[item.service]||item.service);field(grid,item.source==='taecel'?'Teléfono / referencia':'CURP / NSS',item.identifier);field(grid,'Folio de Novyra / Sam Bot',item.request_ref);field(grid,'Origen',item.origin==='sambot'?'Sam Bot':'Novyra');field(grid,'Solicitud creada',date(item.created_at));field(grid,'Último cambio',date(item.updated_at));if(item.provider_uuid)field(grid,'Folio de la API',item.provider_uuid);box.append(grid);
+  if(item.source==='taecel'){const amount=v=>Number.isFinite(v)?new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(v):'Sin registro';field(grid,'Cliente',item.customer_email);field(grid,'Resultado de la operación',item.payment_status);field(grid,'Importe',amount(item.amount));field(grid,'Comisión Novyra',amount(item.commission));field(grid,'Total',amount(item.total));field(grid,'TransID TAECEL',item.transaction_id||'Pendiente');field(grid,'Folio TAECEL',item.provider_folio||'Pendiente');if(item.next_check_at)field(grid,'Próxima comprobación',date(item.next_check_at));}
   if(item.retry_count){field(grid,'Reintentos automáticos',item.retry_count+' de 2');if(item.retry_at)field(grid,'Próximo intento',date(item.retry_at));}
   if(item.code)box.append(make('p','Código registrado: '+item.code,'technical'));
   if(stages[item.state])box.append(make('p',stages[item.state]+'.','detail-note'));
@@ -52,7 +54,8 @@ export function createMonitor(root,call=api){
    details.append(make('p',(response.kind==='live_existing_folio'?'Consulta del folio existente':'Respuesta guardada')+(response.received_at?' · '+date(response.received_at):'')));
    details.append(make('pre',JSON.stringify(response.body,null,2)));box.append(details);
   }
-  box.append(make('p','Las claves y contraseñas se muestran protegidas. El archivo PDF se abre desde Ver documento cuando ya fue entregado.','detail-note'));
+  box.append(make('p','Las claves, contraseñas y PIN se muestran protegidos. Los documentos y comprobantes disponibles se abren desde el botón inferior.','detail-note'));
+  $('document-link').textContent=item.source==='taecel'?'Ver comprobante':'Ver documento';
   const url=documentUrl(data.document_url);$('document-link').hidden=!url;if(url)$('document-link').href=url;else $('document-link').removeAttribute('href');
  }
  async function loadDetail(){
