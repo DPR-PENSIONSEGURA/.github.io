@@ -3,3 +3,5 @@
 html[data-theme=dark] body.nvsv-page{background:#15111f;color:#f4efff}html[data-theme=dark] .tae-fee,html[data-theme=dark] .tae-help a{color:#c5a5ff}html[data-theme=dark] .nvsv-back{background:#2b2540;color:#eee4ff;border-color:#4a405f}html[data-theme=dark] .tae-tabs{background:#352b4b}html[data-theme=dark] .tae-tabs button{color:#d0c3e6}html[data-theme=dark] .tae-tabs button[aria-pressed=true]{color:#fff}
 
 .tae-preparation{margin:24px auto 38px;width:100%;max-width:860px;min-height:330px}.tae-preparation .nvsv-worksite-center{max-width:520px;margin:auto;padding:48px 28px}.tae-preparation .nvsv-worksite-center strong{display:block;font-size:clamp(27px,4vw,42px);line-height:1.12}.tae-preparation .nvsv-worksite-center p{font-size:15px;line-height:1.5;margin:18px auto;max-width:390px}.tae-preparation .nvsv-worksite-center small{display:block;letter-spacing:2px;font-size:11px;margin-bottom:16px}
+
+.tae-unavailable{margin:24px 0}.tae-unavailable p{line-height:1.6;overflow-wrap:anywhere}
