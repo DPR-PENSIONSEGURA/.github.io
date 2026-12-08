@@ -157,7 +157,11 @@
       filter: none;
       transform: translateY(-50%);
     }
-    .password-toggle svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .password-toggle svg { width: 26px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .password-toggle[aria-pressed="false"] [data-eye-open],
+    .password-toggle[aria-pressed="true"] [data-eye-closed] { display: none; }
+    .password-field input::-ms-reveal { display: none; }
 
     button {
       background: linear-gradient(110deg, var(--novyra-orange), var(--novyra-purple));
@@ -288,9 +292,16 @@
         <label for="password">Contraseña</label>
         <div class="password-field">
           <input type="password" id="password" placeholder="Ingresa tu contraseña" autocomplete="current-password">
-          <button type="button" class="password-toggle" data-password-toggle="password" aria-label="Mostrar contraseña" aria-pressed="false">
-            <svg data-eye-open aria-hidden="true" viewBox="0 0 24 24" hidden><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-            <svg data-eye-closed aria-hidden="true" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a14.8 14.8 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4-.8"/></svg>
+          <button type="button" class="password-toggle" data-password-toggle="password" aria-controls="password" aria-label="Mostrar contraseña" aria-pressed="false">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 32 24">
+              <g data-eye-closed>
+                <path d="M3 8Q16 23 29 8M5.5 10.5l-2 2.5m6-0.1-1.5 3m5.5-1.1-.6 3.3m6-3.3.6 3.3m3.5-5.2 1.5 3m2.5-5.4 2 2.5"/>
+              </g>
+              <g data-eye-open>
+                <path d="M2.5 14Q16-2 29.5 14Q16 29 2.5 14ZM6.1 10.4 4.3 8m6.4-.4L9.5 4.9M16 6V3m5.3 4.6 1.2-2.7m3.4 5.5L27.7 8"/>
+                <circle cx="16" cy="13.7" r="4.6" fill="currentColor" stroke="none"/><circle cx="14.7" cy="12.3" r="1.25" fill="white" stroke="none"/>
+              </g>
+            </svg>
           </button>
         </div>
         <div class="password-help"><button type="button" class="forgot-link" onclick="cambiarPassword()">¿Olvidaste tu contraseña?</button></div>
@@ -321,9 +332,16 @@
         <label for="reg-password">Contraseña</label>
         <div class="password-field">
           <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
-          <button type="button" class="password-toggle" data-password-toggle="reg-password" aria-label="Mostrar contraseña" aria-pressed="false">
-            <svg data-eye-open aria-hidden="true" viewBox="0 0 24 24" hidden><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-            <svg data-eye-closed aria-hidden="true" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a14.8 14.8 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4-.8"/></svg>
+          <button type="button" class="password-toggle" data-password-toggle="reg-password" aria-controls="reg-password" aria-label="Mostrar contraseña" aria-pressed="false">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 32 24">
+              <g data-eye-closed>
+                <path d="M3 8Q16 23 29 8M5.5 10.5l-2 2.5m6-0.1-1.5 3m5.5-1.1-.6 3.3m6-3.3.6 3.3m3.5-5.2 1.5 3m2.5-5.4 2 2.5"/>
+              </g>
+              <g data-eye-open>
+                <path d="M2.5 14Q16-2 29.5 14Q16 29 2.5 14ZM6.1 10.4 4.3 8m6.4-.4L9.5 4.9M16 6V3m5.3 4.6 1.2-2.7m3.4 5.5L27.7 8"/>
+                <circle cx="16" cy="13.7" r="4.6" fill="currentColor" stroke="none"/><circle cx="14.7" cy="12.3" r="1.25" fill="white" stroke="none"/>
+              </g>
+            </svg>
           </button>
         </div>
       </div>
@@ -375,15 +393,11 @@
 
   document.querySelectorAll('[data-password-toggle]').forEach(button => {
     const input = document.getElementById(button.dataset.passwordToggle);
-    const eyeOpen = button.querySelector('[data-eye-open]');
-    const eyeClosed = button.querySelector('[data-eye-closed]');
     button.addEventListener('click', () => {
       const showPassword = input.type === 'password';
       input.type = showPassword ? 'text' : 'password';
       button.setAttribute('aria-label', showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
       button.setAttribute('aria-pressed', String(showPassword));
-      eyeOpen.hidden = !showPassword;
-      eyeClosed.hidden = showPassword;
     });
   });
 
