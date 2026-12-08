@@ -6,149 +6,225 @@
   <title>Acceso | Novyra Services</title>
 
   <style>
-    :root { --azul: #003366; --dorado: #C5A059; --oscuro: #1a1a1a; }
+    :root {
+      --novyra-purple: #262262;
+      --novyra-purple-bright: #5638a8;
+      --novyra-orange: #c35423;
+      --ink: #24233e;
+      --muted: #706d83;
+    }
 
     body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #0f172a;
+      font-family: Inter, 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at 12% 12%, #ede9fb 0, transparent 32%), #f6f5fa;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
+      min-height: 100dvh;
       margin: 0;
-      color: #333;
+      padding: 20px 16px;
+      box-sizing: border-box;
+      color: var(--ink);
     }
 
     .main-container {
       display: flex;
-      width: 900px;
-      height: 600px;
+      width: min(960px, 100%);
+      min-height: 610px;
       background: white;
-      border-radius: 20px;
+      border: 1px solid #e8e5f0;
+      border-radius: 28px;
       overflow: hidden;
-      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+      box-shadow: 0 28px 80px -34px rgba(38, 34, 98, .34);
     }
 
     .side-art {
-      flex: 1;
-      background: linear-gradient(135deg, rgba(0,51,102,0.8), rgba(0,0,0,0.8)),
-      url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80');
-      background-size: cover;
-      background-position: center;
+      flex: 0 0 42%;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: linear-gradient(145deg, var(--novyra-purple) 0%, #44318d 52%, var(--novyra-orange) 120%);
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 40px;
+      padding: clamp(34px, 5vw, 58px);
       color: white;
     }
 
-    .side-art h1 { font-size: 2.5rem; margin: 0; }
-    .side-art p { font-size: 1.1rem; opacity: 0.8; margin-top: 10px; }
+    .side-art::before, .side-art::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .side-art::before { width: 420px; height: 420px; right: -210px; top: -135px; }
+    .side-art::after { width: 310px; height: 310px; right: -145px; top: -80px; }
+    .side-art-copy { position: relative; z-index: 1; max-width: 340px; }
+    .side-eyebrow { margin: 0 0 18px; font-size: .74rem; font-weight: 800; letter-spacing: .15em; color: #ffe0c8; }
+    .side-art h1 { font-size: clamp(2rem, 3.4vw, 2.8rem); line-height: 1.08; letter-spacing: -.045em; margin: 0; }
+    .side-art p { max-width: 330px; font-size: 1rem; line-height: 1.65; color: rgba(255,255,255,.85); margin: 18px 0 0; }
+    .side-features { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 13px; color: rgba(255,255,255,.94); font-size: .92rem; }
+    .side-features li { display: flex; align-items: center; gap: 11px; }
+    .side-features li::before { content: "✓"; display: grid; place-items: center; width: 23px; height: 23px; flex: 0 0 23px; border: 1px solid rgba(255,255,255,.36); border-radius: 50%; color: #ffe0c8; font-weight: 800; }
 
     .form-container {
-      flex: 1.2;
-      padding: 50px;
+      flex: 1 1 58%;
+      min-width: 0;
+      padding: clamp(34px, 5.8vw, 68px);
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
 
     .logo-text {
-      font-size: 1.2rem;
-      font-weight: bold;
-      color: var(--azul);
-      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 38px;
+      color: var(--novyra-purple);
+      font-size: 1rem;
+      font-weight: 850;
+      letter-spacing: .035em;
     }
+    .logo-text img { display: block; width: 44px; height: 44px; border-radius: 13px; box-shadow: 0 7px 18px rgba(38,34,98,.16); }
+    .logo-text span { display: grid; gap: 2px; }
+    .logo-text small { color: var(--muted); font-size: .68rem; font-weight: 700; letter-spacing: .16em; }
 
-    h2 { margin: 0 0 10px 0; font-size: 1.8rem; }
+    h2 { margin: 0 0 8px; color: var(--ink); font-size: 1.85rem; letter-spacing: -.04em; }
 
     p.subtitle {
-      color: #666;
-      margin-bottom: 30px;
-      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0 0 30px;
+      font-size: .95rem;
+      line-height: 1.55;
     }
 
-    .input-group { margin-bottom: 15px; }
+    .input-group { margin-bottom: 18px; }
 
     label {
       display: block;
-      font-size: 0.8rem;
-      font-weight: bold;
-      margin-bottom: 5px;
-      color: #555;
+      font-size: .85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #45435c;
     }
 
     input {
       width: 100%;
-      padding: 12px;
-      border: 1px solid #ddd;
-      border-radius: 8px;
+      padding: 14px 15px;
+      border: 1px solid #dedbe9;
+      border-radius: 12px;
       box-sizing: border-box;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
       font-size: 1rem;
-      transition: 0.3s;
+      transition: border-color .2s, box-shadow .2s;
     }
 
     input:focus {
-      border-color: var(--azul);
+      border-color: var(--novyra-purple-bright);
       outline: none;
-      box-shadow: 0 0 0 3px rgba(0,51,102,0.1);
+      box-shadow: 0 0 0 4px rgba(86,56,168,.12);
     }
 
+    .password-field { position: relative; }
+    .password-field input { padding-right: 54px; }
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 7px;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      box-shadow: none;
+      color: #706d83;
+      transform: translateY(-50%);
+    }
+    .password-field .password-toggle:hover {
+      color: var(--novyra-purple);
+      background: #f3f1f9;
+      box-shadow: none;
+      filter: none;
+      transform: translateY(-50%);
+    }
+    .password-toggle svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
     button {
-      background: var(--oscuro);
+      background: linear-gradient(110deg, var(--novyra-orange), var(--novyra-purple));
       color: white;
       border: none;
-      padding: 14px;
+      padding: 15px 18px;
       width: 100%;
-      border-radius: 8px;
+      border-radius: 12px;
       cursor: pointer;
-      font-weight: bold;
+      font-weight: 750;
       font-size: 1rem;
-      margin-top: 10px;
-      transition: 0.3s;
+      margin-top: 8px;
+      box-shadow: 0 12px 25px rgba(76,48,139,.18);
+      transition: transform .2s, box-shadow .2s, filter .2s;
     }
 
     button:hover {
-      background: #333;
+      filter: saturate(1.08);
       transform: translateY(-1px);
+      box-shadow: 0 15px 30px rgba(76,48,139,.24);
     }
 
-    .btn-password {
+    .forgot-link, .text-link {
+      display: inline;
+      width: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
       background: transparent;
-      color: var(--azul);
-      border: 1px solid #d1d5db;
-      margin-top: 8px;
+      box-shadow: none;
+      color: #5d4aa0;
+      font: inherit;
+      font-size: .84rem;
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer;
     }
+    .forgot-link { margin-top: 9px; }
+    .forgot-link:hover, .text-link:hover { color: var(--novyra-orange); background: transparent; box-shadow: none; transform: none; text-decoration: underline; }
+    .password-help { display: flex; justify-content: flex-end; }
+    .text-link { margin-left: 4px; }
 
-    .btn-password:hover {
-      background: #f3f4f6;
-      color: var(--azul);
+    button:focus-visible, .forgot-link:focus-visible, .text-link:focus-visible {
+      outline: 3px solid #b9a9ee;
+      outline-offset: 4px;
     }
 
     .toggle-link {
       text-align: center;
-      margin-top: 20px;
-      font-size: 0.85rem;
-      color: #666;
-    }
-
-    .toggle-link span {
-      color: var(--azul);
-      cursor: pointer;
-      font-weight: bold;
+      margin-top: 22px;
+      font-size: .88rem;
+      color: var(--muted);
     }
 
     #error-msg {
       color: #dc3545;
-      font-size: 0.85rem;
-      margin-top: 15px;
+      font-size: .88rem;
+      line-height: 1.45;
+      margin-top: 14px;
       text-align: center;
       min-height: 1.2rem;
     }
 
     #success-msg {
       color: #16a34a;
-      font-size: 0.85rem;
+      font-size: .88rem;
+      line-height: 1.45;
       margin-top: 10px;
       text-align: center;
       min-height: 1.2rem;
@@ -156,8 +232,16 @@
 
     @media (max-width: 800px) {
       .side-art { display: none; }
-      .main-container { width: 95%; height: auto; }
-      .form-container { padding: 35px 25px; }
+      .main-container { width: min(520px, 100%); min-height: unset; }
+      .form-container { flex-basis: 100%; padding: clamp(28px, 8vw, 44px); }
+      .logo-text { margin-bottom: 32px; }
+    }
+
+    @media (max-width: 420px) {
+      body { padding: 12px; }
+      .main-container { border-radius: 22px; }
+      .form-container { padding: 28px 22px; }
+      h2 { font-size: 1.65rem; }
     }
   </style>
 
@@ -174,68 +258,85 @@
 
 <div class="main-container">
 
-  <div class="side-art">
-    <h1>Novyra Services</h1>
-    <p>Tu futuro financiero, diseñado por expertos.</p>
+  <div class="side-art" aria-label="Portal Novyra">
+    <div class="side-art-copy">
+      <p class="side-eyebrow">PORTAL DE TRÁMITES</p>
+      <h1>Tus trámites,<br>en un solo lugar.</h1>
+      <p>Consulta tus documentos y da seguimiento a cada solicitud desde tu cuenta Novyra.</p>
+      <ul class="side-features" aria-label="Funciones del portal">
+        <li>Solicitudes y estatus</li>
+        <li>Documentos disponibles</li>
+        <li>Seguimiento de tus trámites</li>
+      </ul>
+    </div>
   </div>
 
   <div class="form-container">
 
-    <div class="logo-text">NOVYRA SERVICES</div>
+    <div class="logo-text"><img src="/icons/favicon-192.png" alt=""><span>NOVYRA<small>SERVICES</small></span></div>
 
     <div id="login-form">
-      <h2>Bienvenida</h2>
-      <p class="subtitle">Ingresa para gestionar tu cuenta.</p>
+      <h2>Inicia sesión</h2>
+      <p class="subtitle">Tus trámites, documentos y seguimiento en un solo lugar.</p>
 
       <div class="input-group">
-        <label>CORREO ELECTRÓNICO</label>
-        <input type="email" id="email" placeholder="ejemplo@correo.com">
+        <label for="email">Correo electrónico</label>
+        <input type="email" id="email" placeholder="ejemplo@correo.com" autocomplete="username">
       </div>
 
       <div class="input-group">
-        <label>CONTRASEÑA</label>
-        <input type="password" id="password" placeholder="••••••••">
+        <label for="password">Contraseña</label>
+        <div class="password-field">
+          <input type="password" id="password" placeholder="Ingresa tu contraseña" autocomplete="current-password">
+          <button type="button" class="password-toggle" data-password-toggle="password" aria-label="Mostrar contraseña" aria-pressed="false">
+            <svg data-eye-open aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg data-eye-closed aria-hidden="true" viewBox="0 0 24 24" hidden><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a14.8 14.8 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4-.8"/></svg>
+          </button>
+        </div>
+        <div class="password-help"><button type="button" class="forgot-link" onclick="cambiarPassword()">¿Olvidaste tu contraseña?</button></div>
       </div>
 
-      <button onclick="login()">Entrar al Sistema</button>
-
-      <button class="btn-password" onclick="cambiarPassword()">
-        Cambiar contraseña
-      </button>
+      <button type="button" onclick="login()">Iniciar sesión</button>
 
       <div class="toggle-link">
-        ¿No tienes cuenta? <span onclick="toggleForms()">Regístrate aquí</span>
+        ¿No tienes cuenta? <button type="button" class="text-link" onclick="toggleForms()">Crear una cuenta</button>
       </div>
     </div>
 
     <div id="register-form" style="display: none;">
       <h2>Crear Cuenta</h2>
-      <p class="subtitle">Únete a nuestra plataforma de asesoría.</p>
+      <p class="subtitle">Crea tu acceso para solicitar y dar seguimiento a tus trámites.</p>
 
       <div class="input-group">
-        <label>NOMBRE COMPLETO</label>
-        <input type="text" id="reg-name" placeholder="Tu nombre">
+        <label for="reg-name">Nombre completo</label>
+        <input type="text" id="reg-name" placeholder="Tu nombre" autocomplete="name">
       </div>
 
       <div class="input-group">
-        <label>CORREO ELECTRÓNICO</label>
-        <input type="email" id="reg-email" placeholder="ejemplo@correo.com">
+        <label for="reg-email">Correo electrónico</label>
+        <input type="email" id="reg-email" placeholder="ejemplo@correo.com" autocomplete="email">
       </div>
 
       <div class="input-group">
-        <label>CONTRASEÑA</label>
-        <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres">
+        <label for="reg-password">Contraseña</label>
+        <div class="password-field">
+          <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+          <button type="button" class="password-toggle" data-password-toggle="reg-password" aria-label="Mostrar contraseña" aria-pressed="false">
+            <svg data-eye-open aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg data-eye-closed aria-hidden="true" viewBox="0 0 24 24" hidden><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a14.8 14.8 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4-.8"/></svg>
+          </button>
+        </div>
       </div>
 
-      <button onclick="registrar()">Crear cuenta</button>
+      <button type="button" onclick="registrar()">Crear cuenta</button>
 
       <div class="toggle-link">
-        ¿Ya tienes cuenta? <span onclick="toggleForms()">Inicia sesión</span>
+        ¿Ya tienes cuenta? <button type="button" class="text-link" onclick="toggleForms()">Inicia sesión</button>
       </div>
     </div>
 
-    <div id="success-msg"></div>
-    <div id="error-msg"></div>
+    <div id="success-msg" role="status" aria-live="polite"></div>
+    <div id="error-msg" role="alert" aria-live="assertive"></div>
 
   </div>
 </div>
@@ -269,10 +370,22 @@
   };
 
   const app = initializeApp(firebaseConfig);
-  const adsReturn = new URLSearchParams(location.search).get("returnTo");
-  const loginDestination = ["/ads/", "/ads/#solicitar", "/ads/#mis-anuncios"].includes(adsReturn) ? adsReturn : "/dashboard.html";
   const auth = getAuth(app);
   const db = getFirestore(app);
+
+  document.querySelectorAll('[data-password-toggle]').forEach(button => {
+    const input = document.getElementById(button.dataset.passwordToggle);
+    const eyeOpen = button.querySelector('[data-eye-open]');
+    const eyeClosed = button.querySelector('[data-eye-closed]');
+    button.addEventListener('click', () => {
+      const showPassword = input.type === 'password';
+      input.type = showPassword ? 'text' : 'password';
+      button.setAttribute('aria-label', showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      button.setAttribute('aria-pressed', String(showPassword));
+      eyeOpen.hidden = showPassword;
+      eyeClosed.hidden = !showPassword;
+    });
+  });
 
   async function asegurarDocumentoAsesor(user, nombreFallback = "") {
     const ref = doc(db, "asesores", user.uid);
@@ -329,7 +442,7 @@
 
       await updateProfile(user, { displayName: name });
 
-      window.location.href = loginDestination;
+      window.location.href = "/dashboard.html";
 
     } catch (error) {
       errorMsg.innerText = "Error: " + error.message;
@@ -352,7 +465,7 @@
 
     signInWithEmailAndPassword(auth, email, password)
       .then(async ({ user }) => {
-        window.location.href = loginDestination;
+        window.location.href = "/dashboard.html";
       })
       .catch(() => errorMsg.innerText = "Credenciales incorrectas.");
   };

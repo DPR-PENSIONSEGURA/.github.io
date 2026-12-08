@@ -8,9 +8,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --navy: #081a3a;
-      --emerald: #10b981;
-      --gold: #d4af37;
+      --navy: #262262;
+      --purple: #262262;
+      --orange: #c35423;
       --slate: #172033;
     }
 
@@ -18,24 +18,24 @@
       font-family: 'Inter', sans-serif;
       color: var(--slate);
       background:
-        radial-gradient(circle at 15% 20%, rgba(16,185,129,.15), transparent 24%),
-        radial-gradient(circle at 84% 12%, rgba(212,175,55,.13), transparent 22%),
-        linear-gradient(180deg, #f7fbfb 0%, #edf7f2 52%, #f5f7fb 100%);
+        radial-gradient(circle at 15% 20%, rgba(86,56,168,.13), transparent 25%),
+        radial-gradient(circle at 84% 12%, rgba(195,84,35,.12), transparent 23%),
+        linear-gradient(180deg, #faf9fd 0%, #f2effa 52%, #fbf7f4 100%);
       min-height: 100vh;
     }
 
     .panel {
       background: rgba(255,255,255,.9);
-      border: 1px solid rgba(15,23,42,.08);
-      box-shadow: 0 22px 55px rgba(15,23,42,.10);
+      border: 1px solid rgba(38,34,98,.11);
+      box-shadow: 0 22px 55px rgba(38,34,98,.10);
       backdrop-filter: blur(18px);
     }
 
     .summary-card,
     .movement-card {
       background: rgba(255,255,255,.82);
-      border: 1px solid rgba(15,23,42,.08);
-      box-shadow: 0 12px 28px rgba(15,23,42,.06);
+      border: 1px solid rgba(38,34,98,.10);
+      box-shadow: 0 12px 28px rgba(38,34,98,.06);
     }
 
     .movement-card {
@@ -44,8 +44,8 @@
 
     .movement-card:hover {
       transform: translateY(-2px);
-      border-color: rgba(16,185,129,.28);
-      box-shadow: 0 18px 34px rgba(15,23,42,.09);
+      border-color: rgba(195,84,35,.38);
+      box-shadow: 0 18px 34px rgba(38,34,98,.10);
     }
 
     .badge {
@@ -56,26 +56,25 @@
       border-radius: 999px;
       font-size: 10px;
       font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: .08em;
+      text-transform: none;
+      letter-spacing: .01em;
       border: 1px solid rgba(15,23,42,.08);
       white-space: nowrap;
     }
 
     .brand-pill {
-      background: var(--navy);
+      background: linear-gradient(110deg, var(--orange), var(--purple));
       color: white;
     }
 
     .btn-primary {
-      background: var(--navy);
+      background: linear-gradient(110deg, var(--orange), var(--purple));
       color: white;
       border-radius: 999px;
       padding: .8rem 1rem;
       font-size: 11px;
       font-weight: 900;
-      text-transform: uppercase;
-      box-shadow: 0 12px 24px rgba(8,26,58,.18);
+      box-shadow: 0 12px 24px rgba(38,34,98,.20);
     }
   </style>
 
@@ -92,23 +91,23 @@
     <header class="panel rounded-[2rem] p-5 md:p-7 mb-6">
       <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
         <div>
-          <a href="dashboard.html" class="inline-flex items-center gap-2 text-[10px] font-black uppercase text-slate-500 hover:text-slate-900 transition">Volver al panel</a>
-          <p class="text-[10px] font-black uppercase tracking-[0.28em] text-emerald-600 mt-5">Novyra Services</p>
-          <h1 class="text-3xl md:text-5xl font-black uppercase italic text-slate-950 tracking-tight mt-1">Mis finanzas</h1>
+          <a href="dashboard.html" class="inline-flex items-center gap-2 text-[10px] font-black text-slate-500 hover:text-slate-900 transition">Volver al panel</a>
+          <p class="text-[10px] font-black tracking-[0.12em] text-[#5638a8] mt-5">Novyra Services</p>
+          <h1 class="text-3xl md:text-5xl font-black italic text-slate-950 tracking-tight mt-1">Mis finanzas</h1>
           <p class="text-sm font-bold text-slate-500 mt-3 max-w-2xl">Consulta tu saldo y los movimientos recientes de tu cuenta.</p>
         </div>
 
         <section class="grid sm:grid-cols-3 gap-3 min-w-full lg:min-w-[620px]">
           <div class="summary-card rounded-[1.5rem] p-4">
-            <p class="text-[10px] font-black uppercase text-slate-400">Saldo actual</p>
-            <p id="txtSaldo" class="text-3xl font-black text-emerald-600 mt-2">$0.00</p>
+            <p class="text-[10px] font-black text-slate-400">Saldo actual</p>
+            <p id="txtSaldo" class="text-3xl font-black text-[#262262] mt-2">$0.00</p>
           </div>
           <div class="summary-card rounded-[1.5rem] p-4">
-            <p class="text-[10px] font-black uppercase text-slate-400">Última actualización</p>
+            <p class="text-[10px] font-black text-slate-400">Última actualización</p>
             <p id="txtActualizacion" class="text-sm font-black text-slate-800 mt-3">Sin cargar</p>
           </div>
           <div class="summary-card rounded-[1.5rem] p-4">
-            <p class="text-[10px] font-black uppercase text-slate-400">Estado</p>
+            <p class="text-[10px] font-black text-slate-400">Estado</p>
             <p id="txtEstado" class="text-sm font-black text-slate-800 mt-3">Conectando</p>
           </div>
         </section>
@@ -117,15 +116,15 @@
 
     <section class="grid md:grid-cols-3 gap-4 mb-6">
       <div class="summary-card rounded-[1.5rem] p-4">
-        <p class="text-[10px] font-black uppercase text-slate-400">Cargos</p>
+            <p class="text-[10px] font-black text-slate-400">Cargos</p>
         <p class="text-sm text-slate-700 mt-2">Los trámites aparecen como salida de saldo.</p>
       </div>
       <div class="summary-card rounded-[1.5rem] p-4">
-        <p class="text-[10px] font-black uppercase text-slate-400">Recargas</p>
+            <p class="text-[10px] font-black text-slate-400">Recargas</p>
         <p class="text-sm text-slate-700 mt-2">Las recargas reportadas o aprobadas aparecen como entrada.</p>
       </div>
       <div class="summary-card rounded-[1.5rem] p-4">
-        <p class="text-[10px] font-black uppercase text-slate-400">Reembolsos</p>
+            <p class="text-[10px] font-black text-slate-400">Reembolsos</p>
         <p class="text-sm text-slate-700 mt-2">Los ajustes a favor se muestran en verde.</p>
       </div>
     </section>
@@ -133,18 +132,18 @@
     <section class="panel rounded-[2rem] p-5 md:p-6">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
         <div>
-          <p class="text-[10px] font-black uppercase tracking-[0.28em] text-emerald-600">Historial</p>
+          <p class="text-[10px] font-black tracking-[0.12em] text-[#c35423]">Historial</p>
           <h2 class="text-xl md:text-2xl font-black text-slate-950">Movimientos recientes</h2>
         </div>
         <div class="flex flex-wrap gap-2">
           <span class="badge bg-red-50 text-red-600">Cargos</span>
           <span class="badge bg-emerald-50 text-emerald-700">Entradas</span>
-          <span class="badge bg-blue-50 text-blue-700">Sistema</span>
+          <span class="badge bg-[#f1effa] text-[#262262]">Panel</span>
         </div>
       </div>
 
       <div id="contenedorMovimientos" class="space-y-3">
-        <p class="text-center py-20 opacity-30 font-black uppercase italic">Cargando movimientos...</p>
+        <p class="text-center py-20 opacity-50 font-bold italic">Cargando movimientos…</p>
       </div>
     </section>
   </main>
@@ -240,11 +239,33 @@
       return data;
     }
 
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[character]));
+    }
+
+    function tituloMovimiento(value) {
+      let title = String(value || "Movimiento").trim().toLocaleLowerCase("es-MX");
+      title = title.replace(/\bcargo por tramite\b/g, "cargo por trámite").replace(/\btramite\b/g, "trámite").replace(/\btaecel\b/g, "recarga").replace(/\bdashboard\b/g, "panel");
+      return title.replace(/^\p{L}/u, character => character.toLocaleUpperCase("es-MX"));
+    }
+
+    function origenMovimiento(m, entrada) {
+      const origin = String(m.origen || "Sistema").trim();
+      const normalized = origin.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      if (["dashboard", "admin_panel", "panel_administrador"].includes(normalized)) return "Panel";
+      if (normalized.includes("taecel")) {
+        const transaction = `${m.titulo || ""} ${m.tipo_movimiento || ""} ${m.detalle || ""}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        if (/reembols|devoluc|refund/.test(transaction)) return "Reembolso automático";
+        return entrada ? "Reembolso automático" : "Recarga o pago de servicio";
+      }
+      return origin;
+    }
+
     function renderMovimientos(movimientos) {
       const contenedor = document.getElementById("contenedorMovimientos");
 
       if (!Array.isArray(movimientos) || !movimientos.length) {
-        contenedor.innerHTML = '<p class="text-center py-20 opacity-30 font-bold uppercase">No hay movimientos registrados</p>';
+        contenedor.innerHTML = '<p class="text-center py-20 opacity-50 font-bold">No hay movimientos registrados.</p>';
         return;
       }
 
@@ -255,21 +276,22 @@
         const badge = entrada
           ? '<span class="badge bg-emerald-50 text-emerald-700">Entrada</span>'
           : '<span class="badge bg-red-50 text-red-600">Cargo</span>';
-        const titulo = String(m.titulo || "Movimiento").toUpperCase();
-        const detalle = m.detalle ? `<p class="text-[11px] font-bold text-slate-500 mt-1 break-words">${m.detalle}</p>` : "";
+        const titulo = escapeHtml(tituloMovimiento(m.titulo));
+        const detalle = m.detalle ? `<p class="text-[11px] font-bold text-slate-500 mt-1 break-words">${escapeHtml(m.detalle)}</p>` : "";
         const saldo = m.saldo_despues !== null && m.saldo_despues !== undefined
-          ? `<p class="text-[10px] font-black text-slate-400 uppercase mt-1">Saldo después: ${money(m.saldo_despues)}</p>`
+          ? `<p class="text-[10px] font-black text-slate-400 mt-1">Saldo después: ${money(m.saldo_despues)}</p>`
           : "";
+        const origen = escapeHtml(origenMovimiento(m, entrada));
 
         return `
           <article class="movement-card p-5 rounded-[1.5rem] flex flex-col md:flex-row md:justify-between md:items-center gap-4">
             <div class="min-w-0">
               <div class="flex flex-wrap gap-2 items-center mb-2">
-                <p class="text-[10px] font-black uppercase text-slate-400">${formatDate(m.fecha)}</p>
+                <p class="text-[10px] font-black text-slate-400">${escapeHtml(formatDate(m.fecha))}</p>
                 ${badge}
-                <span class="badge bg-blue-50 text-blue-700">${m.origen || "Sistema"}</span>
+                <span class="badge bg-[#f1effa] text-[#262262]">${origen}</span>
               </div>
-              <h3 class="font-black text-slate-900 uppercase text-sm leading-snug">${titulo}</h3>
+              <h3 class="font-black text-slate-900 text-sm leading-snug">${titulo}</h3>
               ${detalle}
             </div>
             <div class="text-left md:text-right shrink-0">
@@ -298,7 +320,7 @@
         estado.innerText = "Error de conexión";
         document.getElementById("contenedorMovimientos").innerHTML = `
           <div class="rounded-2xl bg-red-50 border border-red-200 p-5 text-red-700">
-            <p class="font-black uppercase text-sm">No se pudieron cargar tus finanzas</p>
+            <p class="font-black text-sm">No se pudieron cargar tus finanzas</p>
             <p class="text-sm font-bold mt-2">${error.message || "Intenta nuevamente en unos minutos."}</p>
           </div>
         `;

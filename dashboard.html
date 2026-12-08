@@ -14,8 +14,14 @@
         * { -webkit-tap-highlight-color: transparent; }
         body { font-family: 'Inter', sans-serif; background: radial-gradient(circle at top left, rgba(16,185,129,.16), transparent 32%), radial-gradient(circle at top right, rgba(212,175,55,.16), transparent 28%), linear-gradient(180deg, #F8FAFC 0%, #EEF4F1 100%); color: #0F172A; scroll-behavior: smooth; min-height: 100vh; padding-bottom: 88px; }
         .app-shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
-        .sidebar-premium { background: linear-gradient(180deg, #071832 0%, #0B2147 55%, #071832 100%); color: white; position: sticky; top: 0; height: 100vh; padding: 22px; box-shadow: 20px 0 50px rgba(15,23,42,.10); }
-        .brand-badge { width: 44px; height: 44px; border-radius: 16px; background: linear-gradient(135deg, #FDE68A, #D4AF37); color: #071832; display:flex; align-items:center; justify-content:center; font-weight:900; font-style:italic; box-shadow: 0 14px 30px rgba(212,175,55,.24); }
+        .sidebar-premium { background: linear-gradient(180deg, #262262 0%, #3E2F86 55%, #262262 100%); color: white; position: sticky; top: 0; height: 100vh; padding: 22px; box-shadow: 20px 0 50px rgba(38,34,98,.16); }
+        .brand-badge { width: 44px; height: 44px; border-radius: 16px; background: linear-gradient(135deg, #C35423, #6A39A8 58%, #262262); color: #fff; display:flex; align-items:center; justify-content:center; font-weight:900; font-style:italic; box-shadow: 0 14px 30px rgba(74,45,132,.25); }
+        .header-navigation { display:flex; min-width:0; flex-direction:column; align-items:flex-end; gap:8px; }
+        .header-logout { display:flex; justify-content:flex-end; padding-top:7px; border-top:1px solid rgba(148,163,184,.25); }
+        .logout-action { min-height:36px; padding:8px 14px; border:1px solid #e6dff0; border-radius:11px; background:#fff; color:#6b365d; font-size:12px; font-weight:800; }
+        .logout-action:hover { border-color:#c35423; color:#8b3b21; }
+        @media (min-width: 901px) { .quick-scroll { display:none !important; } }
+        @media (max-width: 900px) { .header-navigation { width:100%; align-items:stretch; } .header-logout { justify-content:flex-end; } .quick-action[data-bottom-nav="true"] { display:none !important; } }
         .side-link { width:100%; display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:18px; font-size:12px; font-weight:900; color:rgba(255,255,255,.82); transition:.2s; }
         .side-link:hover, .side-link.active { background: rgba(255,255,255,.13); color:white; transform: translateX(2px); }
         .header-glass { background: rgba(255,255,255,.82); border-bottom: 1px solid rgba(148,163,184,.20); backdrop-filter: blur(16px); box-shadow: 0 10px 35px rgba(15,23,42,.06); }
@@ -214,7 +220,7 @@
         @media(max-width:640px) { #botsWhatsApp .nv-billing-columns, #botsWhatsApp .nv-billing-plans { grid-template-columns:1fr; } #botsWhatsApp .nv-billing-details { padding:14px; } #botsWhatsApp .nv-billing-contact { display:flex; justify-content:center; text-align:center; } }
         @media(max-width:640px) { .nv-bots-section { padding:18px; } .nv-bots-heading { display:block; } .nv-bots-heading>p { margin-top:10px; } .nv-bots-grid { grid-template-columns:1fr; } .nv-bot-card { padding:18px; } }
     </style>
-<link rel="stylesheet" href="novyra-apariencia.css?v=20261107-planes1">
+<link rel="stylesheet" href="novyra-apariencia.css?v=20261207-ux2">
 <script src="novyra-apariencia.js?v=20261107-planes1"></script>
 
   <link rel="manifest" href="/manifest.webmanifest">
@@ -241,7 +247,7 @@
                 <div class="brand-badge">DP</div>
                 <div>
                     <p class="text-lg font-black tracking-tight leading-tight">NOVYRA</p><p class="text-lg font-black tracking-tight leading-tight">SERVICES</p>
-                    <p class="text-[10px] font-black uppercase tracking-[0.22em] text-emerald-300">Portal asesor</p>
+                    <p class="text-[10px] font-black uppercase tracking-[0.18em] text-orange-200">Portal asesor</p>
                 </div>
             </div>
             <nav class="space-y-2">
@@ -268,7 +274,7 @@
                         <div class="brand-badge !w-10 !h-10">DP</div>
                         <div>
                             <p class="text-lg font-black tracking-tight text-slate-900">NOVYRA SERVICES</p>
-                            <p class="text-[9px] font-black uppercase tracking-[0.24em] text-slate-400">Panel asesor</p>
+                            <p class="text-[9px] font-black uppercase tracking-[0.24em] text-orange-600">Panel asesor</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-3 flex-wrap justify-between">
@@ -276,18 +282,20 @@
                             <span class="text-xl"></span>
                             <span><span class="block text-[9px] font-black uppercase text-slate-400">Saldo disponible</span><span id="txtSaldoHeader" class="font-black text-emerald-600 text-lg tracking-tight">Consultando…</span><span id="saldoEstado" role="status" class="block text-xs text-red-700"></span></span>
                         </button>
+                        <div class="header-navigation">
                         <div class="flex items-center gap-2 flex-wrap justify-end quick-scroll">
-                            <button onclick="window.abrirModal('modalSaldo')" class="quick-action"> Recargar</button>
+                            <button onclick="window.abrirModal('modalSaldo')" class="quick-action" data-bottom-nav="true"> Recargar</button>
                             <button onclick="window.abrirModal('modalPremium')" class="quick-action text-amber-700">Suscripciones</button>
                             <a href="finanzas.html" class="quick-action"> Finanzas</a>
                             <a href="/pensiones/" class="quick-action">Calculadora de pensiones</a>
                             <a href="estado-servicios.html" class="quick-action">Estado de servicios</a>
-                            <button onclick="document.getElementById('historialPanel').scrollIntoView({behavior:'smooth'})" class="quick-action">Historial</button>
+                            <button onclick="document.getElementById('historialPanel').scrollIntoView({behavior:'smooth'})" class="quick-action" data-bottom-nav="true">Historial</button>
                             <button onclick="window.abrirAvisos()" class="quick-action notify-wrap"> Avisos<span class="notify-dot aviso-dot"></span></button>
-                            <button onclick="window.toggleChat()" class="quick-action"> Ayuda</button>
+                            <button onclick="window.toggleChat()" class="quick-action" data-bottom-nav="true"> Ayuda</button>
                             <a href="https://whatsapp.com/channel/0029Vb6qdE98qIzsQVAeeU3e" target="_blank" class="quick-action text-emerald-600"> Canal</a>
-                            <a href="/servicios/" class="quick-action">Recargas y servicios</a>
-                            <button onclick="window.cerrarSesion()" class="quick-action text-red-500">Salir</button>
+                            <a href="/servicios/?tipo=recarga&empresa=Telcel" class="quick-action">Recarga Telcel</a>
+                        </div>
+                        <div class="header-logout"><button type="button" onclick="window.cerrarSesion()" class="logout-action">Salir</button></div>
                         </div>
                     </div>
                 </div>
@@ -295,7 +303,7 @@
             <main class="p-6 max-w-7xl mx-auto">
         <a class="nvsv-teaser" href="/servicios/" aria-label="Servicios: recargas y pago de servicios.">
             <span class="nvsv-teaser-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="7" y="3" width="17" height="26" rx="4" stroke="currentColor" stroke-width="2"/><path d="M13 7h5M14 25h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m18 10-7 8h5l-1 5 8-9h-6l1-4Z" fill="currentColor"/></svg></span>
-            <span class="nvsv-teaser-copy"><small>YA DISPONIBLES EN NOVYRA</small><strong>¡Recargas y pago de servicios!</strong><span>Con tu saldo Novyra · Telefonía +$5 · Servicios +$10</span></span>
+            <span class="nvsv-teaser-copy"><small>YA DISPONIBLES EN NOVYRA</small><strong>¡Recargas y pago de servicios!</strong><span>Elige la compañía y consulta la comisión al abrir el servicio.</span></span>
             <span class="nvsv-teaser-arrow" aria-hidden="true">Entrar <span>→</span></span>
         </a>
         <section class="hero-card p-6 md:p-8 mb-7">
@@ -534,7 +542,6 @@
                 <button type="submit" class="green-gradient w-full text-white py-3 rounded-xl font-black uppercase text-xs">Enviar aclaración</button>
             </form>
         </div>
-        <button onclick="window.toggleChat()" aria-label="Abrir solicitud de aclaración" title="Solicitud de aclaración" class="green-gradient w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-white text-xl font-black">?</button>
     </div>
 
     <script type="module">
@@ -1111,7 +1118,9 @@ window.buscarServiciosDashboard = () => {
     if (!preciosBackendListos) { status.textContent = 'Estamos cargando el catálogo. Intenta de nuevo en un momento.'; return; }
     const words = query.split(' ');
     const matches = catalogoServiciosInicio().filter(t => {
-        const haystack = textoBusquedaServicio([t.nombre, nombreVisibleServicio(t.nombre), t.categoria, requisitosServicio(t), t.extraMsg || ''].join(' '));
+        const serviceText = [t.nombre, nombreVisibleServicio(t.nombre), t.categoria, requisitosServicio(t), t.extraMsg || ''].join(' ');
+        const normalizedService = textoBusquedaServicio(serviceText);
+        const haystack = textoBusquedaServicio(serviceText + (/matrimonio/.test(normalizedService) ? ' acta matrimonio' : ''));
         return words.every(word => haystack.includes(word));
     }).sort((a, b) => Number(!!a.pausado) - Number(!!b.pausado));
     status.textContent = matches.length ? `${matches.length} ${matches.length === 1 ? 'servicio encontrado' : 'servicios encontrados'}. Elige uno para ver el formulario.` : 'No encontramos ese servicio. Prueba con “semanas”, “acta” o “RFC”.';
@@ -2095,6 +2104,15 @@ vacuna_covid: val('vacuna_covid_p'),
         }
 
         function datoPrincipalSolicitud(s) {
+            const recarga = s.recarga_telefonica && typeof s.recarga_telefonica === 'object' ? s.recarga_telefonica : null;
+            if (recarga?.tipo === 'recarga' && valorUtilSolicitud(recarga.telefono)) {
+                const monto = Number(recarga.importe_centavos);
+                const montoTexto = Number.isSafeInteger(monto) && monto >= 0
+                    ? new Intl.NumberFormat('es-MX', {style:'currency',currency:'MXN'}).format(monto / 100)
+                    : '';
+                const operador = valorUtilSolicitud(recarga.operador);
+                return [operador, `Teléfono: ${valorUtilSolicitud(recarga.telefono)}`, montoTexto ? `Monto: ${montoTexto}` : ''].filter(Boolean).join(' · ');
+            }
             const extra = s.detalles_extra && typeof s.detalles_extra === 'object' ? s.detalles_extra : {};
             const cuestionario = s.cuestionario && typeof s.cuestionario === 'object' ? s.cuestionario : {};
             const candidatos = [
@@ -2148,6 +2166,7 @@ const SOLICITUDES_POR_PAGINA = 10;
 function grupoSolicitud(s) {
     const status = textoBusquedaServicio(s.estatus);
     if (s.reembolsado === true || Number(s.monto_reembolsado) > 0 || s.codigo_error || /error|rechaz|cancel|vencid|expir/.test(status)) return 'incidencia';
+    if (s.recarga_telefonica?.tipo === 'recarga' && s.finalizado === true) return 'listos';
     if (normalizarUrlArchivo(s.archivoFinal)) return 'listos';
     if (s.finalizado === true || /termin|finaliz/.test(status)) return 'incidencia';
     return 'proceso';
@@ -2208,7 +2227,8 @@ function detalleSolicitud(s) {
 }
 function estadoSolicitud(s) {
     const group = grupoSolicitud(s), box = document.createElement('div');
-    const labels = {proceso:'En proceso',listos:'Listo para descargar',incidencia:resumenErrorSolicitud(s)};
+    const esRecargaAplicada = s.recarga_telefonica?.tipo === 'recarga' && group === 'listos';
+    const labels = {proceso:'En proceso',listos:esRecargaAplicada?'Aplicada':'Listo para descargar',incidencia:resumenErrorSolicitud(s)};
     box.append(elementoTexto('span',labels[group],'ux-status ux-status-' + group));
     return box;
 }
@@ -2216,9 +2236,15 @@ function accionesSolicitud(s) {
     const box = document.createElement('div'); box.className = 'ux-request-actions';
     const url = normalizarUrlArchivo(s.archivoFinal);
     if (url) {
-        const button = elementoTexto('button', s.descargado_cliente === true ? 'Descargar de nuevo' : 'Descargar documento', 'ux-action-primary'); button.type = 'button';
-        button.dataset.descargaId = String(s.id);
-        button.addEventListener('click', () => window.marcarDescargado(s.id, url, button)); box.append(button);
+        if (s.recarga_telefonica?.tipo === 'recarga') {
+            const link = elementoTexto('a','Ver comprobante','ux-action-primary');
+            link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+            box.append(link);
+        } else {
+            const button = elementoTexto('button', s.descargado_cliente === true ? 'Descargar de nuevo' : 'Descargar documento', 'ux-action-primary'); button.type = 'button';
+            button.dataset.descargaId = String(s.id);
+            button.addEventListener('click', () => window.marcarDescargado(s.id, url, button)); box.append(button);
+        }
     }
     if(!url && textoBusquedaServicio(s.tipo)==='precalificacion miuc' && s.reembolsado!==true && grupoSolicitud(s)==='proceso'){
         const resume=elementoTexto('button','Continuar MIUC','ux-action-primary');resume.type='button';resume.addEventListener('click',()=>window.abrirConsultaMiuc(s.id));box.append(resume);
@@ -2264,7 +2290,7 @@ window.cambiarPaginaSolicitudes = delta => { paginaSolicitudes = Math.max(1, pag
 function buscarSeguimiento() {
     const search = textoBusquedaServicio(document.getElementById('buscadorHistorial')?.value);
     if (search !== busquedaSolicitudesAnterior) { paginaSolicitudes = 1; busquedaSolicitudesAnterior = search; }
-    const rows = historialSolicitudesCache.filter(s => (filtroSolicitudes === 'todas' || grupoSolicitud(s) === filtroSolicitudes) && textoBusquedaServicio([s.tipo,nombreVisibleServicio(s.tipo),s.curp,s.nss,s.rfc,s.estatus,s.detalles_extra?.nombre_cliente,s.detalles_extra?.rfc].join(' ')).includes(search));
+    const rows = historialSolicitudesCache.filter(s => (filtroSolicitudes === 'todas' || grupoSolicitud(s) === filtroSolicitudes) && textoBusquedaServicio([s.tipo,nombreVisibleServicio(s.tipo),s.curp,s.nss,s.rfc,s.estatus,s.detalles_extra?.nombre_cliente,s.detalles_extra?.rfc,s.recarga_telefonica?.telefono,s.recarga_telefonica?.operador].join(' ')).includes(search));
     renderSeguimiento(rows);
 }
 let pasoRecarga = 1;
@@ -2608,6 +2634,4 @@ document.addEventListener('visibilitychange', () => {
 <script type="module" src="/servicios/acceso.mjs?v=20261207-public1"></script>
 </body>
 </html>
-
-
 
