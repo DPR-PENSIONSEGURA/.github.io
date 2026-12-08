@@ -53,7 +53,12 @@ async function init(){
  try{if(CUSTOMER){account=await (await import('/pensiones/session.mjs')).session();}else{const staff=await window.nvPanelReady;if(!allowed(staff))throw Error('Esta sección del panel está disponible para la cuenta propietaria y las cuentas de Addy.');}const metadata=await request();$('#auth').hidden=true;$('#calculator').hidden=false;const unemploymentReady=metadata.services?.find(s=>s.id==='unemployment')?.available===true;$('#unemployment-ready-note').hidden=unemploymentReady;$('#unemployment [type=submit]').disabled=!unemploymentReady;if(CUSTOMER){billing=createBilling({request,render,account,meta:metadata,showMessage});document.getElementById('billing-history').hidden=false;}else{document.getElementById('internal-review-note').hidden=false;if(metadata.can_view_usage)document.getElementById('usage-link').hidden=false;}
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());$('#pension').elements.retirementDate.value=today;$('#ley97').elements.calculationDate.value=today;$('#average').elements.at.value=today;$('#m40').elements.applicationDate.value=today;
   for(const form of document.querySelectorAll('.forms form')){form.addEventListener('submit',submit);form.addEventListener('input',invalidate);form.addEventListener('change',invalidate);}
-  for(const button of document.querySelectorAll('[data-tab]'))button.addEventListener('click',()=>tab(button.dataset.tab));
+  const tabs = [...document.querySelectorAll('[data-tab]')];
+  for (const button of tabs) button.addEventListener('click', () => tab(button.dataset.tab));
+  if (CUSTOMER) {
+    const requested = new URLSearchParams(location.search).get('calculadora');
+    if (tabs.some(button => button.dataset.tab === requested)) tab(requested);
+  }
   $('.tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const tabs=['pension','ley97','average','m40','unemployment'],index=tabs.indexOf(current),next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(index+(e.key==='ArrowLeft'?tabs.length-1:1))%tabs.length;e.preventDefault();tab(tabs[next]);$('#tab-'+tabs[next]).focus();});
   $('#add-period').addEventListener('click',()=>{if($('#periods').children.length>=200){showMessage('El máximo es de 200 periodos.');return;}invalidate();addPeriod();});addPeriod();
   $('#m40').elements.contract.addEventListener('change',()=>{const show=$('#m40').elements.contract.value==='existing';$('.existing').hidden=!show;for(const input of $('.existing').querySelectorAll('input'))input.required=show;});

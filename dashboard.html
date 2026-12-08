@@ -379,7 +379,7 @@
                 <button onclick="window.mostrarTramites('ACTAS')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#acta"></use></svg></span><span class="text-sm block font-black uppercase">Actas</span><span class="text-[10px] font-bold text-slate-400">Nacimiento, matrimonio y más</span></button>
                 <button onclick="window.mostrarTramites('ACTAS_FOLIO')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#folio"></use></svg></span><span class="text-sm block font-black uppercase">Actas con folio</span><span class="text-[10px] font-bold text-slate-400">Todas las actas · $15</span></button>
                 <button onclick="window.mostrarTramites('INF')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#home"></use></svg></span><span class="text-sm block font-black uppercase">Infonavit</span><span class="text-[10px] font-bold text-slate-400">Cuenta y crédito</span></button>
-                <button onclick="window.mostrarTramites('PENSIONES')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#calc"></use></svg></span><span class="text-sm block font-black uppercase">Pensiones</span><span class="text-[10px] font-bold text-slate-400">Análisis</span></button>
+                <button onclick="window.mostrarTramites('PENSIONES')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#calc"></use></svg></span><span class="text-sm block font-black uppercase">Pensiones</span><span class="text-[10px] font-bold text-slate-400">Calculadoras y análisis</span></button>
                 <button onclick="window.mostrarTramites('AFORE')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#chart"></use></svg></span><span class="text-sm block font-black uppercase">AFORE</span><span class="text-[10px] font-bold text-slate-400">Estados y retiro</span></button>
                 <button onclick="window.mostrarTramites('CITAS_AFORE')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#calendar"></use></svg></span><span class="text-sm block font-black uppercase">Citas AFORE</span><span class="text-[10px] font-bold text-slate-400">Invercap, Banamex y Coppel</span></button>
             </div>
@@ -1056,6 +1056,30 @@ function requisitosServicio(t) {
         [t.pideNombreInfonavit,'nombres y apellidos'], [t.pidePeriodoInfonavit,'año y mes'], [t.pideEjercicioInfonavit,'año fiscal'], [t.pideCreditoInfonavit,'número de crédito'], [t.pideFotoCli, 'fotografía'], [t.pideCompDomicilio, 'comprobante de domicilio'], [t.pideEdoCta, 'estado de cuenta']]
         .filter(([needed]) => needed).map(([, label]) => label).join(' · ') || 'Consulta los datos al abrir el formulario';
 }
+const calculadorasPensiones = [
+    { id: 'pension', nombre: 'Pensión IMSS Ley 73', accesoConjunto: true },
+    { id: 'ley97', nombre: 'Retiro IMSS Ley 97 y AFORE', accesoConjunto: true },
+    { id: 'average', nombre: 'Salario promedio de las últimas 250 semanas' },
+    { id: 'm40', nombre: 'Cuotas de Modalidad 40' },
+    { id: 'unemployment', nombre: 'Descuento de semanas por retiro por desempleo' }
+];
+
+function enlaceCalculadora(calculadora) {
+    const link = document.createElement('a');
+    link.className = 'ux-service';
+    link.href = '/pensiones/?calculadora=' + calculadora.id;
+    const title = document.createElement('strong');
+    title.textContent = calculadora.nombre;
+    const price = document.createElement('span');
+    price.className = 'ux-service-info';
+    price.textContent = calculadora.accesoConjunto ? '$199 por 30 días · Incluye Ley 73 y Ley 97' : '$89 por uso';
+    const action = document.createElement('span');
+    action.className = 'ux-service-action';
+    action.textContent = 'Abrir calculadora →';
+    link.append(title, price, action);
+    return link;
+}
+
 function catalogoServiciosInicio() {
     return Object.entries(TRAMITES).flatMap(([categoria, items]) => (Array.isArray(items) ? items : []).map(t => ({...t, categoria})));
 }
@@ -1104,15 +1128,21 @@ window.buscarServiciosDashboard = () => {
     document.getElementById('listaServicios').classList.toggle('hidden', !!query || !categoriaActual);
     if (!query) { results.hidden = true; results.replaceChildren(); status.textContent = ''; return; }
     results.hidden = false; results.replaceChildren();
-    if (!preciosBackendListos) { status.textContent = 'Estamos cargando el catálogo. Intenta de nuevo en un momento.'; return; }
     const words = query.split(' ');
+    const tools = calculadorasPensiones.filter(tool => {
+        const name = textoBusquedaServicio('calculadora calculadoras pension pensiones ' + tool.nombre);
+        return words.every(word => name.includes(word));
+    });
+    if (!preciosBackendListos && !tools.length) { status.textContent = 'Estamos cargando el catálogo. Intenta de nuevo en un momento.'; return; }
     const matches = catalogoServiciosInicio().filter(t => {
         const serviceText = [t.nombre, nombreVisibleServicio(t.nombre), t.categoria, requisitosServicio(t), t.extraMsg || ''].join(' ');
         const normalizedService = textoBusquedaServicio(serviceText);
         const haystack = textoBusquedaServicio(serviceText + (/matrimonio/.test(normalizedService) ? ' acta matrimonio' : ''));
         return words.every(word => haystack.includes(word));
     }).sort((a, b) => Number(!!a.pausado) - Number(!!b.pausado));
-    status.textContent = matches.length ? `${matches.length} ${matches.length === 1 ? 'servicio encontrado' : 'servicios encontrados'}. Elige uno para ver el formulario.` : 'No encontramos ese servicio. Prueba con “semanas”, “acta” o “RFC”.';
+    const total = matches.length + tools.length;
+    status.textContent = total ? `${total} ${total === 1 ? 'servicio encontrado' : 'servicios encontrados'}. Elige uno para ver el formulario.` : 'No encontramos ese servicio. Prueba con “semanas”, “acta” o “RFC”.';
+    for (const tool of tools) results.append(enlaceCalculadora(tool));
     for (const t of matches) results.append(tarjetaAccesoServicio(t));
 };
 window.limpiarBusquedaServicios = () => {
@@ -1177,7 +1207,8 @@ function prepararPasosCuestionario(content) {
 }
 
         window.mostrarTramites = (cat) => {
-            if (!preciosBackendListos) {
+            const conCalculadoras = cat === 'PENSIONES';
+            if (!preciosBackendListos && !conCalculadoras) {
                 alert("Cargando catalogo seguro de precios. Intenta nuevamente en unos segundos.");
                 return;
             }
@@ -1194,7 +1225,7 @@ function prepararPasosCuestionario(content) {
             let html = renderContadorPremiumCategoria(cat);
 
             const serviciosCategoria = Array.isArray(TRAMITES[cat]) ? TRAMITES[cat] : [];
-            if (!serviciosCategoria.length) {
+            if (!serviciosCategoria.length && !conCalculadoras) {
                 lista.innerHTML = `<div class="col-span-full rounded-3xl border border-amber-200 bg-amber-50 p-6 text-sm font-black text-amber-700 uppercase">Catalogo seguro no disponible. Actualiza la pagina en unos segundos.</div>`;
                 return;
             }
@@ -1238,6 +1269,18 @@ function prepararPasosCuestionario(content) {
             });
 
             lista.innerHTML = html;
+            if (conCalculadoras) {
+                const heading = document.createElement('h3');
+                heading.className = 'ux-section-title col-span-full';
+                heading.textContent = 'Calculadoras de pensión';
+                if (serviciosCategoria.length) {
+                    const otros = document.createElement('h3');
+                    otros.className = 'ux-section-title col-span-full';
+                    otros.textContent = 'Trámites de pensiones';
+                    lista.prepend(otros);
+                }
+                lista.prepend(heading, ...calculadorasPensiones.map(enlaceCalculadora));
+            }
         };
 
         window.resetearPanel = () => {
