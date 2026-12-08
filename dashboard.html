@@ -31,30 +31,6 @@
         .balance-pill { background: linear-gradient(135deg,#FFFFFF,#F7FFFB); border:1px solid rgba(16,185,129,.35); box-shadow:0 14px 34px rgba(16,185,129,.10); border-radius:24px; }
         .green-gradient { background: linear-gradient(135deg, #059669 0%, #10B981 100%); }
         .hero-card { background: rgba(255,255,255,.86); border:1px solid rgba(148,163,184,.22); border-radius:34px; box-shadow:0 24px 65px rgba(15,23,42,.08); backdrop-filter: blur(16px); }
-        .notice-strip { border:1px solid rgba(93,75,186,.22); border-radius:14px; }
-        #avisoPrincipalDashboard[hidden] { display:none !important; }
-        .notice-ribbon { height:48px; display:flex; align-items:stretch; overflow:hidden; margin:0 0 18px; background:#241c62; box-shadow:0 9px 24px rgba(36,28,98,.16); }
-        .notice-ribbon-label,.notice-ribbon-all { position:relative; z-index:2; flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:7px; min-width:86px; padding:0 13px; color:#fff; background:linear-gradient(115deg,#211a5b,#372777); font-size:10px; font-weight:900; letter-spacing:.03em; text-transform:uppercase; white-space:nowrap; }
-        .notice-ribbon-label { border-right:1px solid rgba(255,255,255,.16); }
-        .notice-ribbon-all { min-width:82px; border:0; border-left:1px solid rgba(255,255,255,.16); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
-        .notice-ribbon-all:hover { background:linear-gradient(115deg,#372777,#52369a); }
-        .notice-ribbon-window { min-width:0; flex:1 1 auto; overflow:hidden; }
-        .notice-ribbon-track { width:max-content; height:100%; display:flex; align-items:stretch; will-change:transform; animation:noticeRibbonScroll var(--notice-ribbon-duration,38s) linear infinite; }
-        .notice-ribbon-group { height:100%; display:flex; flex:0 0 auto; }
-        .notice-ribbon-segment { max-width:560px; display:flex; align-items:center; gap:9px; flex:0 0 auto; padding:0 15px; border-right:1px solid rgba(255,255,255,.2); color:#fff; }
-        .notice-ribbon-segment:last-child { border-right:0; }
-        .notice-ribbon-segment[data-category="info"] { background:#245bd4; }
-        .notice-ribbon-segment[data-category="promo"] { background:linear-gradient(105deg,#bd4a24,#4b287e); }
-        .notice-ribbon-segment[data-category="urgente"] { background:#b92e3d; }
-        .notice-ribbon-segment[data-category="mantenimiento"] { background:#bd710c; }
-        .notice-ribbon-segment[data-category="success"] { background:#087b64; }
-        .notice-ribbon-tag { flex:0 0 auto; padding:4px 8px; border-radius:999px; background:rgba(255,255,255,.95); color:#37306e; font-size:8px; line-height:1; font-weight:950; letter-spacing:.04em; text-transform:uppercase; }
-        .notice-ribbon-copy { max-width:470px; min-width:0; overflow:hidden; color:#fff; font-size:10px; line-height:1.2; font-weight:750; text-overflow:ellipsis; white-space:nowrap; }
-        .notice-ribbon-paused .notice-ribbon-track,.notice-ribbon:hover .notice-ribbon-track,.notice-ribbon:focus-within .notice-ribbon-track { animation-play-state:paused; }
-        .notice-ribbon-all:focus-visible { outline:3px solid #fbbf24; outline-offset:-3px; }
-        @keyframes noticeRibbonScroll { to { transform:translateX(var(--notice-ribbon-distance,-50%)); } }
-        @media (max-width:700px) { .notice-ribbon { height:46px; margin-bottom:15px; } .notice-ribbon-label { min-width:71px; padding:0 9px; gap:5px; font-size:9px; } .notice-ribbon-all { min-width:70px; padding:0 9px; font-size:9px; } .notice-ribbon-segment { max-width:360px; gap:7px; padding:0 10px; } .notice-ribbon-tag { padding:4px 6px; font-size:7px; } .notice-ribbon-copy { max-width:285px; font-size:9px; } }
-        @media (prefers-reduced-motion:reduce) { .notice-ribbon-track { animation:none; } .notice-ribbon-group[data-clone="true"] { display:none; } }
         .category-card { background: rgba(255,255,255,.92); border: 1px solid rgba(148,163,184,.22); transition: all 0.25s ease; cursor: pointer; border-radius: 26px; box-shadow: 0 18px 35px rgba(15,23,42,.055); }
         .category-card:hover { border-color: rgba(16,185,129,.45); transform: translateY(-4px); box-shadow:0 24px 44px rgba(15,23,42,.09); }
         .service-card { background:white; border:1px solid rgba(148,163,184,.24); border-radius:24px; padding:20px; box-shadow:0 14px 32px rgba(15,23,42,.06); }
@@ -244,7 +220,7 @@
         @media(max-width:640px) { .nv-bots-section { padding:18px; } .nv-bots-heading { display:block; } .nv-bots-heading>p { margin-top:10px; } .nv-bots-grid { grid-template-columns:1fr; } .nv-bot-card { padding:18px; } }
     </style>
 <link rel="stylesheet" href="novyra-apariencia.css?v=20261207-ux2">
-<script src="novyra-apariencia.js?v=20261107-planes1"></script>
+<script src="novyra-apariencia.js?v=20261208-header"></script>
 
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#262262">
@@ -254,90 +230,73 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/favicon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="/novyra-instalar.css?v=20261031-1">
-  <script src="/novyra-instalar.js?v=20261031-1" defer></script>
+  <script src="/novyra-instalar.js?v=20261208-menu" defer></script>
 
 <link rel="stylesheet" href="novyra-publicidad.css?v=20261105-3">
 <link rel="stylesheet" href="/novyra-ads-slot.css?v=20261206-contacto1">
 <script type="module" src="/novyra-ads-slot.mjs?v=20261206-contacto1"></script>
 <link rel="stylesheet" href="/novyra-recarga-bonos.css?v=20261124-1">
 <link rel="stylesheet" href="/servicios/servicios.css?v=20261207-public1">
+<link rel="stylesheet" href="/avisos-portal.css?v=20261208">
+<link rel="stylesheet" href="/dashboard-secciones.css?v=20261208">
+<script src="/dashboard-herramientas.js?v=20261208" defer></script>
 </head>
 <body data-nv-demo="false">
+    <header id="avisoPrincipalDashboard" class="notice-strip notice-ribbon" aria-label="Avisos de Novyra" hidden>
+            <div class="notice-ribbon-label"><span aria-hidden="true">🔔</span><span>Avisos</span></div>
+            <div class="notice-ribbon-window" aria-hidden="true"><div id="avisoCarouselTrack" class="notice-ribbon-track"></div></div>
+            <span id="avisoRibbonAnnouncement" class="sr-only" aria-live="polite"></span>
+            <button type="button" onclick="window.abrirAvisos()" class="notice-ribbon-all" aria-label="Ver todos los avisos">Ver todos</button>
+        </header>
 
     <div class="app-shell">
         <aside class="sidebar-premium">
             <div class="flex items-center gap-3 mb-10">
-                <div class="brand-badge">DP</div>
+                <div class="brand-badge">N</div>
                 <div>
                     <p class="text-lg font-black tracking-tight leading-tight">NOVYRA</p><p class="text-lg font-black tracking-tight leading-tight">SERVICES</p>
                     <p class="text-[10px] font-black uppercase tracking-[0.18em] text-orange-200">Portal asesor</p>
                 </div>
             </div>
             <nav class="space-y-2">
-                <button onclick="window.resetearPanel()" class="side-link active"> <span>Dashboard</span></button>
-                <button onclick="window.abrirModal('modalSaldo')" class="side-link"> <span>Recargar saldo</span></button>
-                <a href="finanzas.html" class="side-link"> <span>Finanzas</span></a>
-                <a href="/pensiones/" class="side-link"><span>Calculadora de pensiones</span></a>
-                <a href="estado-servicios.html" class="side-link"><span>Estado de servicios</span></a>
-                <a href="/servicios/" class="side-link"><span>Servicios</span><small class="nvsv-menu-badge">Nuevo</small></a>
-                <button onclick="document.getElementById('historialPanel').scrollIntoView({behavior:'smooth'})" class="side-link"><span>Historial</span></button>
-                <button onclick="window.abrirAvisos()" class="side-link notify-wrap"> <span>Avisos</span><span class="notify-dot aviso-dot"></span></button>
-                <button onclick="window.toggleChat()" class="side-link"> <span>Ayuda</span></button>
-                <a href="https://whatsapp.com/channel/0029Vb6qdE98qIzsQVAeeU3e" target="_blank" class="side-link"> <span>Canal WhatsApp</span></a>
+                <button onclick="window.resetearPanel()" class="side-link active"> <svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#home"></use></svg><span>Inicio</span></button>
+                <a href="finanzas.html" class="side-link"> <svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#wallet"></use></svg><span>Mis finanzas</span></a>
+                <a href="/pensiones/" class="side-link"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#calc"></use></svg><span>Calculadora de pensiones</span></a>
+                <a href="estado-servicios.html" class="side-link"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#pulse"></use></svg><span>Estado de servicios</span></a>
+                <a href="/servicios/" class="side-link"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#mobile"></use></svg><span>Recargas y pagos</span><small class="nvsv-menu-badge">Nuevo</small></a>
+                <button onclick="window.verMisSolicitudes()" class="side-link"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#history"></use></svg><span>Mis solicitudes</span></button>
+                <button onclick="window.abrirAvisos()" class="side-link notify-wrap"> <svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#bell"></use></svg><span>Avisos</span><span class="notify-dot aviso-dot"></span></button>
+                <button onclick="window.toggleChat()" class="side-link"> <svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#help"></use></svg><span>Ayuda</span></button>
+                <a href="https://whatsapp.com/channel/0029Vb6qdE98qIzsQVAeeU3e" target="_blank" class="side-link"> <svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#contact"></use></svg><span>Canal WhatsApp</span></a>
             </nav>
             <div class="absolute left-6 right-6 bottom-6 bg-white/10 border border-white/10 rounded-[1.6rem] p-4">
                 <p class="text-[10px] font-black uppercase text-emerald-200 mb-2">Consejo Novyra</p>
                 <p class="text-[11px] leading-relaxed text-white/75 font-bold">Verifica CURP, NSS y archivos antes de enviar para evitar devoluciones.</p>
             </div>
+            <button type="button" onclick="window.cerrarSesion()" class="side-link panel-signout"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#logout"></use></svg><span>Cerrar sesión</span></button>
         </aside>
         <div class="min-w-0">
             <header class="sticky top-0 z-40 header-glass">
                 <div class="px-4 md:px-8 py-4">
                     <div class="mobile-brand items-center gap-3 mb-4">
-                        <div class="brand-badge !w-10 !h-10">DP</div>
+                        <div class="brand-badge !w-10 !h-10">N</div>
                         <div>
                             <p class="text-lg font-black tracking-tight text-slate-900">NOVYRA SERVICES</p>
                             <p class="text-[9px] font-black uppercase tracking-[0.24em] text-orange-600">Panel asesor</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-3 flex-wrap justify-between">
-                        <button onclick="window.abrirModal('modalSaldo')" class="balance-pill px-5 py-3 flex items-center gap-3">
+                        <div class="balance-pill px-5 py-3 flex items-center gap-3">
                             <span class="text-xl"></span>
                             <span><span class="block text-[9px] font-black uppercase text-slate-400">Saldo disponible</span><span id="txtSaldoHeader" class="font-black text-emerald-600 text-lg tracking-tight">Consultando…</span><span id="saldoEstado" role="status" class="block text-xs text-red-700"></span></span>
-                        </button>
-                        <div class="header-navigation">
-                        <div class="flex items-center gap-2 flex-wrap justify-end quick-scroll">
-                            <button onclick="window.abrirModal('modalSaldo')" class="quick-action" data-bottom-nav="true"> Recargar</button>
-                            <button onclick="window.abrirModal('modalPremium')" class="quick-action text-amber-700">Suscripciones</button>
-                            <a href="finanzas.html" class="quick-action"> Finanzas</a>
-                            <a href="/pensiones/" class="quick-action">Calculadora de pensiones</a>
-                            <a href="estado-servicios.html" class="quick-action">Estado de servicios</a>
-                            <button onclick="document.getElementById('historialPanel').scrollIntoView({behavior:'smooth'})" class="quick-action" data-bottom-nav="true">Historial</button>
-                            <button onclick="window.abrirAvisos()" class="quick-action notify-wrap"> Avisos<span class="notify-dot aviso-dot"></span></button>
-                            <button onclick="window.toggleChat()" class="quick-action" data-bottom-nav="true"> Ayuda</button>
-                            <a href="https://whatsapp.com/channel/0029Vb6qdE98qIzsQVAeeU3e" target="_blank" class="quick-action text-emerald-600"> Canal</a>
-                            <a href="/servicios/?tipo=recarga&empresa=Telcel" class="quick-action">Recarga Telcel</a>
-                        </div>
-                        <div class="header-logout"><button type="button" onclick="window.cerrarSesion()" class="logout-action">Salir</button></div>
                         </div>
                     </div>
                 </div>
             </header>
             <main class="p-6 max-w-7xl mx-auto">
-        <section id="avisoPrincipalDashboard" class="notice-strip notice-ribbon fade-up" aria-label="Avisos de Novyra" hidden>
-            <div class="notice-ribbon-label"><span aria-hidden="true">🔔</span><span>Avisos</span></div>
-            <div class="notice-ribbon-window" aria-hidden="true"><div id="avisoCarouselTrack" class="notice-ribbon-track"></div></div>
-            <span id="avisoRibbonAnnouncement" class="sr-only" aria-live="polite"></span>
-            <button type="button" onclick="window.abrirAvisos()" class="notice-ribbon-all" aria-label="Ver todos los avisos">Ver todos</button>
-        </section>
-        <a class="nvsv-teaser" href="/servicios/" aria-label="Servicios: recargas y pago de servicios.">
-            <span class="nvsv-teaser-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="7" y="3" width="17" height="26" rx="4" stroke="currentColor" stroke-width="2"/><path d="M13 7h5M14 25h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m18 10-7 8h5l-1 5 8-9h-6l1-4Z" fill="currentColor"/></svg></span>
-            <span class="nvsv-teaser-copy"><small>YA DISPONIBLES EN NOVYRA</small><strong>¡Recargas y pago de servicios!</strong><span>Elige la compañía y consulta la comisión al abrir el servicio.</span></span>
-            <span class="nvsv-teaser-arrow" aria-hidden="true">Entrar <span>→</span></span>
-        </a>
         <section class="hero-card p-6 md:p-8 mb-7">
             <div class="flex justify-between items-center mb-6 gap-4">
-                <div><p class="text-[9px] font-black uppercase tracking-[0.4em] text-emerald-600 italic">NOVYRA SERVICES</p><h2 id="tituloSeccion" class="text-2xl md:text-4xl font-black tracking-tight text-slate-900 mt-2">¿Qué trámite necesitas?</h2><p class="text-sm text-slate-500 font-bold mt-2">Busca un servicio, usa un acceso rápido o explora las categorías.</p></div>
+                <div><h2 id="tituloSeccion" class="text-2xl md:text-4xl font-black tracking-tight text-slate-900 mt-2">¿Qué trámite necesitas?</h2></div>
                 <button id="btnVolver" onclick="window.resetearPanel()" class="hidden text-[10px] font-black uppercase bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-lg"> Volver</button>
             </div>
 
@@ -347,31 +306,20 @@
                 <p id="estadoBusquedaServicios" role="status" aria-live="polite" class="ux-service-info mt-3"></p>
                 <div id="resultadosServicios" class="ux-grid" hidden></div>
             </div>
-            <div id="accesosServicios"><h3 class="ux-section-title">Accesos rápidos</h3><div id="serviciosFrecuentes" class="ux-grid">Estamos cargando los servicios y precios vigentes…</div></div>
-            <h3 id="tituloCategorias" class="ux-section-title">Explora por categoría</h3>
-            <div id="gridCategorias" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                <button onclick="window.mostrarTramites('IMSS')" class="category-card p-5 text-center transition"><span class="text-4xl block mb-3"></span><span class="text-sm block font-black uppercase">IMSS</span><span class="text-[10px] font-bold text-slate-400">Semanas, NSS y más</span></button>
-                <button onclick="window.mostrarTramites('SAT')" class="category-card p-5 text-center transition"><span class="text-4xl block mb-3"></span><span class="text-sm block font-black uppercase">SAT</span><span class="text-[10px] font-bold text-slate-400">RFC, IDCIF y más</span></button>
-                <button onclick="window.mostrarTramites('DOC')" class="category-card p-5 text-center transition"><span class="text-4xl block mb-3"></span><span class="text-sm block font-black uppercase">Docs</span><span class="text-[10px] font-bold text-slate-400">CURP, CFE y certificados</span></button>
-                <button onclick="window.mostrarTramites('ACTAS')" class="category-card p-5 text-center transition"><span class="text-4xl block mb-3">📄</span><span class="text-sm block font-black uppercase">Actas</span><span class="text-[10px] font-bold text-slate-400">Nacimiento, matrimonio y más</span></button>
-                <button onclick="window.mostrarTramites('ACTAS_FOLIO')" class="category-card p-5 text-center transition"><span class="text-4xl block mb-3">📑</span><span class="text-sm block font-black uppercase">Actas con folio</span><span class="text-[10px] font-bold text-slate-400">Todas las actas · $15</span></button>
-                <button onclick="window.mostrarTramites('INF')" class="category-card p-5 text-center transition"><span class="text-4xl block mb-3"></span><span class="text-sm block font-black uppercase">Infonavit</span><span class="text-[10px] font-bold text-slate-400">Cuenta y crédito</span></button>
-                <button onclick="window.mostrarTramites('PENSIONES')" class="category-card p-5 text-center transition"><span class="text-4xl block mb-3"></span><span class="text-sm block font-black uppercase">Pensiones</span><span class="text-[10px] font-bold text-slate-400">Análisis</span></button>
-                <button onclick="window.mostrarTramites('AFORE')" class="category-card p-5 text-center transition"><span class="text-4xl block mb-3"></span><span class="text-sm block font-black uppercase">AFORE</span><span class="text-[10px] font-bold text-slate-400">Estados y retiro</span></button>
-                <button onclick="window.mostrarTramites('CITAS_AFORE')" class="category-card p-5 text-center transition"><span class="text-4xl block mb-3">📅</span><span class="text-sm block font-black uppercase">Citas AFORE</span><span class="text-[10px] font-bold text-slate-400">Invercap, Banamex y Coppel</span></button>
-            </div>
+            <div id="accesosServicios"><h3 class="ux-section-title">Accesos rápidos</h3><div id="serviciosFrecuentes" class="ux-grid">Estamos cargando los servicios y precios vigentes…</div><a class="panel-telcel" href="/servicios/?tipo=recarga&amp;empresa=Telcel"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#mobile"></use></svg>Recarga Telcel</a></div>
         </section>
 
         <div id="listaServicios" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-12 hidden"></div>
 
         <section id="botsWhatsApp" class="nv-bots-section" aria-labelledby="tituloBotsWhatsApp">
-            <div class="nv-bots-heading"><div><p class="nv-bots-eyebrow">Para tu negocio</p><h2 id="tituloBotsWhatsApp">Conoce nuestros bots de WhatsApp</h2></div><p>Elige el bot que te interesa y solicita información por WhatsApp.</p></div>
+            <div class="nv-bots-heading"><h2 id="tituloBotsWhatsApp"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#briefcase"></use></svg>Herramientas para tu negocio</h2></div>
             <div class="nv-bots-grid">
                 <a class="nv-bot-card" href="https://wa.me/528131983700?text=Hola%2C%20me%20gustar%C3%ADa%20informaci%C3%B3n%20de%20Sam%20Bot." target="_blank" rel="noopener noreferrer" aria-label="Pedir información de Sam Bot por WhatsApp"><img class="nv-bot-icon" src="icons/bots/sam-bot-v1.svg" width="88" height="88" alt="" aria-hidden="true" loading="lazy" decoding="async"><strong>Sam Bot</strong><span>Actas y semanas cotizadas por WhatsApp.</span><span class="nv-bot-cta">Quiero información <span aria-hidden="true">↗</span></span></a>
                 <a class="nv-bot-card" href="https://wa.me/528131983700?text=Hola%2C%20me%20gustar%C3%ADa%20informaci%C3%B3n%20del%20bot%20de%20monograf%C3%ADas." target="_blank" rel="noopener noreferrer" aria-label="Pedir información de Bot de monografías por WhatsApp"><img class="nv-bot-icon" src="icons/bots/monografias-v1.svg" width="88" height="88" alt="" aria-hidden="true" loading="lazy" decoding="async"><strong>Bot de monografías</strong><span>Monografías, biografías, mapas y esquemas.</span><span class="nv-bot-cta">Quiero información <span aria-hidden="true">↗</span></span></a>
                 <a class="nv-bot-card" href="https://wa.me/528131983700?text=Hola%2C%20me%20gustar%C3%ADa%20informaci%C3%B3n%20del%20bot%20CFE." target="_blank" rel="noopener noreferrer" aria-label="Pedir información de Bot CFE por WhatsApp"><img class="nv-bot-icon" src="icons/bots/cfe-v1.svg" width="88" height="88" alt="" aria-hidden="true" loading="lazy" decoding="async"><strong>Bot CFE</strong><span>Conoce el bot de recibos CFE por WhatsApp.</span><span class="nv-bot-cta">Quiero información <span aria-hidden="true">↗</span></span></a>
-                <a class="nv-bot-card" href="https://wa.me/528131983700?text=Hola%2C%20me%20gustar%C3%ADa%20informaci%C3%B3n%20del%20asistente%20de%20facturaci%C3%B3n%20autom%C3%A1tica%20de%20tickets%20por%20WhatsApp." target="_blank" rel="noopener noreferrer" aria-label="Pedir información del asistente de facturación por WhatsApp"><img class="nv-bot-icon" src="icons/bots/facturacion-v1.svg" width="88" height="88" alt="" aria-hidden="true" loading="lazy" decoding="async"><strong>Asistente de facturación</strong><span>Envía la foto de tu ticket y recibe tu CFDI 4.0 en PDF y XML, a tu RFC.</span><span class="nv-bot-trial">Prueba 5 facturas gratis</span><span class="nv-bot-cta">Quiero información <span aria-hidden="true">↗</span></span></a>
+                <a class="nv-bot-card" data-billing-bot href="https://wa.me/528131983700?text=Hola%2C%20me%20gustar%C3%ADa%20informaci%C3%B3n%20del%20asistente%20de%20facturaci%C3%B3n%20autom%C3%A1tica%20de%20tickets%20por%20WhatsApp." target="_blank" rel="noopener noreferrer" aria-label="Pedir información del asistente de facturación por WhatsApp"><img class="nv-bot-icon" src="icons/bots/facturacion-v1.svg" width="88" height="88" alt="" aria-hidden="true" loading="lazy" decoding="async"><strong>Asistente de facturación</strong><span>Envía la foto de tu ticket y recibe tu CFDI 4.0 en PDF y XML, a tu RFC.</span><span class="nv-bot-trial">Prueba 5 facturas gratis</span><span class="nv-bot-cta">Quiero información <span aria-hidden="true">↗</span></span></a>
             </div>
+            <div class="panel-bot-controls" role="group" aria-label="Cambiar herramienta"><button type="button" data-step="-1" aria-label="Herramienta anterior">‹</button><span data-bot-position></span><button type="button" data-step="1" aria-label="Herramienta siguiente">›</button><button type="button" data-bot-play aria-label="Pausar rotación"></button></div>
             <details class="nv-billing-details" id="infoBotFacturacion">
                 <summary>Asistente de facturación: cómo funciona y paquetes</summary>
                 <div class="nv-billing-body">
@@ -407,7 +355,7 @@
             </details>
         </section>
         <section id="historialPanel" class="bg-white/90 rounded-[2.5rem] p-6 shadow-xl border border-slate-200 mt-12 backdrop-blur">
-            <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-xl font-bold">Mis solicitudes</h2><p class="ux-muted">Consulta el estado real y descarga tus documentos.</p></div><button id="actualizarSolicitudes" type="button" class="ux-page-button" onclick="window.actualizarSolicitudes()">Actualizar</button></div>
+            <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-xl font-bold"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#history"></use></svg>Mis últimas solicitudes</h2></div><button type="button" id="alternarHistorial" aria-expanded="false" class="panel-history-link">Ver todas</button><button id="actualizarSolicitudes" type="button" class="ux-page-button" onclick="window.actualizarSolicitudes()">Actualizar</button></div>
             <div class="ux-history-controls" aria-label="Filtrar solicitudes">
                 <button type="button" class="ux-filter" data-solicitud-filtro="todas" aria-pressed="true" onclick="window.filtrarSolicitudes('todas')">Todas</button>
                 <button type="button" class="ux-filter" data-solicitud-filtro="proceso" aria-pressed="false" onclick="window.filtrarSolicitudes('proceso')">En proceso</button>
@@ -421,15 +369,30 @@
             <div class="ux-pagination"><button id="solicitudesAnterior" type="button" class="ux-page-button" onclick="window.cambiarPaginaSolicitudes(-1)" disabled>Anterior</button><span id="paginaSolicitudes" role="status" aria-live="polite"></span><button id="solicitudesSiguiente" type="button" class="ux-page-button" onclick="window.cambiarPaginaSolicitudes(1)" disabled>Siguiente</button></div>
             <p class="ux-muted">Se consultan hasta las 100 solicitudes más recientes. Fechas y horas del centro de México.</p>
         </section>
+        <section id="panelCategorias" class="hero-card panel-categories" aria-labelledby="tituloCategorias">
+            <h3 id="tituloCategorias" class="ux-section-title">Explora por categoría</h3>
+            <div id="gridCategorias" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3">
+                <a href="/servicios/?tipo=servicio" class="category-card panel-payment"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#receipt"></use></svg></span><span class="text-sm block font-black">Pago de servicios</span><span class="text-[10px]">Luz, agua, internet y más</span></a>
+                <button onclick="window.mostrarTramites('IMSS')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#shield"></use></svg></span><span class="text-sm block font-black uppercase">IMSS</span><span class="text-[10px] font-bold text-slate-400">Semanas, NSS y más</span></button>
+                <button onclick="window.mostrarTramites('SAT')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#receipt"></use></svg></span><span class="text-sm block font-black uppercase">SAT</span><span class="text-[10px] font-bold text-slate-400">RFC, IDCIF y más</span></button>
+                <button onclick="window.mostrarTramites('DOC')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#document"></use></svg></span><span class="text-sm block font-black uppercase">Docs</span><span class="text-[10px] font-bold text-slate-400">CURP, CFE y certificados</span></button>
+                <button onclick="window.mostrarTramites('ACTAS')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#acta"></use></svg></span><span class="text-sm block font-black uppercase">Actas</span><span class="text-[10px] font-bold text-slate-400">Nacimiento, matrimonio y más</span></button>
+                <button onclick="window.mostrarTramites('ACTAS_FOLIO')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#folio"></use></svg></span><span class="text-sm block font-black uppercase">Actas con folio</span><span class="text-[10px] font-bold text-slate-400">Todas las actas · $15</span></button>
+                <button onclick="window.mostrarTramites('INF')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#home"></use></svg></span><span class="text-sm block font-black uppercase">Infonavit</span><span class="text-[10px] font-bold text-slate-400">Cuenta y crédito</span></button>
+                <button onclick="window.mostrarTramites('PENSIONES')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#calc"></use></svg></span><span class="text-sm block font-black uppercase">Pensiones</span><span class="text-[10px] font-bold text-slate-400">Análisis</span></button>
+                <button onclick="window.mostrarTramites('AFORE')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#chart"></use></svg></span><span class="text-sm block font-black uppercase">AFORE</span><span class="text-[10px] font-bold text-slate-400">Estados y retiro</span></button>
+                <button onclick="window.mostrarTramites('CITAS_AFORE')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#calendar"></use></svg></span><span class="text-sm block font-black uppercase">Citas AFORE</span><span class="text-[10px] font-bold text-slate-400">Invercap, Banamex y Coppel</span></button>
+            </div>
+        </section>
             </main>
         </div>
     </div>
 
     <div id="bottomNav" class="bottom-nav">
-        <button onclick="window.resetearPanel()"><br>Inicio</button>
-        <button onclick="document.getElementById('historialPanel').scrollIntoView({behavior:'smooth'})"><br>Solicitudes</button>
-        <button onclick="window.abrirModal('modalSaldo')"><br>Recargar</button>
-        <button onclick="window.toggleChat()"><br>Ayuda</button>
+        <button onclick="window.resetearPanel()"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#home"></use></svg>Inicio</button>
+        <button onclick="window.verMisSolicitudes()"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#history"></use></svg>Solicitudes</button>
+        <a href="/servicios/?tipo=servicio"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#receipt"></use></svg>Servicios</a>
+        <button onclick="window.toggleChat()"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#help"></use></svg>Ayuda</button>
     </div>
 
     <div id="modalAvisos" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
@@ -448,7 +411,7 @@
     <div id="modalSaldo" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md max-h-[90vh] overflow-y-auto border shadow-2xl relative">
             <button onclick="window.cerrarModal()" aria-label="Cerrar recargas" class="absolute top-4 right-5 text-2xl text-slate-500">×</button>
-            <h2 class="text-xl font-bold pr-6">Recargar saldo</h2>
+            <h2 class="text-xl font-bold pr-6">Agregar saldo</h2>
             <ol class="ux-recharge-steps" aria-label="Pasos de recarga"><li data-recarga-indicador="1">Datos</li><li data-recarga-indicador="2">Informar pago</li><li data-recarga-indicador="3">Estado</li></ol>
             <h3 id="recargaPasoTitulo" class="ux-section-title" aria-live="polite">Paso 1 de 3: Datos para transferir</h3>
             <div id="recargaMensaje" class="ux-recharge-message" role="status" aria-live="polite" hidden></div>
@@ -570,6 +533,7 @@
     </div>
 
     <script type="module">
+        import { cargarAvisosPortal } from "/avisos-portal.mjs?v=20261208";
         import {crearDescargador} from './novyra-descargas.mjs?v=20261129-1';
         import {crearReintentoSemanas, puedeReintentarSemana, haySemanaPendiente} from './novyra-reintento-semanas.mjs?v=20261130-1';
         import {crearFormularioSemanas} from './novyra-semanas-form.mjs?v=20261130-1';
@@ -804,7 +768,7 @@ async function cargarPreciosBackend() {
 
         const FLUJO_AYUDA = {
             "inicio": { texto: "Hola, ¿en qué puedo ayudarte?", opciones: [" Pagos", "Trámites"] },
-            " Pagos": { texto: "En Recargar saldo selecciona Banorte o Mercado Pago y consulta los datos de depósito. Para informar tu pago captura la clave de rastreo, el monto y la cuenta destino.", opciones: ["¿Cuánto tarda?", "Volver al inicio"] },
+            " Pagos": { texto: "En Agregar saldo selecciona Banorte o Mercado Pago y consulta los datos de depósito. Para informar tu pago captura la clave de rastreo, el monto y la cuenta destino.", opciones: ["¿Cuánto tarda?", "Volver al inicio"] },
             "¿Cuánto tarda?": { texto: "Máximo 10 minutos.", opciones: ["Volver al inicio"] },
             "Trámites": { texto: "Semanas: 10min. RFC: 1h-3h. Altas: 2-3 días.", opciones: ["Volver al inicio"] }
         };
@@ -1136,7 +1100,7 @@ window.buscarServiciosDashboard = () => {
     document.getElementById('limpiarBusquedaServicios').hidden = !input.value;
     document.getElementById('accesosServicios').hidden = !!query || !!categoriaActual;
     document.getElementById('gridCategorias').classList.toggle('hidden', !!query || !!categoriaActual);
-    document.getElementById('tituloCategorias').hidden = !!query || !!categoriaActual;
+    document.getElementById('panelCategorias').hidden = !!query || !!categoriaActual;
     document.getElementById('listaServicios').classList.toggle('hidden', !!query || !categoriaActual);
     if (!query) { results.hidden = true; results.replaceChildren(); status.textContent = ''; return; }
     results.hidden = false; results.replaceChildren();
@@ -1226,6 +1190,7 @@ function prepararPasosCuestionario(content) {
             document.getElementById("buscarServicio").value = "";
             window.buscarServiciosDashboard();
             const lista = document.getElementById('listaServicios');
+            lista.scrollIntoView({block:"start"});
             let html = renderContadorPremiumCategoria(cat);
 
             const serviciosCategoria = Array.isArray(TRAMITES[cat]) ? TRAMITES[cat] : [];
@@ -2287,10 +2252,14 @@ function accionesSolicitud(s) {
     return box;
 }
 function renderSeguimiento(lista) {
+    const expandido = document.getElementById("historialPanel").classList.contains("panel-expanded");
+    const porPagina = expandido ? SOLICITUDES_POR_PAGINA : 5;
+    const total = historialSolicitudesCache.length;
+    document.getElementById("alternarHistorial").textContent = expandido ? "Ver recientes" : (total ? "Ver todas (" + total + ")" : "Ver todas");
     const tbody = document.getElementById('listaHistorial'), mobile = document.getElementById('tarjetasSolicitudes');
     tbody.replaceChildren(); mobile.replaceChildren();
-    const maxPage = Math.max(1, Math.ceil(lista.length / SOLICITUDES_POR_PAGINA)); paginaSolicitudes = Math.min(paginaSolicitudes, maxPage);
-    const start = (paginaSolicitudes - 1) * SOLICITUDES_POR_PAGINA, page = lista.slice(start, start + SOLICITUDES_POR_PAGINA);
+    const maxPage = Math.max(1, Math.ceil(lista.length / porPagina)); paginaSolicitudes = Math.min(paginaSolicitudes, maxPage);
+    const start = (paginaSolicitudes - 1) * porPagina, page = lista.slice(start, start + porPagina);
     for (const s of page) {
         const row = document.createElement('tr'); row.className = s.recuperacion_limite ? 'ux-row-recovery' : '';
         for (const part of [elementoTexto('span',fechaPanel(s.fecha || s.fecha_creacion)),detalleSolicitud(s),estadoSolicitud(s),accionesSolicitud(s)]) { const cell = document.createElement('td'); cell.append(part); row.append(cell); }
@@ -2310,6 +2279,15 @@ function renderSeguimiento(lista) {
         button.setAttribute('aria-pressed', String(filtroSolicitudes === group));
     }
 }
+function mostrarHistorialCompleto(abrir) {
+    document.getElementById("historialPanel").classList.toggle("panel-expanded", abrir);
+    document.getElementById("alternarHistorial").setAttribute("aria-expanded", String(abrir));
+    paginaSolicitudes = 1;
+    if (!abrir) { filtroSolicitudes = "todas"; document.getElementById("buscadorHistorial").value = ""; }
+    buscarSeguimiento();
+}
+document.getElementById("alternarHistorial").onclick = event => mostrarHistorialCompleto(event.currentTarget.getAttribute("aria-expanded") !== "true");
+window.verMisSolicitudes = () => { mostrarHistorialCompleto(true); document.getElementById("historialPanel").scrollIntoView({block:"start"}); };
 window.filtrarSolicitudes = group => { filtroSolicitudes = group; paginaSolicitudes = 1; window.buscarHistorialGlobal(); };
 window.cambiarPaginaSolicitudes = delta => { paginaSolicitudes = Math.max(1, paginaSolicitudes + delta); window.buscarHistorialGlobal(); };
 function buscarSeguimiento() {
@@ -2475,193 +2453,13 @@ document.addEventListener('visibilitychange', () => {
         function cargarHistorial(options) { return leerHistorialCoordinado(options); }
         function escucharHistorial() { cargarHistorial(); iniciarLecturasPanel(); }
 
-        const estilosAvisoDashboard = {
-            info: { etiqueta: 'Aviso', lista: 'bg-blue-50 text-blue-800 border-blue-200' },
-            promo: { etiqueta: 'Promoción', lista: 'bg-orange-50 text-orange-800 border-orange-200' },
-            urgente: { etiqueta: 'Urgente', lista: 'bg-red-50 text-red-800 border-red-200' },
-            mantenimiento: { etiqueta: 'Mantenimiento', lista: 'bg-amber-50 text-amber-800 border-amber-200' },
-            success: { etiqueta: 'Disponible', lista: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
-        };
-        let avisosCintaDashboard = [];
-        let pausaCintaHover = false;
-        let pausaCintaFoco = false;
-        let controlesCintaAvisosInstalados = false;
-        let temporizadorResizeCinta = null;
-
-        function categoriaAvisoDashboard(tipo) {
-            const valor = String(tipo || 'info').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-            if (/promo|oferta|descuento/.test(valor)) return 'promo';
-            if (/urgent|crit|emergen/.test(valor)) return 'urgente';
-            if (/manten|actualizacion|pausa|interrup/.test(valor)) return 'mantenimiento';
-            if (/exito|correct|disponible|activo|success/.test(valor)) return 'success';
-            return 'info';
-        }
-
-        function crearGrupoCintaAvisosDashboard(avisos, clon = false) {
-            const grupo = document.createElement('div');
-            grupo.className = 'notice-ribbon-group';
-            grupo.setAttribute('aria-hidden', 'true');
-            if (clon) grupo.dataset.clone = 'true';
-            avisos.forEach(aviso => {
-                const categoria = categoriaAvisoDashboard(aviso.tipo);
-                const estilo = estilosAvisoDashboard[categoria];
-                const titulo = String(aviso.titulo || '').trim();
-                const mensaje = String(aviso.mensaje || '').trim();
-                const textoCompleto = [titulo, mensaje].filter(Boolean).join(' · ') || estilo.etiqueta;
-                const segmento = document.createElement('div');
-                segmento.className = 'notice-ribbon-segment';
-                segmento.dataset.category = categoria;
-                segmento.title = textoCompleto;
-                const etiqueta = document.createElement('span');
-                etiqueta.className = 'notice-ribbon-tag';
-                etiqueta.textContent = estilo.etiqueta;
-                const texto = document.createElement('span');
-                texto.className = 'notice-ribbon-copy';
-                texto.textContent = textoCompleto;
-                segmento.append(etiqueta, texto);
-                grupo.append(segmento);
-            });
-            return grupo;
-        }
-
-        function renderizarCintaAvisosDashboard(avisos) {
-            const principal = document.getElementById('avisoPrincipalDashboard');
-            const track = document.getElementById('avisoCarouselTrack');
-            const anuncioAccesible = document.getElementById('avisoRibbonAnnouncement');
-            if (!principal || !track) return;
-            avisosCintaDashboard = Array.isArray(avisos) ? avisos : [];
-            track.replaceChildren();
-            if (!avisosCintaDashboard.length) {
-                principal.hidden = true;
-                if (anuncioAccesible) anuncioAccesible.textContent = 'No hay avisos activos.';
-                return;
-            }
-
-            const grupo = crearGrupoCintaAvisosDashboard(avisosCintaDashboard);
-            track.append(grupo);
-            track.append(crearGrupoCintaAvisosDashboard(avisosCintaDashboard, true));
-            principal.hidden = false;
-            if (anuncioAccesible) anuncioAccesible.textContent = `Hay ${avisosCintaDashboard.length} avisos activos. Selecciona Ver todos para leerlos completos.`;
-
-            requestAnimationFrame(() => {
-                if (!grupo.isConnected || principal.hidden) return;
-                const anchoGrupo = grupo.getBoundingClientRect().width;
-                const anchoVentana = principal.querySelector('.notice-ribbon-window')?.getBoundingClientRect().width || 0;
-                if (!anchoGrupo) return;
-                const copiasNecesarias = Math.max(1, Math.ceil(anchoVentana / anchoGrupo));
-                for (let i = 1; i < copiasNecesarias; i++) track.append(crearGrupoCintaAvisosDashboard(avisosCintaDashboard, true));
-                track.style.setProperty('--notice-ribbon-distance', `-${anchoGrupo}px`);
-                track.style.setProperty('--notice-ribbon-duration', `${Math.max(22, Math.min(90, anchoGrupo / 42))}s`);
-            });
-        }
-
-        function actualizarPausaCintaAvisosDashboard() {
-            const principal = document.getElementById('avisoPrincipalDashboard');
-            principal?.classList.toggle('notice-ribbon-paused', pausaCintaHover || pausaCintaFoco || document.hidden);
-        }
-
-        function instalarControlesCintaAvisosDashboard() {
-            if (controlesCintaAvisosInstalados) return;
-            const principal = document.getElementById('avisoPrincipalDashboard');
-            if (principal) {
-                principal.addEventListener('mouseenter', () => { pausaCintaHover = true; actualizarPausaCintaAvisosDashboard(); });
-                principal.addEventListener('mouseleave', () => { pausaCintaHover = false; actualizarPausaCintaAvisosDashboard(); });
-                principal.addEventListener('focusin', () => { pausaCintaFoco = true; actualizarPausaCintaAvisosDashboard(); });
-                principal.addEventListener('focusout', event => {
-                    if (!principal.contains(event.relatedTarget)) {
-                        pausaCintaFoco = false;
-                        actualizarPausaCintaAvisosDashboard();
-                    }
-                });
-            }
-            document.addEventListener('visibilitychange', actualizarPausaCintaAvisosDashboard);
-            window.addEventListener('resize', () => {
-                clearTimeout(temporizadorResizeCinta);
-                temporizadorResizeCinta = setTimeout(() => renderizarCintaAvisosDashboard(avisosCintaDashboard), 160);
-            });
-            controlesCintaAvisosInstalados = true;
-        }
-
-        function crearAvisoVacioDashboard(mensaje) {
-            const tarjeta = document.createElement('div');
-            tarjeta.className = 'p-4 rounded-2xl bg-slate-50 border border-slate-200';
-            const texto = document.createElement('p');
-            texto.className = 'text-sm font-bold text-slate-500';
-            texto.textContent = mensaje;
-            tarjeta.append(texto);
-            return tarjeta;
-        }
-
-        async function cargarAvisosDashboard() {
-            const cont = document.getElementById('listaAvisosDashboard');
-            instalarControlesCintaAvisosDashboard();
-
-            try {
-                const data = await requestDashboardApi('/api/v1/dashboard/notices');
-                const avisos = Array.isArray(data.notices) ? data.notices : [];
+        function cargarAvisosDashboard() {
+            return cargarAvisosPortal(requestDashboardApi, avisos => {
                 const fechasAvisos = avisos.map(a => a.creado ? new Date(a.creado).getTime() : 0).filter(Number.isFinite);
                 ultimoAvisoAdminTS = fechasAvisos.length ? Math.max(...fechasAvisos) : 0;
                 localStorage.setItem('ultimoAvisoAdminTS', String(ultimoAvisoAdminTS));
                 window.actualizarPuntoAvisos?.();
-
-                if (cont) cont.replaceChildren();
-                if (!avisos.length) {
-                    renderizarCintaAvisosDashboard([]);
-                    if (cont) cont.append(crearAvisoVacioDashboard('No hay avisos activos por el momento.'));
-                    return;
-                }
-
-                renderizarCintaAvisosDashboard(avisos);
-
-                avisos.forEach(aviso => {
-                    const categoria = categoriaAvisoDashboard(aviso.tipo);
-                    const estilo = estilosAvisoDashboard[categoria];
-                    const fechaBase = aviso.creado ? new Date(aviso.creado) : null;
-                    const fecha = fechaBase && !Number.isNaN(fechaBase.getTime()) ? fechaBase.toLocaleString('es-MX', {
-                        day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
-                    }) : '';
-                    const tarjeta = document.createElement('article');
-                    tarjeta.className = `p-4 rounded-2xl border ${estilo.lista}`;
-                    const cabecera = document.createElement('div');
-                    cabecera.className = 'flex items-start justify-between gap-3 mb-2';
-                    const tipo = document.createElement('p');
-                    tipo.className = 'text-[9px] font-black uppercase tracking-widest';
-                    tipo.textContent = estilo.etiqueta;
-                    cabecera.append(tipo);
-                    if (aviso.fijado === true) {
-                        const fijado = document.createElement('span');
-                        fijado.className = 'text-[8px] font-black uppercase bg-white/70 px-2 py-1 rounded-full';
-                        fijado.textContent = 'Fijado';
-                        cabecera.append(fijado);
-                    }
-                    const titulo = document.createElement('p');
-                    titulo.className = 'text-sm font-black';
-                    titulo.textContent = String(aviso.titulo || estilo.etiqueta);
-                    const mensaje = document.createElement('p');
-                    mensaje.className = 'text-[12px] font-bold mt-1 leading-relaxed';
-                    mensaje.textContent = String(aviso.mensaje || '');
-                    const fechaTexto = document.createElement('p');
-                    fechaTexto.className = 'text-[9px] font-black opacity-50 uppercase mt-3';
-                    fechaTexto.textContent = fecha;
-                    tarjeta.append(cabecera, titulo, mensaje, fechaTexto);
-                    cont?.append(tarjeta);
-                });
-            } catch (error) {
-                console.error('avisos', error);
-                if (cont) {
-                    cont.replaceChildren();
-                    const tarjeta = document.createElement('div');
-                    tarjeta.className = 'p-4 rounded-2xl bg-red-50 border border-red-200';
-                    const titulo = document.createElement('p');
-                    titulo.className = 'text-sm font-black text-red-700';
-                    titulo.textContent = 'No se pudieron cargar los avisos publicados desde admin.';
-                    const detalle = document.createElement('p');
-                    detalle.className = 'text-[11px] font-bold text-red-500 mt-1';
-                    detalle.textContent = error?.message || 'Revisa el backend de avisos.';
-                    tarjeta.append(titulo, detalle);
-                    cont.append(tarjeta);
-                }
-            }
+            });
         }
 
         function escucharAvisos() {

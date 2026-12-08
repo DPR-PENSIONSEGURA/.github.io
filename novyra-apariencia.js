@@ -18,6 +18,7 @@
     const nav = menu.querySelector('nav');
     const profileButton = document.createElement('button');
     profileButton.type = 'button'; profileButton.className = 'side-link'; profileButton.textContent = 'Perfil';
+    profileButton.dataset.panelIcon = 'person';
     profileButton.addEventListener('click', () => {
       closeMenu();
       if (demo) { location.assign('login.html'); return; }
@@ -27,9 +28,10 @@
     const subscriptionsButton = document.createElement('button');
     subscriptionsButton.type = 'button'; subscriptionsButton.className = 'side-link'; subscriptionsButton.textContent = 'Premium y paquetes';
     subscriptionsButton.dataset.nvSubscriptions = ''; subscriptionsButton.setAttribute('aria-haspopup', 'dialog');
+    subscriptionsButton.dataset.panelIcon = 'star';
     subscriptionsButton.addEventListener('click', openSubscriptions);
     const rechargeLink = nav.querySelector('[onclick*="modalSaldo"]');
-    if (rechargeLink) rechargeLink.after(subscriptionsButton); else nav.append(subscriptionsButton);
+    if (rechargeLink) rechargeLink.after(subscriptionsButton); else profileButton.after(subscriptionsButton);
     for (const button of document.querySelectorAll('.quick-scroll .quick-action[onclick*="modalPremium"]')) {
       button.dataset.nvSubscriptions = ''; button.textContent = 'Premium y paquetes'; button.setAttribute('aria-haspopup', 'dialog');
       button.addEventListener('click', closeMenu);
@@ -50,7 +52,7 @@
     const backdrop = document.createElement('button'); backdrop.type = 'button'; backdrop.className = 'nv-menu-backdrop'; backdrop.hidden = true;
     backdrop.setAttribute('aria-label', 'Cerrar menú'); document.body.append(backdrop);
     const menuClose = document.createElement('button'); menuClose.type = 'button'; menuClose.className = 'nv-menu-close'; menuClose.textContent = '×'; menuClose.setAttribute('aria-label', 'Cerrar menú'); menu.prepend(menuClose);
-    const header = document.querySelector('header > div'); header.prepend(menuButton);
+    const header = document.querySelector('.header-glass > div') || document.querySelector('header > div'); header.prepend(menuButton);
     function closeMenu() { document.body.classList.remove('nv-menu-open'); backdrop.hidden = true; menuButton.setAttribute('aria-expanded', 'false'); }
     function closeAndFocus() { closeMenu(); menuButton.focus(); }
     function openSubscriptions() { closeMenu(); window.abrirModal('modalPremium'); subscriptionsModal?.querySelector('button')?.focus(); }
@@ -71,13 +73,15 @@
     const rail = document.createElement('aside'); rail.className = 'nv-account-rail'; rail.setAttribute('aria-label', 'Mi cuenta y paquetes');
     const account = document.createElement('section'); account.className = 'nv-account-card';
     const balance = document.querySelector('.balance-pill'); if(balance) account.append(balance);
-    const banks = document.createElement('div'); banks.className = 'nv-bank-links';
-    for (const [code,label] of [['banorte','Banorte'],['mercado_pago','Mercado Pago']]) {
-      const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
-      button.addEventListener('click', () => { if(demo) location.assign('login.html'); else window.abrirCuentaNovyra?.(code); }); banks.append(button);
+    if (demo) {
+      const banks = document.createElement('div'); banks.className = 'nv-bank-links';
+      for (const label of ['Banorte','Mercado Pago']) {
+        const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
+        button.addEventListener('click', () => location.assign('login.html')); banks.append(button);
+      }
+      account.append(banks);
     }
-    account.append(banks);
-    const recargar = document.createElement('button'); recargar.type = 'button'; recargar.className = 'nv-gradient-action'; recargar.textContent = demo ? 'Entrar a mi cuenta' : 'Recargar saldo'; recargar.addEventListener('click', () => window.abrirModal('modalSaldo')); account.append(recargar);
+    const recargar = document.createElement('button'); recargar.type = 'button'; recargar.className = 'nv-gradient-action'; recargar.textContent = demo ? 'Entrar a mi cuenta' : 'Agregar saldo'; recargar.addEventListener('click', () => window.abrirModal('modalSaldo')); account.append(recargar);
     const packageCard = document.createElement('section'); packageCard.className = 'nv-package-highlight';
     const packageTitle = document.createElement('h2'); packageTitle.textContent = 'Más trámites. Más posibilidades.';
     const packageText = document.createElement('p'); packageText.textContent = 'Paquetes para trabajar con mayor volumen.';
@@ -86,7 +90,14 @@
     const packages = document.createElement('button'); packages.type = 'button'; packages.textContent = 'Conocer paquetes'; packages.addEventListener('click', openSubscriptions);
     packageCard.append(packageTitle, packageText, packagePrice, expiry, packages);
     const help = document.createElement('button'); help.type = 'button'; help.className = 'nv-help-button'; help.textContent = '¿Necesitas ayuda?'; help.addEventListener('click', () => window.toggleChat());
-    rail.append(account, packageCard, help); main.append(welcome, content, rail); main.classList.add('nv-dashboard-layout');
+    const tools = content.querySelector("#botsWhatsApp");
+    if (!demo && tools) {
+      welcome.append(account);
+      rail.append(packageCard, tools, help);
+    } else {
+      rail.append(account, packageCard, help);
+    }
+    main.append(welcome, content, rail); main.classList.add('nv-dashboard-layout');
     window.nvSetProfileName = value => {
       const name = typeof value === 'string' ? value.trim() : '';
       if(!demo) { title.textContent = name ? 'Hola, ' + name : 'Hola, bienvenido'; avatar.textContent = name ? name.split(/\s+/).slice(0,2).map(n => [...n][0]).join('').toUpperCase() : 'N'; }

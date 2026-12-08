@@ -45,7 +45,10 @@
       document.querySelector('[aria-controls="nvSideMenu"]')?.setAttribute('aria-expanded', 'false');
       if(pendingPrompt) { dialog.showModal(); install(); } else dialog.showModal();
     });
-    nav.insertBefore(button, nav.children[2] || null); buttons.push(button);
+    const signOut = document.querySelector(".sidebar-premium .panel-signout");
+    if (signOut) signOut.before(button);
+    else nav.insertBefore(button, nav.children[2] || null);
+    buttons.push(button);
     dialog = document.createElement('dialog'); dialog.className = 'nv-install-dialog'; dialog.setAttribute('aria-labelledby', 'nvInstallTitle');
     const close = document.createElement('button'); close.type = 'button'; close.className = 'nv-install-close'; close.textContent = '×'; close.setAttribute('aria-label', 'Cerrar instalación'); close.addEventListener('click', () => {dialog.close(); button.focus();});
     const icon = document.createElement('img'); icon.src = '/icons/novyra-192.png'; icon.alt = ''; icon.width = 64; icon.height = 64; icon.className = 'nv-install-logo';

@@ -1,0 +1,76 @@
+.panel-icon { display:inline-block; width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; vertical-align:middle }
+.sidebar-premium .side-link { display:flex; align-items:center; gap:10px }
+.sidebar-premium .panel-signout { margin-top:12px; border-top:1px solid #ffffff38; border-radius:0; color:#fff }
+.sidebar-premium [data-panel-icon]::before { content:""; display:block; width:20px; height:20px; flex:none; background:currentColor; mask:var(--nav-icon) center / contain no-repeat }
+[data-panel-icon="person"] { --nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-9 16-9 16 0'/%3E%3C/svg%3E") }
+[data-panel-icon="star"] { --nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'%3E%3Cpath d='m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/%3E%3C/svg%3E") }
+.nv-welcome { grid-column:1/-1; border-radius:18px; padding:18px 22px }
+.nv-welcome .nv-account-card { display:flex; align-items:center; gap:12px; padding:0; margin-inline-start:auto; background:transparent; box-shadow:none; }
+.nv-welcome .balance-pill { width:auto; text-align:right; }
+.nv-welcome .nv-gradient-action { width:auto; white-space:nowrap; margin:0; padding:10px 16px }
+.nv-welcome .balance-pill #txtSaldoHeader { font-size:22px }
+.nv-account-rail { grid-row:2; position:static }
+.nv-main-content > .hero-card, #historialPanel, #botsWhatsApp { margin:0 0 16px; border-radius:18px }
+#historialPanel { padding:18px 20px; }
+#historialPanel h2, #tituloBotsWhatsApp { display:flex; align-items:center; gap:8px; }
+#historialPanel h2 { font-size:18px; }
+#historialPanel:not(.panel-expanded) :is(.ux-history-controls,.ux-field-label,#buscadorHistorial,.ux-pagination,#actualizarSolicitudes) ,
+#historialPanel:not(.panel-expanded) > p:last-child { display:none; }
+.panel-history-link,.panel-telcel { color:var(--nv-text); font-size:13px; font-weight:650; }
+.panel-history-link { min-height:42px; text-decoration:underline; text-underline-offset:3px }
+#historialPanel:not(.panel-expanded) #tablaSolicitudes :is(td,th) { padding:8px 5px; font-size:12px }
+#historialPanel:not(.panel-expanded) .ux-action-primary { padding:5px 8px; font-size:12px }
+#historialPanel:not(.panel-expanded) .ux-request-card { padding:10px 12px; margin:7px 0 }
+#historialPanel:not(.panel-expanded) #historialEstado { margin:4px 0; font-size:11px }
+#accesosServicios { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+#accesosServicios[hidden],#panelCategorias[hidden],#botsWhatsApp [hidden] { display:none!important }
+#accesosServicios h3 { width:100%; margin:10px 0 3px; }
+#serviciosFrecuentes { display:contents }
+#serviciosFrecuentes .ux-service, .panel-telcel { width:auto; display:inline-flex; align-items:center; min-height:40px; padding:7px 10px; border:1px solid var(--nv-line); border-radius:10px; background:var(--nv-soft); text-align:left; gap:6px }
+#serviciosFrecuentes .ux-service-top { gap:8px; align-items:center }
+#serviciosFrecuentes .ux-service :is(.ux-category,.ux-service-info,.ux-service-action) { display:none }
+#serviciosFrecuentes .ux-service:disabled .ux-service-action { display:block; font-size:10px }
+#gridCategorias:not(.hidden) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
+#gridCategorias .category-card { display:flex; flex-direction:column; align-items:flex-start; gap:3px; text-align:left; background:var(--nv-soft)!important; border-radius:13px; }
+#gridCategorias .panel-cat-icon { display:grid; place-items:center; width:34px; height:34px; background:#7963d31c; color:var(--nv-text); border-radius:8px; margin-bottom:5px; }
+#gridCategorias .panel-payment { color:white; background:var(--nv-gradient)!important; }
+#gridCategorias .panel-payment .panel-cat-icon { background:#ffffff25; color:white }
+#panelCategorias .ux-section-title { margin-top:0 }
+#botsWhatsApp { padding:15px; margin:0; background:var(--nv-surface); color:var(--nv-text); min-width:0 }
+#botsWhatsApp .nv-bots-heading { display:block; margin-bottom:10px }
+#botsWhatsApp .nv-bots-heading h2 { font-size:16px; line-height:1.25; }
+#botsWhatsApp .nv-bots-grid { display:block }
+#botsWhatsApp .nv-bot-card { min-height:162px; border:none; box-shadow:none; border-radius:0; padding:0; gap:5px }
+#botsWhatsApp .nv-bot-icon { width:44px; height:44px; }
+#botsWhatsApp .nv-bot-cta { color:var(--nv-text); text-decoration:underline }
+.panel-bot-controls { display:flex; align-items:center; gap:3px; margin-top:8px; font-size:12px; color:var(--nv-muted) }
+.panel-bot-controls button { min-width:36px; min-height:38px; font-size:20px; border-radius:8px }
+.panel-bot-controls button:hover { background:var(--nv-soft) }
+.panel-bot-controls [data-bot-play] { margin-left:auto; font-size:15px; }
+#botsWhatsApp .nv-billing-columns,#botsWhatsApp .nv-billing-plans { grid-template-columns:1fr }
+.bottom-nav .panel-icon { display:block; margin:0 auto 3px; width:17px; height:17px }
+#listaServicios { scroll-margin-top:64px }
+@media(min-width:901px) { .header-glass { display:none } }
+@media(max-width:1000px) {
+  .nv-welcome,.nv-main-content { grid-column:1; }
+  .nv-main-content { grid-row:2; }
+  .nv-account-rail { display:grid; position:static; grid-column:1; grid-row:3; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); align-items:start }
+  .nv-account-rail > * { grid-column:auto; grid-row:auto; }
+}
+@media(max-width:700px) {
+  .nv-welcome { flex-wrap:wrap; gap:12px; }
+  .nv-welcome > div:not(.nv-account-card) { flex:1; min-width:0; }
+  .nv-welcome .nv-account-card { width:100%; justify-content:space-between; border-top:1px solid var(--nv-line); border-radius:0; padding-top:12px }
+  .nv-welcome .balance-pill { text-align:left; }
+  #gridCategorias:not(.hidden) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #historialPanel { padding:14px }
+}
+
+.nv-main-content > .hero-card:first-child > .flex { margin-bottom:12px; }
+.nv-main-content .ux-search { padding:0; border:0; background:transparent; margin:12px 0; }
+#estadoBusquedaServicios:empty { margin:0; }
+#historialPanel:not(.panel-expanded) .ux-request-data { margin:2px 0 0; line-height:1.35; }
+@media(min-width:901px) {
+  .nv-welcome .nv-profile-edit { display:none; }
+  .nv-welcome .nv-profile-avatar { width:48px; height:48px; border-radius:14px; }
+}
