@@ -31,30 +31,30 @@
         .balance-pill { background: linear-gradient(135deg,#FFFFFF,#F7FFFB); border:1px solid rgba(16,185,129,.35); box-shadow:0 14px 34px rgba(16,185,129,.10); border-radius:24px; }
         .green-gradient { background: linear-gradient(135deg, #059669 0%, #10B981 100%); }
         .hero-card { background: rgba(255,255,255,.86); border:1px solid rgba(148,163,184,.22); border-radius:34px; box-shadow:0 24px 65px rgba(15,23,42,.08); backdrop-filter: blur(16px); }
-        .notice-strip { border:1px solid transparent; border-radius:24px; transition:background .25s ease,border-color .25s ease,color .25s ease; }
+        .notice-strip { border:1px solid rgba(93,75,186,.22); border-radius:14px; }
         #avisoPrincipalDashboard[hidden] { display:none !important; }
-        .notice-carousel { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:18px 20px; margin:0 0 22px; box-shadow:0 16px 38px rgba(31,24,76,.08); }
-        .notice-carousel[data-notice-type="info"] { background:linear-gradient(110deg,#eff6ff,#fff 78%); border-color:#bfdbfe; color:#1e3a8a; }
-        .notice-carousel[data-notice-type="promo"] { background:linear-gradient(110deg,#fff7ed,#f5f3ff 78%); border-color:#fed7aa; color:#6b21a8; }
-        .notice-carousel[data-notice-type="urgente"] { background:linear-gradient(110deg,#fff1f2,#fff 78%); border-color:#fecdd3; color:#9f1239; }
-        .notice-carousel[data-notice-type="mantenimiento"] { background:linear-gradient(110deg,#fffbeb,#fff 78%); border-color:#fde68a; color:#92400e; }
-        .notice-carousel[data-notice-type="success"] { background:linear-gradient(110deg,#ecfdf5,#fff 78%); border-color:#a7f3d0; color:#065f46; }
-        .notice-carousel-main { min-width:0; display:flex; align-items:flex-start; gap:14px; }
-        .notice-carousel-icon { width:44px; height:44px; flex:0 0 44px; display:grid; place-items:center; border-radius:15px; background:rgba(255,255,255,.75); font-size:22px; box-shadow:0 5px 16px rgba(31,24,76,.07); }
-        .notice-carousel-copy { min-width:0; }
-        .notice-carousel-meta { display:flex; align-items:center; gap:8px; font-size:9px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; opacity:.78; }
-        .notice-carousel-title { margin:5px 0 2px; font-size:16px; line-height:1.3; font-weight:900; color:inherit; }
-        .notice-carousel-message { font-size:12px; line-height:1.55; font-weight:650; opacity:.88; white-space:pre-line; overflow-wrap:anywhere; }
-        .notice-carousel-controls { display:flex; align-items:center; justify-content:flex-end; gap:7px; flex:0 0 auto; }
-        .notice-carousel-count { min-width:42px; text-align:center; font-size:10px; font-weight:900; opacity:.7; }
-        .notice-carousel-arrow,.notice-carousel-all { min-width:36px; min-height:36px; display:inline-flex; align-items:center; justify-content:center; border:1px solid rgba(100,116,139,.2); border-radius:12px; background:rgba(255,255,255,.8); color:#312e81; font-weight:900; }
-        .notice-carousel-all { padding:0 13px; font-size:9px; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; }
-        .notice-carousel-arrow:hover,.notice-carousel-all:hover { background:#fff; border-color:rgba(99,102,241,.4); }
-        .notice-carousel-arrow:focus-visible,.notice-carousel-all:focus-visible { outline:3px solid rgba(99,102,241,.4); outline-offset:2px; }
-        .notice-carousel-content { animation:noticeSlideIn .24s ease-out both; }
-        @keyframes noticeSlideIn { from { opacity:.35; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
-        @media (max-width:700px) { .notice-carousel { align-items:flex-start; flex-direction:column; padding:15px; gap:12px; } .notice-carousel-controls { width:100%; justify-content:flex-end; } .notice-carousel-count { margin-right:auto; } .notice-carousel-title { font-size:14px; } }
-        @media (prefers-reduced-motion:reduce) { .notice-carousel-content { animation:none; } }
+        .notice-ribbon { height:48px; display:flex; align-items:stretch; overflow:hidden; margin:0 0 18px; background:#241c62; box-shadow:0 9px 24px rgba(36,28,98,.16); }
+        .notice-ribbon-label,.notice-ribbon-all { position:relative; z-index:2; flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:7px; min-width:86px; padding:0 13px; color:#fff; background:linear-gradient(115deg,#211a5b,#372777); font-size:10px; font-weight:900; letter-spacing:.03em; text-transform:uppercase; white-space:nowrap; }
+        .notice-ribbon-label { border-right:1px solid rgba(255,255,255,.16); }
+        .notice-ribbon-all { min-width:82px; border:0; border-left:1px solid rgba(255,255,255,.16); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+        .notice-ribbon-all:hover { background:linear-gradient(115deg,#372777,#52369a); }
+        .notice-ribbon-window { min-width:0; flex:1 1 auto; overflow:hidden; }
+        .notice-ribbon-track { width:max-content; height:100%; display:flex; align-items:stretch; will-change:transform; animation:noticeRibbonScroll var(--notice-ribbon-duration,38s) linear infinite; }
+        .notice-ribbon-group { height:100%; display:flex; flex:0 0 auto; }
+        .notice-ribbon-segment { max-width:560px; display:flex; align-items:center; gap:9px; flex:0 0 auto; padding:0 15px; border-right:1px solid rgba(255,255,255,.2); color:#fff; }
+        .notice-ribbon-segment:last-child { border-right:0; }
+        .notice-ribbon-segment[data-category="info"] { background:#245bd4; }
+        .notice-ribbon-segment[data-category="promo"] { background:linear-gradient(105deg,#bd4a24,#4b287e); }
+        .notice-ribbon-segment[data-category="urgente"] { background:#b92e3d; }
+        .notice-ribbon-segment[data-category="mantenimiento"] { background:#bd710c; }
+        .notice-ribbon-segment[data-category="success"] { background:#087b64; }
+        .notice-ribbon-tag { flex:0 0 auto; padding:4px 8px; border-radius:999px; background:rgba(255,255,255,.95); color:#37306e; font-size:8px; line-height:1; font-weight:950; letter-spacing:.04em; text-transform:uppercase; }
+        .notice-ribbon-copy { max-width:470px; min-width:0; overflow:hidden; color:#fff; font-size:10px; line-height:1.2; font-weight:750; text-overflow:ellipsis; white-space:nowrap; }
+        .notice-ribbon-paused .notice-ribbon-track,.notice-ribbon:hover .notice-ribbon-track,.notice-ribbon:focus-within .notice-ribbon-track { animation-play-state:paused; }
+        .notice-ribbon-all:focus-visible { outline:3px solid #fbbf24; outline-offset:-3px; }
+        @keyframes noticeRibbonScroll { to { transform:translateX(var(--notice-ribbon-distance,-50%)); } }
+        @media (max-width:700px) { .notice-ribbon { height:46px; margin-bottom:15px; } .notice-ribbon-label { min-width:71px; padding:0 9px; gap:5px; font-size:9px; } .notice-ribbon-all { min-width:70px; padding:0 9px; font-size:9px; } .notice-ribbon-segment { max-width:360px; gap:7px; padding:0 10px; } .notice-ribbon-tag { padding:4px 6px; font-size:7px; } .notice-ribbon-copy { max-width:285px; font-size:9px; } }
+        @media (prefers-reduced-motion:reduce) { .notice-ribbon-track { animation:none; } .notice-ribbon-group[data-clone="true"] { display:none; } }
         .category-card { background: rgba(255,255,255,.92); border: 1px solid rgba(148,163,184,.22); transition: all 0.25s ease; cursor: pointer; border-radius: 26px; box-shadow: 0 18px 35px rgba(15,23,42,.055); }
         .category-card:hover { border-color: rgba(16,185,129,.45); transform: translateY(-4px); box-shadow:0 24px 44px rgba(15,23,42,.09); }
         .service-card { background:white; border:1px solid rgba(148,163,184,.24); border-radius:24px; padding:20px; box-shadow:0 14px 32px rgba(15,23,42,.06); }
@@ -324,21 +324,11 @@
                 </div>
             </header>
             <main class="p-6 max-w-7xl mx-auto">
-        <section id="avisoPrincipalDashboard" class="notice-strip notice-carousel fade-up" data-notice-type="info" aria-label="Avisos de Novyra" aria-roledescription="carrusel" hidden>
-            <div id="avisoCarouselSlide" class="notice-carousel-content notice-carousel-main" aria-live="polite" aria-atomic="true">
-                <span id="avisoCarouselIcon" class="notice-carousel-icon" aria-hidden="true">ℹ️</span>
-                <div class="notice-carousel-copy">
-                    <div class="notice-carousel-meta"><span id="avisoCarouselType">Aviso</span><span id="avisoCarouselPinned" hidden>· Fijado</span></div>
-                    <h2 id="avisoCarouselTitle" class="notice-carousel-title"></h2>
-                    <p id="avisoCarouselMessage" class="notice-carousel-message"></p>
-                </div>
-            </div>
-            <div class="notice-carousel-controls" aria-label="Controles de avisos">
-                <span id="avisoCarouselCount" class="notice-carousel-count" aria-live="polite"></span>
-                <button id="avisoCarouselPrev" type="button" class="notice-carousel-arrow" aria-label="Aviso anterior" title="Aviso anterior" hidden><span aria-hidden="true">‹</span></button>
-                <button id="avisoCarouselNext" type="button" class="notice-carousel-arrow" aria-label="Aviso siguiente" title="Aviso siguiente" hidden><span aria-hidden="true">›</span></button>
-                <button type="button" onclick="window.abrirAvisos()" class="notice-carousel-all">Ver avisos</button>
-            </div>
+        <section id="avisoPrincipalDashboard" class="notice-strip notice-ribbon fade-up" aria-label="Avisos de Novyra" hidden>
+            <div class="notice-ribbon-label"><span aria-hidden="true">🔔</span><span>Avisos</span></div>
+            <div class="notice-ribbon-window" aria-hidden="true"><div id="avisoCarouselTrack" class="notice-ribbon-track"></div></div>
+            <span id="avisoRibbonAnnouncement" class="sr-only" aria-live="polite"></span>
+            <button type="button" onclick="window.abrirAvisos()" class="notice-ribbon-all" aria-label="Ver todos los avisos">Ver todos</button>
         </section>
         <a class="nvsv-teaser" href="/servicios/" aria-label="Servicios: recargas y pago de servicios.">
             <span class="nvsv-teaser-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="7" y="3" width="17" height="26" rx="4" stroke="currentColor" stroke-width="2"/><path d="M13 7h5M14 25h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m18 10-7 8h5l-1 5 8-9h-6l1-4Z" fill="currentColor"/></svg></span>
@@ -2486,17 +2476,17 @@ document.addEventListener('visibilitychange', () => {
         function escucharHistorial() { cargarHistorial(); iniciarLecturasPanel(); }
 
         const estilosAvisoDashboard = {
-            info: { etiqueta: 'Información', icono: 'ℹ️', lista: 'bg-blue-50 text-blue-800 border-blue-200' },
-            promo: { etiqueta: 'Promoción', icono: '🎉', lista: 'bg-orange-50 text-orange-800 border-orange-200' },
-            urgente: { etiqueta: 'Urgente', icono: '🚨', lista: 'bg-red-50 text-red-800 border-red-200' },
-            mantenimiento: { etiqueta: 'Mantenimiento', icono: '🛠️', lista: 'bg-amber-50 text-amber-800 border-amber-200' },
-            success: { etiqueta: 'Servicio disponible', icono: '✅', lista: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
+            info: { etiqueta: 'Aviso', lista: 'bg-blue-50 text-blue-800 border-blue-200' },
+            promo: { etiqueta: 'Promoción', lista: 'bg-orange-50 text-orange-800 border-orange-200' },
+            urgente: { etiqueta: 'Urgente', lista: 'bg-red-50 text-red-800 border-red-200' },
+            mantenimiento: { etiqueta: 'Mantenimiento', lista: 'bg-amber-50 text-amber-800 border-amber-200' },
+            success: { etiqueta: 'Disponible', lista: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
         };
-        let avisosCarruselDashboard = [];
-        let indiceAvisoCarruselDashboard = 0;
-        let temporizadorAvisosDashboard = null;
-        let carruselAvisosPausado = false;
-        let controlesCarruselAvisosInstalados = false;
+        let avisosCintaDashboard = [];
+        let pausaCintaHover = false;
+        let pausaCintaFoco = false;
+        let controlesCintaAvisosInstalados = false;
+        let temporizadorResizeCinta = null;
 
         function categoriaAvisoDashboard(tipo) {
             const valor = String(tipo || 'info').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -2507,69 +2497,89 @@ document.addEventListener('visibilitychange', () => {
             return 'info';
         }
 
-        function detenerRotacionAvisosDashboard() {
-            if (temporizadorAvisosDashboard) clearInterval(temporizadorAvisosDashboard);
-            temporizadorAvisosDashboard = null;
+        function crearGrupoCintaAvisosDashboard(avisos, clon = false) {
+            const grupo = document.createElement('div');
+            grupo.className = 'notice-ribbon-group';
+            grupo.setAttribute('aria-hidden', 'true');
+            if (clon) grupo.dataset.clone = 'true';
+            avisos.forEach(aviso => {
+                const categoria = categoriaAvisoDashboard(aviso.tipo);
+                const estilo = estilosAvisoDashboard[categoria];
+                const titulo = String(aviso.titulo || '').trim();
+                const mensaje = String(aviso.mensaje || '').trim();
+                const textoCompleto = [titulo, mensaje].filter(Boolean).join(' · ') || estilo.etiqueta;
+                const segmento = document.createElement('div');
+                segmento.className = 'notice-ribbon-segment';
+                segmento.dataset.category = categoria;
+                segmento.title = textoCompleto;
+                const etiqueta = document.createElement('span');
+                etiqueta.className = 'notice-ribbon-tag';
+                etiqueta.textContent = estilo.etiqueta;
+                const texto = document.createElement('span');
+                texto.className = 'notice-ribbon-copy';
+                texto.textContent = textoCompleto;
+                segmento.append(etiqueta, texto);
+                grupo.append(segmento);
+            });
+            return grupo;
         }
 
-        function programarRotacionAvisosDashboard() {
-            detenerRotacionAvisosDashboard();
-            if (carruselAvisosPausado || document.hidden || avisosCarruselDashboard.length < 2) return;
-            temporizadorAvisosDashboard = setInterval(() => mostrarAvisoCarruselDashboard(indiceAvisoCarruselDashboard + 1), 7000);
-        }
-
-        function mostrarAvisoCarruselDashboard(indice) {
+        function renderizarCintaAvisosDashboard(avisos) {
             const principal = document.getElementById('avisoPrincipalDashboard');
-            const slide = document.getElementById('avisoCarouselSlide');
-            if (!principal || !avisosCarruselDashboard.length) return;
-
-            indiceAvisoCarruselDashboard = (indice + avisosCarruselDashboard.length) % avisosCarruselDashboard.length;
-            const aviso = avisosCarruselDashboard[indiceAvisoCarruselDashboard];
-            const categoria = categoriaAvisoDashboard(aviso.tipo);
-            const estilo = estilosAvisoDashboard[categoria];
-            principal.dataset.noticeType = categoria;
-            document.getElementById('avisoCarouselIcon').textContent = estilo.icono;
-            document.getElementById('avisoCarouselType').textContent = estilo.etiqueta;
-            document.getElementById('avisoCarouselPinned').hidden = aviso.fijado !== true;
-            document.getElementById('avisoCarouselTitle').textContent = String(aviso.titulo || estilo.etiqueta);
-            document.getElementById('avisoCarouselMessage').textContent = String(aviso.mensaje || '');
-            document.getElementById('avisoCarouselCount').textContent = `${indiceAvisoCarruselDashboard + 1} / ${avisosCarruselDashboard.length}`;
-            document.getElementById('avisoCarouselPrev').hidden = avisosCarruselDashboard.length < 2;
-            document.getElementById('avisoCarouselNext').hidden = avisosCarruselDashboard.length < 2;
-            if (slide) {
-                slide.classList.remove('notice-carousel-content');
-                void slide.offsetWidth;
-                slide.classList.add('notice-carousel-content');
+            const track = document.getElementById('avisoCarouselTrack');
+            const anuncioAccesible = document.getElementById('avisoRibbonAnnouncement');
+            if (!principal || !track) return;
+            avisosCintaDashboard = Array.isArray(avisos) ? avisos : [];
+            track.replaceChildren();
+            if (!avisosCintaDashboard.length) {
+                principal.hidden = true;
+                if (anuncioAccesible) anuncioAccesible.textContent = 'No hay avisos activos.';
+                return;
             }
+
+            const grupo = crearGrupoCintaAvisosDashboard(avisosCintaDashboard);
+            track.append(grupo);
+            track.append(crearGrupoCintaAvisosDashboard(avisosCintaDashboard, true));
             principal.hidden = false;
-            programarRotacionAvisosDashboard();
+            if (anuncioAccesible) anuncioAccesible.textContent = `Hay ${avisosCintaDashboard.length} avisos activos. Selecciona Ver todos para leerlos completos.`;
+
+            requestAnimationFrame(() => {
+                if (!grupo.isConnected || principal.hidden) return;
+                const anchoGrupo = grupo.getBoundingClientRect().width;
+                const anchoVentana = principal.querySelector('.notice-ribbon-window')?.getBoundingClientRect().width || 0;
+                if (!anchoGrupo) return;
+                const copiasNecesarias = Math.max(1, Math.ceil(anchoVentana / anchoGrupo));
+                for (let i = 1; i < copiasNecesarias; i++) track.append(crearGrupoCintaAvisosDashboard(avisosCintaDashboard, true));
+                track.style.setProperty('--notice-ribbon-distance', `-${anchoGrupo}px`);
+                track.style.setProperty('--notice-ribbon-duration', `${Math.max(22, Math.min(90, anchoGrupo / 42))}s`);
+            });
         }
 
-        function moverCarruselAvisosDashboard(delta) {
-            mostrarAvisoCarruselDashboard(indiceAvisoCarruselDashboard + delta);
-        }
-
-        function instalarControlesCarruselAvisosDashboard() {
-            if (controlesCarruselAvisosInstalados) return;
+        function actualizarPausaCintaAvisosDashboard() {
             const principal = document.getElementById('avisoPrincipalDashboard');
-            document.getElementById('avisoCarouselPrev')?.addEventListener('click', () => moverCarruselAvisosDashboard(-1));
-            document.getElementById('avisoCarouselNext')?.addEventListener('click', () => moverCarruselAvisosDashboard(1));
+            principal?.classList.toggle('notice-ribbon-paused', pausaCintaHover || pausaCintaFoco || document.hidden);
+        }
+
+        function instalarControlesCintaAvisosDashboard() {
+            if (controlesCintaAvisosInstalados) return;
+            const principal = document.getElementById('avisoPrincipalDashboard');
             if (principal) {
-                principal.addEventListener('mouseenter', () => { carruselAvisosPausado = true; detenerRotacionAvisosDashboard(); });
-                principal.addEventListener('mouseleave', () => { carruselAvisosPausado = false; programarRotacionAvisosDashboard(); });
-                principal.addEventListener('focusin', () => { carruselAvisosPausado = true; detenerRotacionAvisosDashboard(); });
+                principal.addEventListener('mouseenter', () => { pausaCintaHover = true; actualizarPausaCintaAvisosDashboard(); });
+                principal.addEventListener('mouseleave', () => { pausaCintaHover = false; actualizarPausaCintaAvisosDashboard(); });
+                principal.addEventListener('focusin', () => { pausaCintaFoco = true; actualizarPausaCintaAvisosDashboard(); });
                 principal.addEventListener('focusout', event => {
                     if (!principal.contains(event.relatedTarget)) {
-                        carruselAvisosPausado = false;
-                        programarRotacionAvisosDashboard();
+                        pausaCintaFoco = false;
+                        actualizarPausaCintaAvisosDashboard();
                     }
                 });
             }
-            document.addEventListener('visibilitychange', () => {
-                if (document.hidden) detenerRotacionAvisosDashboard();
-                else programarRotacionAvisosDashboard();
+            document.addEventListener('visibilitychange', actualizarPausaCintaAvisosDashboard);
+            window.addEventListener('resize', () => {
+                clearTimeout(temporizadorResizeCinta);
+                temporizadorResizeCinta = setTimeout(() => renderizarCintaAvisosDashboard(avisosCintaDashboard), 160);
             });
-            controlesCarruselAvisosInstalados = true;
+            controlesCintaAvisosInstalados = true;
         }
 
         function crearAvisoVacioDashboard(mensaje) {
@@ -2584,8 +2594,7 @@ document.addEventListener('visibilitychange', () => {
 
         async function cargarAvisosDashboard() {
             const cont = document.getElementById('listaAvisosDashboard');
-            const principal = document.getElementById('avisoPrincipalDashboard');
-            instalarControlesCarruselAvisosDashboard();
+            instalarControlesCintaAvisosDashboard();
 
             try {
                 const data = await requestDashboardApi('/api/v1/dashboard/notices');
@@ -2597,18 +2606,12 @@ document.addEventListener('visibilitychange', () => {
 
                 if (cont) cont.replaceChildren();
                 if (!avisos.length) {
-                    avisosCarruselDashboard = [];
-                    detenerRotacionAvisosDashboard();
-                    if (principal) principal.hidden = true;
+                    renderizarCintaAvisosDashboard([]);
                     if (cont) cont.append(crearAvisoVacioDashboard('No hay avisos activos por el momento.'));
                     return;
                 }
 
-                const avisoVisible = avisosCarruselDashboard[indiceAvisoCarruselDashboard]?.id;
-                avisosCarruselDashboard = avisos;
-                const indiceConservado = avisosCarruselDashboard.findIndex(a => String(a.id) === String(avisoVisible));
-                indiceAvisoCarruselDashboard = indiceConservado >= 0 ? indiceConservado : 0;
-                mostrarAvisoCarruselDashboard(indiceAvisoCarruselDashboard);
+                renderizarCintaAvisosDashboard(avisos);
 
                 avisos.forEach(aviso => {
                     const categoria = categoriaAvisoDashboard(aviso.tipo);
