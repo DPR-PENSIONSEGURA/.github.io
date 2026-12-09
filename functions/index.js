@@ -3070,6 +3070,18 @@ app.get("/api/v1/admin/panel/summary", async (req, res) => {
   }
 });
 
+const { portalActivity } = require('./portal-activity.cjs');
+
+app.get("/api/v1/admin/panel/portal-activity", async (req, res) => {
+  try {
+    res.set("Cache-Control", "no-store");
+    validateAdminToken(req);
+    res.json(await portalActivity(supabaseRequest));
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
 app.get("/api/v1/admin/panel/money-cut", async (req, res) => {
   try {
     res.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");

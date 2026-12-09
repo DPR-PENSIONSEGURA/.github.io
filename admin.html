@@ -884,6 +884,30 @@ body > .max-w-7xl { max-width:1560px; }
     <section id="vistaMetricas" class="mb-8 solo-admin admin-vista admin-oculta" data-admin-view="metricas">
       <div class="bg-white rounded-[2rem] p-6 shadow-xl border">
         <div class="flex justify-between items-center mb-4"><h2 class="text-lg font-black uppercase text-indigo-700">Métricas y reportes</h2></div>
+        <section id="actividadPortal" class="mb-4 rounded-2xl border border-violet-100 bg-white p-4 shadow-sm" aria-labelledby="actividadPortalTitulo">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 id="actividadPortalTitulo" class="text-lg font-bold text-slate-800">Actividad de usuarios</h3>
+            <button type="button" class="rounded-xl border px-3 py-2 text-xs font-bold text-indigo-700">Actualizar</button>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="rounded-xl border border-violet-100 bg-violet-50 p-4">
+              <p class="text-sm font-bold text-violet-900">Entraron hoy</p>
+              <p data-activity="today" class="text-2xl font-black text-violet-800">—</p>
+            </div>
+            <div class="rounded-xl border border-orange-100 bg-orange-50 p-4">
+              <p class="text-sm font-bold text-orange-900">Solicitaron un trámite hoy</p>
+              <p data-activity="requested_today" class="text-2xl font-black text-orange-800">—</p>
+            </div>
+          </div>
+          <p class="mt-4 text-sm font-bold text-slate-700">Cuentas que abrieron el panel</p>
+          <dl class="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-700">
+            <div><dt>Últimos 15 minutos</dt><dd data-activity="last_15_minutes" class="font-bold">—</dd></div>
+            <div><dt>Últimos 7 días</dt><dd data-activity="last_7_days" class="font-bold">—</dd></div>
+            <div><dt>Últimos 30 días</dt><dd data-activity="last_30_days" class="font-bold">—</dd></div>
+          </dl>
+          <p class="mt-3 text-xs text-slate-600">Cada cuenta se cuenta una vez por indicador. El día comienza a medianoche en Ciudad de México.</p>
+          <p class="mt-1 text-xs text-slate-600" role="status" aria-live="polite"></p>
+        </section>
         <div class="mb-4 bg-white border rounded-2xl p-4 shadow-sm">
           <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
             <div>
@@ -998,6 +1022,7 @@ body > .max-w-7xl { max-width:1560px; }
             });
 
             window.marcarModuloVistoAdmin(modulo);
+            if (modulo === 'metricas') window.cargarActividadPortal?.();
             if (modulo === 'operacion') window.renderVentaDirecta?.();
 
             if (objetivo && !yaVisible) objetivo.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
@@ -1093,6 +1118,7 @@ body > .max-w-7xl { max-width:1560px; }
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script type="module">
+        import { instalarActividadPortal } from "./admin/actividad-portal.mjs?v=20261208-1";
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, onSnapshot, query, where, orderBy, doc, updateDoc, increment, getDoc, getDocs, addDoc, setDoc, deleteDoc, limit, serverTimestamp, runTransaction } from "./panel-data.js?v=20261030-1";
 
@@ -1170,6 +1196,8 @@ window.consultarSuscripcionesAdmin=async(reset=true)=>{
  }catch(e){out.replaceChildren(nodoFinanzas('p',e.message||'No se pudo consultar.'));}finally{button.disabled=false;}
 };
 window.paginaSuscripcionAdmin=delta=>{paginaSuscripcionesAdmin=Math.max(0,paginaSuscripcionesAdmin+delta);window.consultarSuscripcionesAdmin(false);};
+
+        if (miSesion.is_owner === true) window.cargarActividadPortal = instalarActividadPortal(adminApi);
 
         async function adminApi(path, options = {}) {
             const staffToken = sessionStorage.getItem('dpr_staff_token') || '';
