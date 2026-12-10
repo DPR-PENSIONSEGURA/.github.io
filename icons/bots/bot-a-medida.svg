@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" fill="none">
+  <title>Bot de WhatsApp a medida</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#E1FBEE"/><stop offset="1" stop-color="#B6EBD8"/>
+    </linearGradient>
+    <linearGradient id="chat" x2="1" y2="1">
+      <stop stop-color="#27B88A"/><stop offset="1" stop-color="#0B785F"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="144" height="144" rx="38" fill="url(#bg)"/>
+  <circle cx="43" cy="39" r="25" fill="white" opacity=".35"/>
+  <ellipse cx="80" cy="130" rx="45" ry="6" fill="#16624D" opacity=".13"/>
+  <path d="M81 28C47 28 23 47 23 76C23 90 29 101 40 110L34 131L60 120C104 132 137 106 137 76C137 47 112 28 81 28Z" fill="url(#chat)"/>
+  <path d="M80 48V62" stroke="#FFF" stroke-width="5"/>
+  <circle cx="80" cy="48" r="6" fill="#FFAC68"/>
+  <rect x="44" y="59" width="72" height="44" rx="17" fill="#FFF"/>
+  <rect x="52" y="66" width="56" height="29" rx="12" fill="#382A73"/>
+  <path d="M68 78V83M92 78V83" stroke="#FFF" stroke-width="6" stroke-linecap="round"/>
+  <path d="M121 86L127 101L142 107L127 113L121 128L115 113L100 107L115 101Z" fill="#FA873A" stroke="#FFF" stroke-width="4" stroke-linejoin="round"/>
+</svg>

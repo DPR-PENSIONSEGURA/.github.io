@@ -182,6 +182,7 @@
         .nv-bots-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
         .nv-bot-card { display:flex; flex-direction:column; gap:10px; padding:20px; border:1px solid #d1dfe0; border-radius:18px; background:#fff; text-decoration:none; color:#0f172a; }
         .nv-bot-card>strong { font-size:16px; font-weight:800; }
+        #botsWhatsApp .nv-quote-email { font-size:11px; overflow-wrap:anywhere; user-select:all; }
         .nv-bot-card>span { font-size:13px; line-height:1.5; }
         .nv-bot-card>span:not(.nv-bot-cta) { color:#475569; }
         .nv-bot-card .nv-bot-cta { margin-top:auto; padding-top:6px; color:#047857; font-weight:800; }
@@ -209,7 +210,7 @@
         #botsWhatsApp .nv-billing-plans b { font-size:20px; color:var(--nv-text,#262262); }
         #botsWhatsApp .nv-billing-contact { display:inline-flex; align-items:center; gap:8px; padding:11px 16px; border-radius:12px; background:#262262; color:#fff; text-decoration:none; font-weight:800; }
         #botsWhatsApp .nv-billing-contact:focus-visible { outline:3px solid #7164c4; outline-offset:3px; }
-        @media(min-width:1100px) { .nv-bots-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+        @media(min-width:1100px) { .nv-bots-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
         @media(max-width:640px) { #botsWhatsApp .nv-billing-columns, #botsWhatsApp .nv-billing-plans { grid-template-columns:1fr; } #botsWhatsApp .nv-billing-details { padding:14px; } #botsWhatsApp .nv-billing-contact { display:flex; justify-content:center; text-align:center; } }
         @media(max-width:640px) { .nv-bots-section { padding:18px; } .nv-bots-heading { display:block; } .nv-bots-heading>p { margin-top:10px; } .nv-bots-grid { grid-template-columns:1fr; } .nv-bot-card { padding:18px; } }
     </style>
@@ -361,12 +362,26 @@
         <div id="listaServicios" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-12 hidden"></div>
 
         <section id="botsWhatsApp" class="nv-bots-section" aria-labelledby="tituloBotsWhatsApp">
-            <div class="nv-bots-heading"><div><p class="nv-bots-eyebrow">Para tu negocio</p><h2 id="tituloBotsWhatsApp">Conoce nuestros bots de WhatsApp</h2></div><p>Elige el bot que te interesa y solicita información por WhatsApp.</p></div>
+            <div class="nv-bots-heading"><h2 id="tituloBotsWhatsApp">Herramientas para tu negocio</h2></div>
             <div class="nv-bots-grid">
                 <a class="nv-bot-card" href="https://wa.me/528131983700?text=Hola%2C%20me%20gustar%C3%ADa%20informaci%C3%B3n%20de%20Sam%20Bot." target="_blank" rel="noopener noreferrer" aria-label="Pedir información de Sam Bot por WhatsApp"><img class="nv-bot-icon" src="icons/bots/sam-bot-v1.svg" width="88" height="88" alt="" aria-hidden="true" loading="lazy" decoding="async"><strong>Sam Bot</strong><span>Actas y semanas cotizadas por WhatsApp.</span><span class="nv-bot-cta">Quiero información <span aria-hidden="true">↗</span></span></a>
                 <a class="nv-bot-card" href="https://wa.me/528131983700?text=Hola%2C%20me%20gustar%C3%ADa%20informaci%C3%B3n%20del%20bot%20de%20monograf%C3%ADas." target="_blank" rel="noopener noreferrer" aria-label="Pedir información de Bot de monografías por WhatsApp"><img class="nv-bot-icon" src="icons/bots/monografias-v1.svg" width="88" height="88" alt="" aria-hidden="true" loading="lazy" decoding="async"><strong>Bot de monografías</strong><span>Monografías, biografías, mapas y esquemas.</span><span class="nv-bot-cta">Quiero información <span aria-hidden="true">↗</span></span></a>
                 <a class="nv-bot-card" href="https://wa.me/528131983700?text=Hola%2C%20me%20gustar%C3%ADa%20informaci%C3%B3n%20del%20bot%20CFE." target="_blank" rel="noopener noreferrer" aria-label="Pedir información de Bot CFE por WhatsApp"><img class="nv-bot-icon" src="icons/bots/cfe-v1.svg" width="88" height="88" alt="" aria-hidden="true" loading="lazy" decoding="async"><strong>Bot CFE</strong><span>Conoce el bot de recibos CFE por WhatsApp.</span><span class="nv-bot-cta">Quiero información <span aria-hidden="true">↗</span></span></a>
                 <a class="nv-bot-card" href="https://wa.me/528131983700?text=Hola%2C%20me%20gustar%C3%ADa%20informaci%C3%B3n%20del%20asistente%20de%20facturaci%C3%B3n%20autom%C3%A1tica%20de%20tickets%20por%20WhatsApp." target="_blank" rel="noopener noreferrer" aria-label="Pedir información del asistente de facturación por WhatsApp"><img class="nv-bot-icon" src="icons/bots/facturacion-v1.svg" width="88" height="88" alt="" aria-hidden="true" loading="lazy" decoding="async"><strong>Asistente de facturación</strong><span>Envía la foto de tu ticket y recibe tu CFDI 4.0 en PDF y XML, a tu RFC.</span><span class="nv-bot-trial">Prueba 5 facturas gratis</span><span class="nv-bot-cta">Quiero información <span aria-hidden="true">↗</span></span></a>
+                <a class="nv-bot-card" href="mailto:contacto@novyraservices.org?subject=Cotizaci%C3%B3n%20de%20una%20p%C3%A1gina%20web%20%7C%20Novyra&amp;body=Hola%2C%20equipo%20de%20Novyra.%0D%0A%0D%0AMe%20interesa%20cotizar%20una%20p%C3%A1gina%20web%20a%20medida.%0D%0A%0D%0ANombre%20y%20negocio%3A%20%0D%0AObjetivo%20de%20la%20p%C3%A1gina%3A%20%0D%0ASecciones%20y%20funciones%20que%20necesito%3A%20%0D%0AEjemplos%20de%20sitios%20que%20me%20gustan%20(opcional)%3A%20%0D%0AFecha%20deseada%20(opcional)%3A%20%0D%0A%0D%0AGracias." aria-label="Cotizar una página web a medida por correo a contacto@novyraservices.org">
+                    <img class="nv-bot-icon" src="icons/bots/web-a-medida.svg" width="88" height="88" alt="" loading="lazy" decoding="async">
+                    <strong>Página web a medida</strong>
+                    <span>Cuéntanos qué necesitas en tu sitio, desde un catálogo hasta un sistema de citas.</span>
+                    <span class="nv-bot-cta">Cotizar por correo <span aria-hidden="true">↗</span></span>
+                    <span class="nv-quote-email">contacto@novyraservices.org</span>
+                </a>
+                <a class="nv-bot-card" href="mailto:contacto@novyraservices.org?subject=Cotizaci%C3%B3n%20de%20un%20bot%20de%20WhatsApp%20%7C%20Novyra&amp;body=Hola%2C%20equipo%20de%20Novyra.%0D%0A%0D%0AMe%20interesa%20cotizar%20un%20bot%20de%20WhatsApp%20a%20medida.%0D%0A%0D%0ANombre%20y%20negocio%3A%20%0D%0ATareas%20que%20quiero%20automatizar%3A%20%0D%0AEjemplo%20de%20una%20conversaci%C3%B3n%20con%20un%20cliente%3A%20%0D%0ASistemas%20que%20quiero%20conectar%20(si%20aplica)%3A%20%0D%0AFecha%20deseada%20(opcional)%3A%20%0D%0A%0D%0AGracias." aria-label="Cotizar un bot de WhatsApp a medida por correo a contacto@novyraservices.org">
+                    <img class="nv-bot-icon" src="icons/bots/bot-a-medida.svg" width="88" height="88" alt="" loading="lazy" decoding="async">
+                    <strong>Bot de WhatsApp a medida</strong>
+                    <span>Dinos qué quieres automatizar, como responder preguntas, tomar pedidos o confirmar citas.</span>
+                    <span class="nv-bot-cta">Cotizar por correo <span aria-hidden="true">↗</span></span>
+                    <span class="nv-quote-email">contacto@novyraservices.org</span>
+                </a>
             </div>
             <details class="nv-billing-details" id="infoBotFacturacion">
                 <summary>Asistente de facturación: cómo funciona y paquetes</summary>
