@@ -1,5 +1,4 @@
-export const SEMANAS_BASE = 19;
-export const LOCALIZAR_NSS = 4;
+export const SEMANAS_BASE = 22;
 export const esSemanaNormal = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase() === 'SEMANAS COTIZADAS';
 export function curpValida(value) {
     const s = String(value || '').toUpperCase();
@@ -7,20 +6,18 @@ export function curpValida(value) {
     const y = (/\d/.test(s[16]) ? 1900 : 2000) + Number(s.slice(4, 6)), m = Number(s.slice(6, 8)), d = Number(s.slice(8, 10)), date = new Date(Date.UTC(y, m - 1, d));
     return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
 }
-export function leerParesSemanas(texto) {
+export function leerCurpsSemanas(texto) {
     const text = String(texto || '').toUpperCase().trim();
     if (text.length > 12000) throw Error('El mensaje es demasiado largo. Envía como máximo 50 personas.');
-    const parts = text.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
-    if (!parts.length) throw Error('Escribe la CURP y su NSS.');
+    const parts = text.split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
+    if (!parts.length) throw Error('Escribe al menos una CURP.');
     if (parts.length > 50) throw Error('Puedes enviar como máximo 50 personas por mensaje.');
     const seen = new Set();
     return parts.map((part, i) => {
-        const tokens = part.replace(/\bCURP\s*:?\s*/g, '').replace(/\bNSS\s*:?\s*/g, '').trim().split(/\s+/);
-        if (tokens.length > 2 || !curpValida(tokens[0])) throw Error('Revisa la persona ' + (i + 1) + '. Usa: CURP NSS, CURP1 NSS1, CURP2 NSS2.');
-        if (tokens[1] && !/^\d{11}$/.test(tokens[1])) throw Error('El NSS de la persona ' + (i + 1) + ' debe tener exactamente 11 dígitos.');
-        if (seen.has(tokens[0])) throw Error('La CURP ' + tokens[0] + ' está repetida. Incluye a cada persona una sola vez.');
-        seen.add(tokens[0]);
-        return {curp: tokens[0], nss: tokens[1] || ''};
+        if (!curpValida(part)) throw Error('Revisa la CURP ' + (i + 1) + '. Debe tener 18 caracteres.');
+        if (seen.has(part)) throw Error('La CURP ' + part + ' está repetida. Incluye a cada persona una sola vez.');
+        seen.add(part);
+        return {curp: part};
     });
 }
 export function cotizarSemanas(items, {paquete = null, premium = 0} = {}) {
@@ -29,7 +26,7 @@ export function cotizarSemanas(items, {paquete = null, premium = 0} = {}) {
         let benefit = '', paquete_id = null;
         if (pack > 0) { pack--; benefit = 'Paquete de semanas'; paquete_id = paquete.id; }
         else if (free > 0) { free--; benefit = 'Premium'; }
-        const catalogo = SEMANAS_BASE + (item.nss ? 0 : LOCALIZAR_NSS);
+        const catalogo = SEMANAS_BASE;
         return {...item, paquete_id, beneficio: benefit, catalogo, cargo: benefit ? 0 : catalogo};
     });
 }

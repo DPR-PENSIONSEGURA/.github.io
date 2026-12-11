@@ -554,7 +554,7 @@
         import { cargarAvisosPortal } from "/avisos-portal.mjs?v=20261208";
         import {crearDescargador} from './novyra-descargas.mjs?v=20261129-1';
         import {crearReintentoSemanas, puedeReintentarSemana, haySemanaPendiente} from './novyra-reintento-semanas.mjs?v=20261130-1';
-        import {crearFormularioSemanas} from './novyra-semanas-form.mjs?v=20261130-1';
+        import {crearFormularioSemanas} from './novyra-semanas-form.mjs?v=curp-22';
         import { crearEditorLote } from "./novyra-lotes.mjs?v=20261114-infonavit-api";
         import { createMiucUI } from "./novyra-miuc.mjs?v=20261116-entrega-2";
         let editorLoteActivo = null;
@@ -1470,7 +1470,7 @@ function prepararPasosCuestionario(content) {
             }
             if (!t || t.pausado === true || editorLoteActivo?.busy) return;
             if(t.pideMiuc)return window.abrirConsultaMiuc();
-            if(t.pideSemanasNss){
+            if(normalizarClavePrecio(t.nombre) === "SEMANAS COTIZADAS"){
                 editorLoteActivo=crearFormularioSemanas({content:document.getElementById('formContent'),t,api:requestDashboardApi,
                     beneficios:()=>{const p=paqueteParaTramite(t);return {paquete:p?{id:p.id,restantes:Math.max(0,Number(p.total)-Number(p.usados))}:null,premium:premiumState?.activo===true?Number(premiumState.solicitudes_restantes??premiumState.infonavit_restantes??0):0};},
                     actualizar:async()=>{await cargarPreciosBackend();await cargarSaldo();await cargarHistorial();},
