@@ -264,6 +264,7 @@
       const origin = String(m.origen || "Sistema").trim();
       const normalized = origin.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
       if (["dashboard", "admin_panel", "panel_administrador"].includes(normalized)) return "Panel";
+      if (normalized === "laboral_novyra") return "Calculadoras laborales";
       if (normalized.includes("taecel")) {
         const transaction = `${m.titulo || ""} ${m.tipo_movimiento || ""} ${m.detalle || ""}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
         if (/reembols|devoluc|refund/.test(transaction)) return "Reembolso automático";

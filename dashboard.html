@@ -263,6 +263,7 @@
                 <button onclick="window.resetearPanel()" class="side-link active"> <svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#home"></use></svg><span>Inicio</span></button>
                 <a href="finanzas.html" class="side-link"> <svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#wallet"></use></svg><span>Mis finanzas</span></a>
                 <a href="/pensiones/" class="side-link"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#calc"></use></svg><span>Calculadora de pensiones</span></a>
+                <a href="/laboral/" class="side-link"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#calc"></use></svg><span>Calculadoras laborales</span></a>
                 <a href="estado-servicios.html" class="side-link"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#pulse"></use></svg><span>Estado de servicios</span></a>
                 <a href="/servicios/" class="side-link"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#mobile"></use></svg><span>Recargas y pagos</span><small class="nvsv-menu-badge">Nuevo</small></a>
                 <button onclick="window.verMisSolicitudes()" class="side-link"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#history"></use></svg><span>Mis solicitudes</span></button>
@@ -398,6 +399,7 @@
                 <button onclick="window.mostrarTramites('ACTAS_FOLIO')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#folio"></use></svg></span><span class="text-sm block font-black uppercase">Actas con folio</span><span class="text-[10px] font-bold text-slate-400">Todas las actas · $15</span></button>
                 <button onclick="window.mostrarTramites('INF')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#home"></use></svg></span><span class="text-sm block font-black uppercase">Infonavit</span><span class="text-[10px] font-bold text-slate-400">Cuenta y crédito</span></button>
                 <button onclick="window.mostrarTramites('PENSIONES')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#calc"></use></svg></span><span class="text-sm block font-black uppercase">Pensiones</span><span class="text-[10px] font-bold text-slate-400">Calculadoras y análisis</span></button>
+                <a href="/laboral/" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#briefcase"></use></svg></span><span class="text-sm block font-black uppercase">Calculadoras laborales</span><span class="text-[10px] font-bold text-slate-400">Finiquito, nómina y más</span></a>
                 <button onclick="window.mostrarTramites('AFORE')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#chart"></use></svg></span><span class="text-sm block font-black uppercase">AFORE</span><span class="text-[10px] font-bold text-slate-400">Estados y retiro</span></button>
                 <button onclick="window.mostrarTramites('CITAS_AFORE')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#calendar"></use></svg></span><span class="text-sm block font-black uppercase">Citas AFORE</span><span class="text-[10px] font-bold text-slate-400">Invercap, Banamex y Coppel</span></button>
             </div>
@@ -1082,15 +1084,89 @@ const calculadorasPensiones = [
     { id: 'unemployment', nombre: 'Descuento de semanas por retiro por desempleo' }
 ];
 
+const calculadorasLaborales = [
+  {
+    "id": "finiquito",
+    "nombre": "Finiquito por renuncia",
+    "keywords": "Prestaciones retiro liquidacion voluntaria",
+    "laboral": true
+  },
+  {
+    "id": "aguinaldo",
+    "nombre": "Aguinaldo",
+    "keywords": "Prestaciones ",
+    "laboral": true
+  },
+  {
+    "id": "vacaciones",
+    "nombre": "Vacaciones y prima",
+    "keywords": "Prestaciones prima vacacional",
+    "laboral": true
+  },
+  {
+    "id": "antiguedad",
+    "nombre": "Prima de antigüedad",
+    "keywords": "Prestaciones ",
+    "laboral": true
+  },
+  {
+    "id": "despido",
+    "nombre": "Indemnización por despido",
+    "keywords": "Prestaciones liquidacion",
+    "laboral": true
+  },
+  {
+    "id": "neto",
+    "nombre": "Sueldo bruto a neto",
+    "keywords": "Nómina nomina sueldo neto salario",
+    "laboral": true
+  },
+  {
+    "id": "extras",
+    "nombre": "Horas extra",
+    "keywords": "Nómina horas extras",
+    "laboral": true
+  },
+  {
+    "id": "ptu",
+    "nombre": "Reparto de utilidades",
+    "keywords": "Nómina ptu utilidades",
+    "laboral": true
+  },
+  {
+    "id": "sbc",
+    "nombre": "Salario base de cotización",
+    "keywords": "Seguridad social sbc salario diario integrado",
+    "laboral": true
+  },
+  {
+    "id": "imss",
+    "nombre": "Cuotas IMSS",
+    "keywords": "Seguridad social seguro social cuotas obrero patronales",
+    "laboral": true
+  },
+  {
+    "id": "infonavit",
+    "nombre": "Descuento Infonavit",
+    "keywords": "Seguridad social credito vivienda",
+    "laboral": true
+  },
+  {
+    "id": "costo",
+    "nombre": "Costo de contratación",
+    "keywords": "Seguridad social costo patronal nomina",
+    "laboral": true
+  }
+];
 function enlaceCalculadora(calculadora) {
     const link = document.createElement('a');
     link.className = 'ux-service';
-    link.href = '/pensiones/?calculadora=' + calculadora.id;
+    link.href = calculadora.laboral ? '/laboral/#' + calculadora.id : '/pensiones/?calculadora=' + calculadora.id;
     const title = document.createElement('strong');
     title.textContent = calculadora.nombre;
     const price = document.createElement('span');
     price.className = 'ux-service-info';
-    price.textContent = calculadora.accesoConjunto ? '$199 por 30 días · Incluye Ley 73 y Ley 97' : '$89 por uso';
+    price.textContent = calculadora.laboral ? 'Calculadoras laborales · Personalización opcional' : calculadora.accesoConjunto ? '$199 por 30 días · Incluye Ley 73 y Ley 97' : '$89 por uso';
     const action = document.createElement('span');
     action.className = 'ux-service-action';
     action.textContent = 'Abrir calculadora →';
@@ -1147,8 +1223,8 @@ window.buscarServiciosDashboard = () => {
     if (!query) { results.hidden = true; results.replaceChildren(); status.textContent = ''; return; }
     results.hidden = false; results.replaceChildren();
     const words = query.split(' ');
-    const tools = calculadorasPensiones.filter(tool => {
-        const name = textoBusquedaServicio('calculadora calculadoras pension pensiones ' + tool.nombre);
+    const tools = [...calculadorasPensiones, ...calculadorasLaborales].filter(tool => {
+        const name = textoBusquedaServicio('calculadora calculadoras ' + (tool.laboral ? 'laboral laborales ' + tool.keywords : 'pension pensiones') + ' ' + tool.nombre);
         return words.every(word => name.includes(word));
     });
     if (!preciosBackendListos && !tools.length) { status.textContent = 'Estamos cargando el catálogo. Intenta de nuevo en un momento.'; return; }
