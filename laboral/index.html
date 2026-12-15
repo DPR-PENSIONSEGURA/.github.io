@@ -13,6 +13,12 @@ main{padding:30px 0 40px}.top{display:flex;justify-content:space-between;align-i
 @media(max-width:540px){.fields{grid-template-columns:1fr;gap:13px}.formbox{padding:17px}.bar{min-height:60px}.brand b{height:32px;width:32px;line-height:32px}.summary{padding:18px}.tools{margin:13px 0}.desc{font-size:13px}}
 @page{size:letter;margin:15mm 16mm}
 @media print{body{background:white;color:black}.bar,main{width:100%}main{padding:14px 0}.bar{min-height:47px}.version,.mobile,.top,nav,.formbox,details,#print,.empty{display:none!important}.brand small{display:block}.columns,.paper,.result-wrap{display:block}.paper{margin-bottom:11px}.paper p{font-size:10pt}.paper h2{font-size:15pt}.paper dl{display:grid;grid-template-columns:1fr 1fr;font-size:8.7pt;gap:4px 19px}.paper dl div{display:flex;justify-content:space-between;gap:9px;border-bottom:1px solid #eee}.paper dd{margin:0;text-align:right;font-weight:600}.result{border:0;box-shadow:none}.summary{background:none;border-top:2px solid #6335aa;border-bottom:1px solid #aaa;padding:10px 0;color:#302055}.summary .eyebrow,.summary small{color:#574e6c}.summary h3{font-size:20pt}.summary:after{display:none}.rbody{padding:10px 0}.rline{padding:4px 0;font-size:9pt;break-inside:avoid}.note{margin-top:8px;padding:5px 8px;font-size:9pt;break-inside:avoid}footer{font-size:9pt;padding-top:15px}.box{box-shadow:none}.sample{border:1px solid #ab5a2a}.summary,.paper,.sample{break-inside:avoid}}
+.package,.pack-label,.pack-buttons{display:flex;align-items:center;gap:14px}.package{justify-content:space-between;padding:16px 22px;border-radius:16px;color:#2f2354;background:linear-gradient(105deg,#f0eaff,#fff 65%,#fff4e9);border:1px solid #e4dcf6;margin:0 0 22px;line-height:1.4}.pack-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:13px;background:#6241b3;color:white}.pack-icon svg{width:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.pack-label strong{font-size:18px;color:#513394}.pack-label p,.pack-summary span{margin:3px 0 0;font-size:13px;color:#544b68}.pack-summary{text-align:right;flex-shrink:0}.pack-summary span{display:block;font-size:12px}.pack-summary b{color:#562da5;font-size:15px}.pack-summary a{font-weight:650}
+.pack-note{font-size:12px;line-height:1.5;color:#5f5879;margin:15px 0 0}.pack-note b{color:#56389b}
+#pack-modal{width:min(450px,94%);margin:auto;border:0;padding:25px;border-radius:20px;color:#241e40;box-shadow:0 20px 64px #23144055;max-height:94dvh;overscroll-behavior:contain}#pack-modal::backdrop{background:#1b1235a3;backdrop-filter:blur(3px)}#pack-modal h2{font-size:22px}#pack-modal p{font-size:14px;line-height:1.5;margin:10px 0;color:#52496b}.pack-breakdown{padding:15px 18px;background:#f5f2ff;border-radius:14px;margin:16px 0}.pack-breakdown strong{font-size:20px;color:#582fa2}#pack-check{display:flex;gap:10px;align-items:flex-start;margin:16px 0;padding:11px;background:#fff5eb;font-size:14px;color:#68331c;border-radius:10px;cursor:pointer}#pack-accept{flex:none;width:18px;height:18px;padding:0;margin:2px 0;accent-color:#6241b3}.pack-buttons{margin-top:20px;justify-content:flex-end}.pack-buttons button{min-height:42px}#pack-modal button:disabled{opacity:.55;cursor:not-allowed}#pack-warning{color:#9b3024!important;font-weight:600}#pack-receipt{background:#e7f7f1;color:#145440;padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:13px}#data button[disabled]{opacity:.6}
+@media(max-width:760px){.package{padding:14px;display:block;margin-bottom:15px}.pack-label{gap:10px}.pack-label strong{font-size:16px}.pack-label p{font-size:12px}.pack-icon{width:36px;height:36px}.pack-summary{text-align:left;margin-top:10px;padding:9px 0 0;border-top:1px solid #ded5f2}.pack-summary b{font-size:14px}#pack-modal{padding:19px}.pack-buttons{gap:7px}.pack-buttons .solid{flex:1}}
+@media print{.package,#pack-modal,#pack-modal::backdrop,#pack-receipt,.pack-note{display:none!important}}
+
 #marca-actions{margin-top:10px}#customize{background:linear-gradient(108deg,#4f3298 0%,#723ec1 80%,#8453bd 100%);color:white;width:100%;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 8px;font-size:13px;line-height:1.25}#customize b{background:#fff0d9;color:#863907;border-radius:7px;font-size:12px;white-space:nowrap;padding:4px 6px}#customize svg{width:17px}#mark-extra{font-size:12px;color:var(--muted);text-align:center;margin:7px 2px 2px}
 #marca-modal{border:0;width:min(805px,94%);max-width:96vw;border-radius:20px;box-shadow:0 22px 80px #1a0d4444;color:var(--dark);padding:0;max-height:93vh;max-height:93dvh;overscroll-behavior:contain}
 #marca-modal::backdrop{background:#1814309f;backdrop-filter:blur(3px)}body:has(#marca-modal[open]){overflow:hidden}
@@ -39,18 +45,36 @@ main{padding:30px 0 40px}.top{display:flex;justify-content:space-between;align-i
 <header><div class="bar"><div class="brand"><b>N</b>Novyra<small>Herramientas para tu negocio</small></div><a class="version" href="/dashboard.html">Volver al panel</a></div></header>
 <main>
 <div class="letterbrand" id="paid-head"></div>
-<section class="top"><div><h1>Calculadoras laborales</h1><p>Prestaciones, nómina y seguridad social para México.</p></div><div class="privacy"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Los datos del cálculo se quedan en este dispositivo</div></section>
+<section class="top"><div><h1>Calculadoras laborales</h1><p>Prestaciones, nómina y seguridad social para México.</p></div><div class="privacy"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Tus datos de cálculo se procesan en Novyra</div></section>
+<section class="package" aria-labelledby="pack-title">
+ <div class="pack-label"><div class="pack-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8m-8 4h1m3 0h1m3 0h.2M8 16h1m3 0h1m3 0h.2"/></svg></div>
+ <div><strong id="pack-title">7 usos por $29 MXN</strong>
+ <p>Comparte tus usos entre las 12 calculadoras durante 7 días a partir de tu compra.</p></div></div>
+ <div class="pack-summary" role="status"><b id="pack-count">Consultando tus usos…</b><span id="pack-until">Sin renovación automática</span></div>
+</section>
+<dialog id="pack-modal" aria-labelledby="pack-heading" aria-describedby="pack-message">
+ <div class="eyebrow">Calculadoras laborales</div>
+ <h2 id="pack-heading">Revisa tu cálculo</h2>
+ <div class="pack-breakdown"><b id="pack-tool"></b><p id="pack-message"></p><strong id="pack-price"></strong></div>
+ <p id="pack-balance"></p>
+ <p id="pack-info"></p>
+ <label id="pack-check"><input type="checkbox" id="pack-accept">Autorizo pagar $29 MXN de mi saldo y usar el primer cálculo del paquete.</label>
+ <p id="pack-warning" role="alert" hidden></p>
+ <div class="pack-buttons"><button type="button" id="pack-cancel" class="flat">Cancelar</button><button type="button" id="pack-submit" class="solid">Confirmar</button></div>
+</dialog>
+
 <div class="mobile"><label for="picker">Calculadora</label><select id="picker"></select></div>
 <div class="columns">
 <nav id="nav" aria-label="Calculadoras"></nav>
 <article class="box formbox">
 <div class="eyebrow" id="group"></div><h2 id="title"></h2><p class="desc" id="desc"></p>
-<div class="tools"><button id="example" class="flat"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4h10v16H7zM10 8h4m-4 4h4m-4 4h2"/></svg>Probar ejemplo</button><button id="clear" class="flat">Limpiar</button></div>
-<form id="data" autocomplete="off"><div class="fields" id="fields"></div><div id="error" hidden class="error" role="alert"></div><button type="submit" class="solid">Calcular resultado <svg viewBox="0 0 24 24" class="ico"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></form>
+<div class="tools"><button id="example" class="flat"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4h10v16H7zM10 8h4m-4 4h4m-4 4h2"/></svg>Probar ejemplo gratis</button><button id="clear" class="flat">Limpiar</button></div>
+<form id="data" autocomplete="off"><div class="fields" id="fields"></div><p class="pack-note"><b>7 usos por $29 MXN · 7 días.</b> Te pediremos confirmar antes de usar el paquete. Los ejemplos sin cambios y las reimpresiones son gratuitos.</p>
+<div id="error" hidden class="error" role="alert"></div><button type="submit" class="solid">Revisar y calcular <svg viewBox="0 0 24 24" class="ico"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></form>
 <p class="hint" id="limit"></p></article>
 <section class="result-wrap"><div class="paper"><h2 id="paper-title"></h2><p>Datos del cálculo en pesos mexicanos</p><dl id="entries"></dl></div>
 <div class="box result" id="result" aria-live="polite"><div class="summary"><div class="eyebrow">Resultado estimado</div><span id="sample" class="sample" hidden>Datos de ejemplo</span><p id="label">Importe por calcular</p><h3 id="total">—</h3><small>Pesos mexicanos · 2026</small></div>
-<div class="rbody"><div id="initial" class="empty"><strong>Consulta el desglose</strong>Completa los campos y selecciona «Calcular resultado». También puedes probar un ejemplo y cambiar los datos.</div>
+<div class="rbody"><div id="pack-receipt" hidden role="status"></div><div id="initial" class="empty"><strong>Consulta el desglose</strong>Completa los campos y selecciona «Revisar y calcular». También puedes probar un ejemplo y cambiar los datos.</div>
 <div id="lines"></div><div id="notes"></div>
 <button id="print" class="flat" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z"/></svg>Imprimir o guardar en PDF</button>
 <div id="marca-actions" hidden>
@@ -97,313 +121,7 @@ main{padding:30px 0 40px}.top{display:flex;justify-content:space-between;align-i
 </div>
 <footer>Novyra Services · Estimación informativa con reglas de 2026. Verifica los datos antes de pagar o presentar una declaración.</footer>
 </main><script>
-'use strict';
-// Este archivo se integra con la tabla B del Anexo 8, sin dependencias de red.
-// Todos los importes se calculan en centavos. Se redondea por concepto al centavo más cercano.
-const laboral = (T)=>{
- const valid=(expr,msg)=>{if(!expr)throw Error(msg)};
- const div=(factors,denom=1)=>{
-   const n=factors.reduce((a,b)=>a*BigInt(b),1n),d=BigInt(denom);
-   valid(n>=0n&&d>0n,'Revisa los importes y el divisor.');
-   const value=Number((n+d/2n)/d);
-   valid(Number.isSafeInteger(value),'El importe excede la capacidad de la calculadora.');return value;
- };
- const sum=(...values)=>{const v=values.reduce((a,b)=>a+b,0);valid(Number.isSafeInteger(v),'Verifica los importes.');return v};
- function number(v,p=0,min=0,max=999999999){
-   const s=String(v??'').trim().replace(',','.');
-   valid(new RegExp('^\\d{1,10}'+(p?'(?:\\.\\d{1,'+p+'})?':'')+'$').test(s),'Completa los datos y revisa los decimales.');
-   const [a,b='']=s.split('.'),n=Number(a+b.padEnd(p,'0'));
-   valid(n>=Math.round(min*10**p)&&n<=Math.round(max*10**p),'Usa un valor entre '+min+' y '+max+'.');return n
- }
- function rules(date){
-   valid(/^2026-\d\d-\d\d$/.test(date)&&!isNaN(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date,'Elige una fecha válida de 2026.');
-   const month=Number(date.slice(5,7)),jan=month===1;
-   return {month,uma:jan?11314:11731,monthly:jan?343946:356622,sub:jan?1559:1502,days:new Date(Date.UTC(2026,month,0)).getUTCDate()}
- }
- function vacation(y){valid(Number.isInteger(y)&&y>=1&&y<=81,'Revisa el año de servicio.');
-   return y<=5?10+2*y:22+2*Math.floor((y-6)/5)}
- function isr(period,base){
-   valid(Number.isSafeInteger(base)&&base>=0&&Object.hasOwn(T,period),'Tarifa del periodo no disponible.');
-   if(!base)return {tax:0,rate:0};
-   const row=T[period].find(([lo,hi])=>base>=lo&&(hi==null||base<=hi));
-   valid(row,'No hay una tarifa para esa base.'); const [lo,,fee,rate]=row;
-   return {tax:fee+div([base-lo,rate],10000),rate}
- }
- function calc(id,input){
-   const r=rules(input.fecha),d={...input};
-   const val=(key,p=0,min=0,max=999999999)=>number(d[key],p,min,max);
-   const money=(k,min=0)=>val(k,2,min),days=(k,max=365,min=0)=>val(k,0,min,max);
-   const choice=(k,...opts)=>{valid(opts.includes(d[k]),'Selecciona una opción en todos los campos.');return d[k]};
-   const yes=k=>choice(k,'si','no')==='si';
-   const zone=()=>choice('zona','general','frontera')==='general'?31504:44087;
-   const info=[],rows=[];
-   const note=s=>info.push(s);
-   const row=(name,value,unit='mxn')=>{valid(typeof value==='string'||Number.isSafeInteger(value),'Falta un dato para completar el cálculo.');rows.push({name,value,unit});return value};
-   const finish=(label,value,unit='mxn')=>{valid(Number.isSafeInteger(value)&&value>=0,'El resultado queda fuera del alcance de la estimación.');return {label,value,unit,rows,info}};
-   if(['antiguedad','finiquito'].includes(id)&&choice('conteo','manual','fechas')==='fechas'){
-     const iso=String(d.ingreso||''),end=Date.parse(d.fecha)+86400000,start=Date.parse(iso);
-     valid(/^\d{4}-\d\d-\d\d$/.test(iso)&&Number.isFinite(start)&&new Date(start).toISOString().slice(0,10)===iso&&start<end&&iso>='1946-01-01','La fecha de ingreso debe ser válida y anterior o igual a la baja.');
-     valid(!iso.endsWith('-02-29'),'Para ingreso el 29 de febrero usa los días y la antigüedad reconocidos en el contrato.');
-     const ann=y=>Date.parse(y+iso.slice(4));
-     const y=new Date(end).getUTCFullYear();
-     const current=ann(y)>end?y-1:y;
-     d.anios=current-Number(iso.slice(0,4)); d.fraccion=(end-ann(current))/86400000;
-     d.diasAnio=(end-Math.max(start,Date.UTC(2026,0,1)))/86400000;
-     row('Antigüedad reconocida',d.anios+' años y '+d.fraccion+' días','text');
-     if(id==='finiquito')row('Días del año para aguinaldo',d.diasAnio,'días');
-     note('Se cuentan tanto el ingreso como el último día trabajado, sin interrupciones. Para ausencias o ajustes elige la captura de días reconocidos.');
-   }
-   const remaining=(base,paid,concept)=>{valid(paid<=base,'El importe ya pagado supera '+concept+'. Revisa el periodo y los anticipos.');return base-paid};
-   const percent=(k)=>val(k,2,0,100);
-   const payDays=()=>days('aguDias',365,15);
-   const pac=()=>val('primaPct',2,25,1000);
-   const daily=()=>money('diario',.01);
-   const completed=()=>days('anios',80);
-   const extraVac=(year)=>{const min=vacation(year),plus=days('vacExtra',365-min);row('Mínimo para el año '+year,min,'días');if(plus)row('Días adicionales pactados',plus,'días');return min+plus};
-   const cap=(label,total,used,limit)=>{
-     valid(used<=limit,'El importe exento previo excede el límite del ejercicio. Verifica el historial fiscal.');
-     const exempt=Math.min(total,limit-used);row(label+' exenta',exempt);row(label+' gravada',total-exempt);return total-exempt
-   };
-   const detailGross=()=>note('El importe gravado es la base para calcular el impuesto. La retención depende de la nómina completa.');
-   const agui=(sal,split)=>{
-     const count=days('diasAnio'),paid=money('aguPagado');
-     const gross=row('Aguinaldo devengado',div([sal,payDays(),count],365));
-     row('Aguinaldo ya pagado',paid);
-     const rest=remaining(gross,paid,'el aguinaldo devengado');
-     if(split){const used=money('aguExento');valid(used<=paid,'Revisa la parte exenta del aguinaldo ya pagado.');cap('Gratificación',rest,used,30*r.uma)}
-     return rest
-   };
-   const senior=(sal,yr,rem,reason)=>{
-     const mw=zone();
-     if(reason==='renuncia'&&yr<15){note('En renuncia voluntaria de personal de planta se requieren 15 años cumplidos para esta prima.');return 0}
-     const base=Math.max(mw,Math.min(sal,2*mw));
-     row('Base diaria para antigüedad',base);
-     if(base!==sal)note('Se aplicó el límite salarial de la zona. Este cálculo excluye mínimos profesionales y casos especiales.');
-     return div([base,12,yr*365+rem],365)
-   };
-   if(id==='aguinaldo'){
-     const owed=agui(daily(),true);detailGross();
-     return finish('Aguinaldo bruto pendiente',owed)
-   }
-   if(id==='vacaciones'){
-     const sal=daily(),year=days('ciclo',80,1),total=extraVac(year),used=days('gozados',total);
-     const salary=row('Salario de los días de vacaciones',sal*total);
-     row('Días disponibles',total-used,'días');
-     const all=row('Prima del ciclo completo',div([salary,pac()],10000));
-     const paid=row('Prima cubierta en este ciclo',money('primaPagada'));
-     const pending=remaining(all,paid,'la prima del ciclo');
-     cap('Prima',pending,money('primaExenta'),15*r.uma);
-     note('El salario de los días de descanso forma parte del sueldo habitual. Durante la relación laboral las vacaciones se disfrutan y no se sustituyen por dinero.');detailGross();
-     return finish('Prima bruta pendiente',pending)
-   }
-   if(id==='antiguedad'){
-     const s=senior(daily(),completed(),days('fraccion',364),choice('causa','renuncia','despido','justa','muerte'));
-     note('Sólo personal de planta con mínimo general aplicable. El cálculo utiliza años completos y una fracción de 365 días.');
-     return finish('Prima bruta de antigüedad',s)
-   }
-   if(id==='finiquito'){
-     const sal=daily(),yr=completed(),rem=days('fraccion',364),cycle=extraVac(yr+1);
-     valid(yr>0||days('diasAnio')<=rem,'Los días computables del año superan la antigüedad capturada.');
-     valid(days('diasAnio')<=(Date.parse(d.fecha)-Date.UTC(2026,0,1))/86400000+1,'Los días computables del año exceden la fecha de baja.');
-     const old=val('anteriores',2,0,365);
-     valid(yr>0||old===0,'En el primer ciclo no hay días pendientes de ciclos anteriores.');
-     if(yr>0&&!rem)note('El último ciclo está completo. Incluye sus días no gozados y su prima pendiente en los campos de ciclos previos.');
-     const taken=val('adelantados',2,0,365);
-     const pending=cycle*rem*100-taken*365;
-     valid(pending>=0,'Las vacaciones adelantadas superan lo devengado. Requiere conciliación individual.');
-     const base=row('Vacaciones proporcionales pendientes',div([sal,pending+old*365],36500));
-     const pr=div([sal,cycle,rem,pac()],3650000);
-     const oldPr=money('prevPrima');
-     valid(yr>0||!oldPr,'No hay una prima de un ciclo anterior en el primer año.');
-     const paid=money('primaPagada');
-     const premium=row('Prima pendiente de todos los ciclos',sum(remaining(pr,paid,'la prima proporcional'),oldPr));
-     const ag=row('Aguinaldo pendiente',agui(sal,false));
-     const dues=row('Salario devengado pendiente',money('salPend'));
-     const pre=row('Prima de antigüedad',senior(sal,yr,rem,'renuncia'));
-     const other=row('Otras percepciones pendientes',money('otros'));
-     note('Renuncia voluntaria, salario fijo y personal de planta. Las vacaciones usan el ciclo laboral y el aguinaldo usa el año calendario. Antes de ISR, créditos y otras deducciones.');
-     return finish('Finiquito bruto estimado',sum(base,premium,ag,dues,pre,other))
-   }
-   if(id==='extras'){
-     const sal=daily(),h=val('horas',2,0,168),work=val('jornada',2,.01,8);
-     const dbl=Math.min(900,h),tri=h-dbl;
-     const a=row('Horas dobles ('+dbl/100+')',div([sal,dbl,2],work)),b=row('Horas triples ('+tri/100+')',div([sal,tri,3],work));
-     const eligible=val('horasExentas',2,0,dbl/100);
-     const eligiblePay=div([sal,eligible,2],work);
-     const min=zone();valid(sal>=min,'Revisa el salario mínimo de la zona. El ejemplo requiere jornada ordinaria completa.');
-     const used=money('exencionUsada');
-     valid(used<=r.uma*5,'La exención semanal previa supera cinco UMA.');
-     const exempt=sal===min?eligiblePay:Math.min(5*r.uma-used,div([eligiblePay],2));
-     row('Importe exento de las horas extra',exempt);row('Importe gravado de las horas extra',a+b-exempt);
-     note('Usa una semana completa. Verifica los límites diarios y la distribución de horas. Este cálculo de pago no autoriza jornadas adicionales.');
-     if(h>1300&&r.month>=5)note('Las horas registradas superan el límite semanal extraordinario de 2026. Revisa el caso antes de cerrar la nómina.');
-     return finish('Pago bruto de horas extra',a+b)
-   }
-   if(id==='despido'){
-     const s=money('integrado',.01),type=choice('tipoInd','tres','indef','temp');
-     const main=row('Indemnización de tres meses',90*s);
-     let ext=0;
-     if(type!=='tres'){
-       const y=completed(),rem=days('fraccion',364);
-       valid(y||rem,'Registra el tiempo de servicios.');
-       if(type==='indef')ext=div([s,20,365*y+rem],365);
-       else{valid(!(y===1&&rem===0),'Para plazo fijo de exactamente un año debe revisarse el supuesto legal antes de cuantificarlo.');ext=y?180*s+div([s,20,365*(y-1)+rem],365):div([s,rem],2)}
-       row('Componente adicional del artículo 50',ext)
-     }
-     note('Sólo cuantifica el supuesto seleccionado. Verifica su procedencia. Finiquito, prima de antigüedad, salarios vencidos, intereses y retenciones se determinan por separado.');
-     return finish('Indemnización bruta parcial',main+ext)
-   }
-   function ordinary(period,base,monthly,priorSub,minimum){
-     const t=isr(period,base);
-     const ceiling=div([r.monthly,r.sub],10000);
-     const n={dia:1,semana:7,decena:10,quincena:15}[period];
-     const sub=period==='mes'?ceiling:div([r.monthly,r.sub,n,10],3040000);
-     valid(monthly>=base&&priorSub<=ceiling,'Revisa el ingreso del mes y el subsidio ya aplicado.');
-     const applied=minimum||monthly>1149266?0:Math.min(sub,ceiling-priorSub,t.tax);
-     return {before:minimum?0:t.tax,sub:applied,net:minimum?0:t.tax-applied,rate:t.rate}
-   }
-   if(id==='neto'){
-     const p=choice('periodo','dia','semana','decena','quincena','mes','catorcena');
-     const b=money('bruto',.01),base=remaining(b,money('exento'),'el sueldo bruto');
-     row('Ingreso gravado del periodo',base);
-     const min=yes('soloMinimo');let withholding;
-     const applicableDays={dia:1,semana:7,decena:10,catorcena:14,quincena:15,mes:31}[p];
-     valid(!min||b<=zone()*applicableDays,'El ingreso excede el mínimo general de la zona. Revisa la opción de salario mínimo.');
-     if(p==='catorcena'){
-       withholding=money('isrReal');
-       valid(!min||!withholding,'Si sólo percibe el mínimo general del mes, revisa el ISR capturado.');
-       row('ISR capturado según nómina',withholding);
-       note('Para 14 días se usa la retención del recibo. La tabla de 15 días no corresponde a una catorcena.')
-     }else{
-       const monthly=p==='mes'?base:money('mensualElegible');
-       const prev=p==='mes'?0:money('subPrevio');
-       const t=ordinary(p,base,monthly,prev,min);
-       if(!min)row('Tasa sobre el excedente',(t.rate/100).toFixed(2)+' %','text');
-       row('ISR previo al subsidio',t.before);row('Subsidio aplicado',t.sub);
-       withholding=row('ISR a retener',t.net);
-       if(p!=='mes')note('Estimación por periodo. Al cierre del mes se deben conciliar el ingreso total, el ISR y el subsidio ya aplicado.');
-       if(min)note('Se consideró exclusivamente salario mínimo general mensual, sin otras percepciones.')
-     }
-     const worker=row('IMSS retenido al trabajador',money('cuotaObrera'));
-     valid(!min||!worker,'Verifica la cuota obrera. Cuando se percibe el mínimo general como cuota diaria, el patrón la cubre.');
-     const other=row('Otras deducciones',money('deducciones'));
-     note('Nómina ordinaria de un solo empleador. Las deducciones que capturas deben corresponder al mismo periodo.');
-     return finish('Sueldo neto estimado',remaining(b,sum(withholding,worker,other),'el ingreso bruto'))
-   }
-   if(id==='sbc'){
-     const type=choice('tipoSal','fijo','mixto','variable'),min=zone();let fixed=0,variable=0;
-     if(type!=='variable'){
-       const s=daily();valid(s>=min,'El salario diario debe cubrir el mínimo de la zona para jornada completa.');
-       const y=days('ciclo',80,1),v=extraVac(y);
-       const k=3650000+payDays()*10000+v*pac();
-       const f=div([k,10000],3650000);
-       row('Factor de integración',(f/10000).toFixed(4),'text');
-       fixed=row('Parte fija integrada diaria',sum(div([s,f],10000),money('extrasFijos')))
-     }
-     if(type!=='fijo'){
-       const daysEarned=days('diasBim',62,1);
-       const prevEnd=new Date(Date.UTC(2026,2*Math.floor((r.month-1)/2),1));
-       const prevStart=new Date(Date.UTC(prevEnd.getUTCFullYear(),prevEnd.getUTCMonth()-2,1));
-       valid(daysEarned<=(prevEnd-prevStart)/86400000,'Revisa los días del bimestre anterior.');
-       variable=row('Promedio variable diario',div([money('variables')],daysEarned));
-       valid(type!=='variable'||variable>0,'Sin ingresos variables se requiere revisar la base de cotización.')
-     }
-     const before=row('Salario integrado antes de límites',fixed+variable);
-     row('Tope de 25 UMA',r.uma*25);
-     note('Factor fijo redondeado a cuatro decimales. Variables integrables del bimestre anterior entre días de salario devengado. Excluye altas sin historia variable.');
-     return finish('Salario base de cotización diario',Math.min(25*r.uma,Math.max(min,before)))
-   }
-   if(id==='imss'||id==='costo'){
-     const min=zone(),sbc=money('base',.01);
-     valid(sbc>=min&&sbc<=25*r.uma,'El salario base debe estar entre el mínimo de la zona y 25 UMA vigentes.');
-     let n;
-     if(id==='imss'){
-       const end=rules(d.fin);valid(d.fin>=d.fecha&&end.uma===r.uma,'Ordena las fechas y separa enero de febrero por el cambio de UMA.');
-       n=(Date.parse(d.fin)-Date.parse(d.fecha))/86400000+1;
-       valid(n<=62,'Elige un periodo de hasta 62 días con salario y prima constantes.')
-     }else n=r.days;
-     const risk=val('riesgo',5,.5,15),all=sbc*n;
-     const rate=sbc===min?3150:sbc*2<=r.uma*3?3676:sbc<=2*r.uma?4851:sbc*2<=5*r.uma?5556:sbc<=3*r.uma?6026:2*sbc<=7*r.uma?6361:sbc<=4*r.uma?6613:7513;
-     const onBase=v=>div([all,v],100000);
-     const ex=Math.max(0,sbc-3*r.uma)*n;
-     const fees=[['Cuota fija de salud',div([r.uma,n,204],1000)],['Excedente de tres UMA',div([ex,11],1000)],['Prestaciones en dinero',onBase(700)],['Gastos médicos de pensionados',onBase(1050)],['Invalidez y vida',onBase(1750)],['Guarderías y prestaciones sociales',onBase(1000)],['Riesgos de trabajo',div([all,risk],10000000)],['Retiro',onBase(2000)],['Cesantía y vejez ('+(rate/1000).toFixed(3)+' %)',onBase(rate)]];
-     const employee=sum(div([ex,4],1000),onBase(250),onBase(375),onBase(625),onBase(1125));
-     const absorbed=yes('absorbe');
-     valid(absorbed||sbc!==min,'Revisa la cuota diaria y quién cubre la cuota obrera para un salario base igual al mínimo.');
-     if(absorbed)fees.push(['Cuota obrera a cargo del patrón',employee]);
-     const company=sum(...fees.map(x=>x[1])),housing=onBase(5000);
-     row('Días cotizados',n,'días');
-     if(id==='imss')for(const line of fees)row(...line);
-     row('Cuotas patronales y retiro',company);row('Aportación patronal Infonavit',housing);
-     note('Régimen general, sin ausencias, incapacidades ni cambios de salario o riesgo. Redondeo por ramo. Compara el periodo con el SUA antes de enterar las cuotas.');
-     if(id==='imss'){
-       row('Retención al trabajador',absorbed?0:employee);
-       row('Total a enterar con parte obrera',company+housing+(absorbed?0:employee));
-       return finish('A cargo del patrón con Infonavit',company+housing)
-     }
-     const salary=row('Sueldo mensual bruto',money('sueldoMes',.01));
-     valid(salary>=min*30,'Revisa el salario mensual para jornada completa.');
-     valid(absorbed===(salary===min*30),'Para un salario mensual fijo de 30 días, comprueba si la cuota diaria es el mínimo de la zona.');
-     const daysVac=extraVac(days('ciclo',80,1));
-     const ag=row('Provisión de aguinaldo',div([salary,payDays()],360));
-     const pr=row('Provisión de prima vacacional',div([salary,daysVac,pac()],3600000));
-     const isn=row('Impuesto estatal sobre nómina',div([money('baseISN'),val('tasaISN',5,0,100)],10000000));
-     const extra=row('Otros costos del mes',money('otros'));
-     note('Mes completo. La base y tasa locales se toman de tu cálculo estatal. El sueldo ya cubre el descanso vacacional. No se vuelve a sumar la retención del trabajador.');
-     return finish('Costo mensual del puesto',sum(salary,company,housing,ag,pr,isn,extra))
-   }
-   if(id==='infonavit'){
-     const pair=days('bimestre',6,1);
-     const n=(Date.UTC(2026,pair*2,1)-Date.UTC(2026,pair*2-2,1))/86400000;
-     const active=days('diasAviso',n,1),mod=choice('modo','porcentaje','fijo','umi');
-     row('Días del bimestre',n,'días');
-     let debt;
-     if(mod==='porcentaje'){
-       const pc=percent('porcentaje');valid(pc>0,'El porcentaje debe ser positivo.');
-       debt=div([money('baseAviso',.01),pc,active],10000)
-     }else if(mod==='fijo')debt=div([money('cuota',.01),2,active],n);
-     else {row('Unidad Mixta Infonavit',10081);debt=div([val('factor',4,.0001,99999),10081,2,active],10000*n)}
-     row('Amortización del periodo',debt);
-     const insurance=row('Seguro del bimestre, una sola vez',money('seguro'));
-     const total=row('Descuento bimestral',debt+insurance);
-     const collected=row('Ya retenido este bimestre',money('retenido'));
-     note('Usa los días de aplicación del aviso vigente o la cédula bimestral. Revisa aparte incidencias, suspensiones o cambios de modalidad. No incluye la aportación patronal.');
-     return finish('Pendiente por retener',remaining(total,collected,'el descuento del bimestre'))
-   }
-   if(id==='ptu'){
-     const fund=money('fondo',.01),base=money('salarios',.01),employee=money('individual',.01),count=days('sumaDias',100000000,1),n=days('diasPTU',365,1);
-     valid(n<=count&&employee<=base,'Los datos individuales superan los totales de la empresa.');
-     const byDays=row('Parte por días',div([fund,n],2*count));
-     const byPay=row('Parte por salarios',div([fund,employee],2*base));
-     const pre=row('Participación antes del límite',div([fund,BigInt(n)*BigInt(base)+BigInt(employee)*BigInt(count)],2n*BigInt(count)*BigInt(base)));
-     const three=row('Tres meses de salario',daily()*90);
-     const avg=row('Promedio comparable de tres años',money('promedio'));
-     const max=row('Tope más favorable',Math.max(three,avg));
-     const pay=Math.min(pre,max);
-     row('PTU a pagar antes de impuesto',pay);
-     const taxable=cap('Participación',pay,money('exentoUsado'),15*r.uma);
-     note('Sólo personas elegibles con cifras ya depuradas por la empresa. Debe existir un promedio comparable para aplicar el tope. El cálculo usa la suma sin redondear de las dos partes.');
-     const mode=choice('isrPTU','bruto','ordinario','recibo');
-     if(mode==='bruto'){detailGross();return finish('PTU bruta individual',pay)}
-     let tax;
-     if(mode==='recibo')tax=money('isrReal');
-     else{
-       const baseMonthly=money('ordinario');
-       valid(baseMonthly>1149266,'Si corresponde subsidio o ajuste especial, usa la retención de nómina o muestra sólo la PTU bruta.');
-       tax=Math.max(0,isr('mes',sum(baseMonthly,taxable)).tax-isr('mes',baseMonthly).tax);
-       note('Retención estimada por diferencia mensual con tarifa ordinaria, sin subsidio. Excluye el procedimiento opcional del reglamento.')
-     }
-     valid(tax<=taxable,'El ISR indicado supera la PTU gravada.');
-     row('ISR sobre la participación pagadera',tax);
-     return finish('PTU neta estimada',pay-tax)
-   }
-   throw Error('Selecciona una calculadora.')
- }
- return {calc,isr,rules,vacation}
-};
-if(typeof module!=='undefined')module.exports=laboral;
-
-
+const ejemplos={"finiquito":{"params":{"fecha":"2026-11-09","diario":"500","zona":"general","conteo":"manual","anios":"1","fraccion":"178","diasAnio":"313","aguDias":"15","aguPagado":"0","vacExtra":"0","primaPct":"25","anteriores":"0","adelantados":"0","primaPagada":"0","prevPrima":"0","salPend":"0","otros":"0"},"result":{"label":"Finiquito bruto estimado","value":1069863,"unit":"mxn","rows":[{"name":"Mínimo para el año 2","value":14,"unit":"días"},{"name":"Vacaciones proporcionales pendientes","value":341370,"unit":"mxn"},{"name":"Prima pendiente de todos los ciclos","value":85342,"unit":"mxn"},{"name":"Aguinaldo devengado","value":643151,"unit":"mxn"},{"name":"Aguinaldo ya pagado","value":0,"unit":"mxn"},{"name":"Aguinaldo pendiente","value":643151,"unit":"mxn"},{"name":"Salario devengado pendiente","value":0,"unit":"mxn"},{"name":"Prima de antigüedad","value":0,"unit":"mxn"},{"name":"Otras percepciones pendientes","value":0,"unit":"mxn"}],"info":["En renuncia voluntaria de personal de planta se requieren 15 años cumplidos para esta prima.","Renuncia voluntaria, salario fijo y personal de planta. Las vacaciones usan el ciclo laboral y el aguinaldo usa el año calendario. Antes de ISR, créditos y otras deducciones."]}},"aguinaldo":{"params":{"fecha":"2026-12-14","diario":"500","diasAnio":"180","aguDias":"15","aguPagado":"0","aguExento":"0"},"result":{"label":"Aguinaldo bruto pendiente","value":369863,"unit":"mxn","rows":[{"name":"Aguinaldo devengado","value":369863,"unit":"mxn"},{"name":"Aguinaldo ya pagado","value":0,"unit":"mxn"},{"name":"Gratificación exenta","value":351930,"unit":"mxn"},{"name":"Gratificación gravada","value":17933,"unit":"mxn"}],"info":["El importe gravado es la base para calcular el impuesto. La retención depende de la nómina completa."]}},"vacaciones":{"params":{"fecha":"2026-12-14","diario":"500","ciclo":"2","vacExtra":"0","primaPct":"25","gozados":"4","primaPagada":"0","primaExenta":"0"},"result":{"label":"Prima bruta pendiente","value":175000,"unit":"mxn","rows":[{"name":"Mínimo para el año 2","value":14,"unit":"días"},{"name":"Salario de los días de vacaciones","value":700000,"unit":"mxn"},{"name":"Días disponibles","value":10,"unit":"días"},{"name":"Prima del ciclo completo","value":175000,"unit":"mxn"},{"name":"Prima cubierta en este ciclo","value":0,"unit":"mxn"},{"name":"Prima exenta","value":175000,"unit":"mxn"},{"name":"Prima gravada","value":0,"unit":"mxn"}],"info":["El salario de los días de descanso forma parte del sueldo habitual. Durante la relación laboral las vacaciones se disfrutan y no se sustituyen por dinero.","El importe gravado es la base para calcular el impuesto. La retención depende de la nómina completa."]}},"antiguedad":{"params":{"fecha":"2026-12-14","diario":"800","zona":"general","causa":"renuncia","conteo":"manual","anios":"15","fraccion":"0"},"result":{"label":"Prima bruta de antigüedad","value":11341440,"unit":"mxn","rows":[{"name":"Base diaria para antigüedad","value":63008,"unit":"mxn"}],"info":["Se aplicó el límite salarial de la zona. Este cálculo excluye mínimos profesionales y casos especiales.","Sólo personal de planta con mínimo general aplicable. El cálculo utiliza años completos y una fracción de 365 días."]}},"despido":{"params":{"fecha":"2026-12-14","integrado":"525","tipoInd":"tres"},"result":{"label":"Indemnización bruta parcial","value":4725000,"unit":"mxn","rows":[{"name":"Indemnización de tres meses","value":4725000,"unit":"mxn"}],"info":["Sólo cuantifica el supuesto seleccionado. Verifica su procedencia. Finiquito, prima de antigüedad, salarios vencidos, intereses y retenciones se determinan por separado."]}},"neto":{"params":{"fecha":"2026-12-14","periodo":"quincena","bruto":"20000","exento":"0","mensualElegible":"40000","subPrevio":"0","soloMinimo":"no","cuotaObrera":"380","deducciones":"0"},"result":{"label":"Sueldo neto estimado","value":1622470,"unit":"mxn","rows":[{"name":"Ingreso gravado del periodo","value":2000000,"unit":"mxn"},{"name":"Tasa sobre el excedente","value":"23.52 %","unit":"text"},{"name":"ISR previo al subsidio","value":339530,"unit":"mxn"},{"name":"Subsidio aplicado","value":0,"unit":"mxn"},{"name":"ISR a retener","value":339530,"unit":"mxn"},{"name":"IMSS retenido al trabajador","value":38000,"unit":"mxn"},{"name":"Otras deducciones","value":0,"unit":"mxn"}],"info":["Estimación por periodo. Al cierre del mes se deben conciliar el ingreso total, el ISR y el subsidio ya aplicado.","Nómina ordinaria de un solo empleador. Las deducciones que capturas deben corresponder al mismo periodo."]}},"extras":{"params":{"fecha":"2026-12-14","diario":"400","zona":"general","jornada":"8","horas":"12","horasExentas":"9","exencionUsada":"0"},"result":{"label":"Pago bruto de horas extra","value":135000,"unit":"mxn","rows":[{"name":"Horas dobles (9)","value":90000,"unit":"mxn"},{"name":"Horas triples (3)","value":45000,"unit":"mxn"},{"name":"Importe exento de las horas extra","value":45000,"unit":"mxn"},{"name":"Importe gravado de las horas extra","value":90000,"unit":"mxn"}],"info":["Usa una semana completa. Verifica los límites diarios y la distribución de horas. Este cálculo de pago no autoriza jornadas adicionales."]}},"ptu":{"params":{"fecha":"2026-12-14","fondo":"600000","salarios":"1327850","sumaDias":"3095","individual":"175200","diasPTU":"365","diario":"480","promedio":"50000","exentoUsado":"0","isrPTU":"bruto"},"result":{"label":"PTU bruta individual","value":5000000,"unit":"mxn","rows":[{"name":"Parte por días","value":3537964,"unit":"mxn"},{"name":"Parte por salarios","value":3958278,"unit":"mxn"},{"name":"Participación antes del límite","value":7496243,"unit":"mxn"},{"name":"Tres meses de salario","value":4320000,"unit":"mxn"},{"name":"Promedio comparable de tres años","value":5000000,"unit":"mxn"},{"name":"Tope más favorable","value":5000000,"unit":"mxn"},{"name":"PTU a pagar antes de impuesto","value":5000000,"unit":"mxn"},{"name":"Participación exenta","value":175965,"unit":"mxn"},{"name":"Participación gravada","value":4824035,"unit":"mxn"}],"info":["Sólo personas elegibles con cifras ya depuradas por la empresa. Debe existir un promedio comparable para aplicar el tope. El cálculo usa la suma sin redondear de las dos partes.","El importe gravado es la base para calcular el impuesto. La retención depende de la nómina completa."]}},"sbc":{"params":{"fecha":"2026-12-14","zona":"general","tipoSal":"fijo","diario":"500","ciclo":"4","vacExtra":"0","aguDias":"15","primaPct":"25","extrasFijos":"0"},"result":{"label":"Salario base de cotización diario","value":52670,"unit":"mxn","rows":[{"name":"Mínimo para el año 4","value":18,"unit":"días"},{"name":"Factor de integración","value":"1.0534","unit":"text"},{"name":"Parte fija integrada diaria","value":52670,"unit":"mxn"},{"name":"Salario integrado antes de límites","value":52670,"unit":"mxn"},{"name":"Tope de 25 UMA","value":293275,"unit":"mxn"}],"info":["Factor fijo redondeado a cuatro decimales. Variables integrables del bimestre anterior entre días de salario devengado. Excluye altas sin historia variable."]}},"imss":{"params":{"fecha":"2026-03-01","fin":"2026-04-30","zona":"general","base":"399.31","riesgo":"0.54355","absorbe":"no"},"result":{"label":"A cargo del patrón con Infonavit","value":597458,"unit":"mxn","rows":[{"name":"Días cotizados","value":61,"unit":"días"},{"name":"Cuota fija de salud","value":145981,"unit":"mxn"},{"name":"Excedente de tres UMA","value":3179,"unit":"mxn"},{"name":"Prestaciones en dinero","value":17051,"unit":"mxn"},{"name":"Gastos médicos de pensionados","value":25576,"unit":"mxn"},{"name":"Invalidez y vida","value":42626,"unit":"mxn"},{"name":"Guarderías y prestaciones sociales","value":24358,"unit":"mxn"},{"name":"Riesgos de trabajo","value":13240,"unit":"mxn"},{"name":"Retiro","value":48716,"unit":"mxn"},{"name":"Cesantía y vejez (6.361 %)","value":154941,"unit":"mxn"},{"name":"Cuotas patronales y retiro","value":475668,"unit":"mxn"},{"name":"Aportación patronal Infonavit","value":121790,"unit":"mxn"},{"name":"Retención al trabajador","value":59006,"unit":"mxn"},{"name":"Total a enterar con parte obrera","value":656464,"unit":"mxn"}],"info":["Régimen general, sin ausencias, incapacidades ni cambios de salario o riesgo. Redondeo por ramo. Compara el periodo con el SUA antes de enterar las cuotas."]}},"infonavit":{"params":{"bimestre":"2","modo":"fijo","diasAviso":"61","cuota":"3385.86","seguro":"15","retenido":"0","fecha":"2026-01-01"},"result":{"label":"Pendiente por retener","value":678672,"unit":"mxn","rows":[{"name":"Días del bimestre","value":61,"unit":"días"},{"name":"Amortización del periodo","value":677172,"unit":"mxn"},{"name":"Seguro del bimestre, una sola vez","value":1500,"unit":"mxn"},{"name":"Descuento bimestral","value":678672,"unit":"mxn"},{"name":"Ya retenido este bimestre","value":0,"unit":"mxn"}],"info":["Usa los días de aplicación del aviso vigente o la cédula bimestral. Revisa aparte incidencias, suspensiones o cambios de modalidad. No incluye la aportación patronal."]}},"costo":{"params":{"fecha":"2026-12-14","zona":"general","sueldoMes":"15000","base":"524.65","riesgo":"0.54355","absorbe":"no","ciclo":"1","vacExtra":"0","aguDias":"15","primaPct":"25","tasaISN":"3","baseISN":"15000","otros":"0"},"result":{"label":"Costo mensual del puesto","value":2018147,"unit":"mxn","rows":[{"name":"Días cotizados","value":31,"unit":"días"},{"name":"Cuotas patronales y retiro","value":316826,"unit":"mxn"},{"name":"Aportación patronal Infonavit","value":81321,"unit":"mxn"},{"name":"Sueldo mensual bruto","value":1500000,"unit":"mxn"},{"name":"Mínimo para el año 1","value":12,"unit":"días"},{"name":"Provisión de aguinaldo","value":62500,"unit":"mxn"},{"name":"Provisión de prima vacacional","value":12500,"unit":"mxn"},{"name":"Impuesto estatal sobre nómina","value":45000,"unit":"mxn"},{"name":"Otros costos del mes","value":0,"unit":"mxn"}],"info":["Régimen general, sin ausencias, incapacidades ni cambios de salario o riesgo. Redondeo por ramo. Compara el periodo con el SUA antes de enterar las cuotas.","Mes completo. La base y tasa locales se toman de tu cálculo estatal. El sueldo ya cubre el descanso vacacional. No se vuelve a sumar la retención del trabajador."]}}};
 'use strict';
 const formularios=()=>{
  const f=(k,label,example=0,p=2,min=0,max=999999999,unit='$',help='',preset='')=>({k,label,example,p,min,max,unit,help,preset}),
@@ -504,8 +222,8 @@ const formularios=()=>{
 if(typeof module!=='undefined')module.exports=formularios;
 
 
-const tables={"dia":[[1,2778,0,192],[2779,23581,53,640],[23582,41441,1385,1088],[41442,48173,3328,1600],[48174,57676,4405,1792],[57677,116325,6108,2136],[116326,183344,18635,2352],[183345,350035,34398,3000],[350036,466713,84405,3200],[466714,1400138,121742,3400],[1400139,null,439107,3500]],"semana":[[1,19446,0,192],[19447,165067,371,640],[165068,290087,9695,1088],[290088,337211,23296,1600],[337212,403732,30835,1792],[403733,814275,42756,2136],[814276,1283408,130445,2352],[1283409,2450245,240786,3000],[2450246,3266991,590835,3200],[3266992,9800966,852194,3400],[9800967,null,3073749,3500]],"decena":[[1,27780,0,192],[27781,235810,530,640],[235811,414410,13850,1088],[414411,481730,33280,1600],[481731,576760,44050,1792],[576761,1163250,61080,2136],[1163251,1833440,186350,2352],[1833441,3500350,343980,3000],[3500351,4667130,844050,3200],[4667131,14001380,1217420,3400],[14001381,null,4391070,3500]],"quincena":[[1,41670,0,192],[41671,353715,795,640],[353716,621615,20775,1088],[621616,722595,49920,1600],[722596,865140,66075,1792],[865141,1744875,91620,2136],[1744876,2750160,279525,2352],[2750161,5250525,515970,3000],[5250526,7000695,1266075,3200],[7000696,21002070,1826130,3400],[21002071,null,6586605,3500]],"mes":[[1,84459,0,192],[84460,716851,1622,640],[716852,1259802,42095,1088],[1259803,1464464,101168,1600],[1464465,1753364,133914,1792],[1753365,3536283,185684,2136],[3536284,5573668,566516,2352],[5573669,10641050,1045709,3000],[10641051,14188066,2565923,3200],[14188067,42564199,3700969,3400],[42564200,null,13348854,3500]]},sources={"ley":["Ley Federal del Trabajo","https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf"],"renta":["Ley del Impuesto sobre la Renta","https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf"],"sal":["CONASAMI · Salarios mínimos 2026","https://www.gob.mx/conasami/articulos/se-publican-en-el-diario-oficial-de-la-federacion-los-salarios-minimos-vigentes-a-partir-del-1-de-enero-de-2026?idiom=es"],"vac":["PROFEDET · Vacaciones","https://profedet.gob.mx/micrositio/index.php/vacaciones"],"uma26":["INEGI · UMA 2026","https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/uma2026.pdf"],"uma25":["INEGI · UMA vigente en enero","https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2025/UMA/UMA2025.pdf"],"seg":["Ley del Seguro Social y régimen transitorio","https://www.imss.gob.mx/sites/all/statics/pdf/leyes/LSS.pdf"],"inf":["Infonavit · Modalidades de amortización","https://portalmx.infonavit.org.mx/wps/wcm/connect/3849bacf-4041-461a-924a-2dafdf9097a0/Modalidades_calculo_amortizaciones.pdf?CACHE=NONE&CVID=pLsS3c4&ContentCache=NONE&MOD=AJPERES#page=6"],"ptu":["SAT · Reparto de utilidades","https://www.sat.gob.mx/minisitio/RepartodeUtilidades/"],"tarifa":["SAT · Anexo 8 de 2026","https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo-8-RMF-2026_DOF-28122025.pdf"],"sub":["DOF · Subsidio al empleo","https://dof.gob.mx/abrirPDF.php?anio=2025&archivo=31122025-MAT.pdf&repo=#page=6"],"ramas":["IMSS · Cuotas por ramo, con cesantía actualizada por ley","https://www.imss.gob.mx/sites/all/statics/pdf/estadisticas/ifa/ifa-2021.pdf#page=188"]};
-const engine=laboral(tables), list=formularios();
+const tables=null,sources={"ley":["Ley Federal del Trabajo","https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf"],"renta":["Ley del Impuesto sobre la Renta","https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf"],"sal":["CONASAMI · Salarios mínimos 2026","https://www.gob.mx/conasami/articulos/se-publican-en-el-diario-oficial-de-la-federacion-los-salarios-minimos-vigentes-a-partir-del-1-de-enero-de-2026?idiom=es"],"vac":["PROFEDET · Vacaciones","https://profedet.gob.mx/micrositio/index.php/vacaciones"],"uma26":["INEGI · UMA 2026","https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/uma2026.pdf"],"uma25":["INEGI · UMA vigente en enero","https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2025/UMA/UMA2025.pdf"],"seg":["Ley del Seguro Social y régimen transitorio","https://www.imss.gob.mx/sites/all/statics/pdf/leyes/LSS.pdf"],"inf":["Infonavit · Modalidades de amortización","https://portalmx.infonavit.org.mx/wps/wcm/connect/3849bacf-4041-461a-924a-2dafdf9097a0/Modalidades_calculo_amortizaciones.pdf?CACHE=NONE&CVID=pLsS3c4&ContentCache=NONE&MOD=AJPERES#page=6"],"ptu":["SAT · Reparto de utilidades","https://www.sat.gob.mx/minisitio/RepartodeUtilidades/"],"tarifa":["SAT · Anexo 8 de 2026","https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo-8-RMF-2026_DOF-28122025.pdf"],"sub":["DOF · Subsidio al empleo","https://dof.gob.mx/abrirPDF.php?anio=2025&archivo=31122025-MAT.pdf&repo=#page=6"],"ramas":["IMSS · Cuotas por ramo, con cesantía actualizada por ley","https://www.imss.gob.mx/sites/all/statics/pdf/estadisticas/ifa/ifa-2021.pdf#page=188"]};
+const list=formularios();
 const changes={
  finiquito:'Se separan los días del año calendario de los días del ciclo laboral, los adelantos y los saldos de ciclos previos. El importe es bruto y no resta ISR.',
  aguinaldo:'Admite más de 15 días por contrato. Se descuentan el anticipo y la parte de la exención ya utilizada. La UMA se elige por la fecha de pago.',
@@ -530,7 +248,7 @@ for(const [idx,a] of list.entries()){
  const b=elem('button',null,'navitem');b.dataset.id=a.id;b.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[idx]+'"/></svg>';b.append(elem('span',a.title));b.onclick=()=>openTool(a.id);$('nav').append(b);$('picker').add(new Option(a.title,a.id))
 }
 function resetResult(){
- branding.resetResult();
+ branding.resetResult();$('pack-receipt').hidden=true;
  $('label').textContent='Importe por calcular';$('total').textContent='—';$('lines').replaceChildren();$('notes').replaceChildren();$('entries').replaceChildren();$('error').hidden=true;$('sample').hidden=$('print').hidden=true;$('initial').hidden=false;
 }
 function visibility(){
@@ -559,12 +277,13 @@ function openTool(id,ex=false){
  visibility();resetResult();
  if(ex)render(false)
 }
-function render(move=true){
+async function render(move=true){
  resetResult();const visible=items.filter(t=>!t.el.disabled);
  const params=Object.fromEntries(visible.map(({el,f})=>[f.k,el.value]));
  if(active.id==='infonavit')params.fecha='2026-01-01';
  try{
- const out=engine.calc(active.id,params);
+ const out=await paquetes.resolve(active.id,params);
+ if(!out)return;
  $('total').textContent=MX(out.value);$('label').textContent=out.label;$('sample').hidden=!exampleMode;
  $('initial').hidden=true;$('print').hidden=false;
  for(const r of out.rows){
@@ -584,7 +303,7 @@ $('picker').onchange=e=>openTool(e.target.value);$('print').onclick=()=>branding
 // La versión local solo simula la vigencia. El portal consulta la cuenta antes de cada impresión.
 // Se incluye únicamente en la compilación para el portal.
 const cobroLaboral=(()=>{
- const base='https://api-326bly7kmq-uc.a.run.app/api/v1/dashboard/laboral/marca/';
+ const base='https://api-326bly7kmq-uc.a.run.app/api/v1/dashboard/laboral/';
  async function request(path,body){
    if(location.origin!=='https://novyraservices.org')throw Error('Inicia sesión en el portal de Novyra.');
    const {session}=await import('/pensiones/session.mjs');
@@ -595,11 +314,11 @@ const cobroLaboral=(()=>{
        headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
        body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
      q=await res.json()
-   }catch{throw Error('No se confirmó el estado de tu acceso. Vuelve a consultarlo antes de pagar.')}
+   }catch{throw Error(path.startsWith('paquetes/')?'No se confirmó el resultado. Reintenta en esta pestaña con los mismos datos.':'No se confirmó el estado de tu acceso. Vuelve a consultarlo antes de pagar.')}
    if(!res.ok||q?.success!==true)throw Error(q?.message||'No se pudo consultar el acceso.');
    return q
  }
- return {quote:()=>request('quote',{}),buy:data=>request('buy',data)}
+ return {quote:()=>request('marca/quote',{}),buy:data=>request('marca/buy',data),pack:(action,data)=>request('paquetes/'+action,data)}
 })();
 
 const branding=(()=>{
@@ -731,6 +450,92 @@ const branding=(()=>{
  form.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.preventDefault()};
  window.addEventListener('afterprint',removePrint);
  return {resetResult,setResult,clear,standard:()=>{removePrint();window.print()}};
+})();
+
+// El portal entrega solo ejemplos fijos. Cada cálculo personal lo resuelve el servidor.
+const paquetes=(()=>{
+ const modal=$('pack-modal'),go=$('pack-submit'),cancel=$('pack-cancel'),accept=$('pack-accept'),button=$('data').querySelector('button[type=submit]');
+ const date=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'America/Mexico_City'});
+ const expires=q=>date.format(new Date(q.expires))+' (CDMX)';
+ const call=(action,data={})=>cobroLaboral.pack(action,data);
+ let generation=0,busy=false,timer,dialogPending=false;
+ const memo=new Map();
+ function paint(q){
+   clearTimeout(timer);
+   if(!Number.isInteger(q.remaining)||q.remaining<0||q.remaining>7||![0,29].includes(q.price))throw Error('Vuelve a consultar el paquete.');
+   const until=$('pack-until'),count=$('pack-count');
+   count.textContent=q.remaining?q.remaining+' de 7 usos '+(q.remaining===1?'disponible':'disponibles'):!q.expires?'Sin paquete activo':Date.parse(q.expires)<=Date.parse(q.now)?'Paquete vencido':'Usos agotados';
+   until.textContent=q.remaining?'Vence el '+expires(q):'Sin renovación automática';
+   if(q.remaining)timer=setTimeout(status,Math.max(1500,Date.parse(q.expires)-Date.parse(q.now)+1000))
+ }
+ async function status(){
+   const check=++generation;
+   try{const q=await call('estado');if(generation===check)paint(q)}
+   catch{if(generation!==check)return;
+     $('pack-count').textContent='Consulta tus usos en Novyra';
+     const a=elem('a','Ir al panel');a.href='/dashboard.html';$('pack-until').replaceChildren(a)
+   }
+ }
+ function approval(quote,tool){
+   const buy=quote.price===29,low=buy&&quote.balance<29;
+   $('pack-heading').textContent=buy?'Comprar paquete y calcular':'Usar un cálculo';
+   $('pack-tool').textContent=tool;
+   $('pack-message').textContent=buy?'7 usos entre las 12 calculadoras durante 7 días. Usarás 1 ahora y te quedarán 6.':
+     'Tienes '+quote.remaining+' de 7 usos. '+(quote.remaining===1?'Este será tu último uso.':quote.remaining===2?'Después de este cálculo te quedará 1.':'Después de este cálculo te quedarán '+(quote.remaining-1)+'.');
+   $('pack-price').textContent=buy?'$29.00 MXN':'1 uso · $0.00 MXN adicionales';
+   $('pack-balance').textContent=buy?'Saldo disponible '+curs.format(quote.balance)+(low?'.':' · Saldo después de pagar '+curs.format(quote.balance-29)+'.'):'Vence el '+expires(quote)+'.';
+   $('pack-info').textContent=buy?'La vigencia inicia al pagar. Sin renovación automática. La personalización es opcional y se compra por separado.':'Puedes imprimir el resultado otra vez sin gastar otro uso.';
+   $('pack-warning').hidden=!low;$('pack-warning').textContent=low?'Saldo insuficiente. Agrega saldo en el panel para comprar el paquete.':'';
+   $('pack-check').hidden=!buy||low;accept.checked=false;accept.disabled=low;
+   go.disabled=buy;go.hidden=low;go.textContent=buy?'Pagar $29 y calcular':'Confirmar y usar 1';
+   cancel.disabled=false;cancel.textContent=low?'Cerrar':'Cancelar';
+   dialogPending=false;modal.showModal();modal.scrollTop=0;cancel.focus({preventScroll:true});
+   return new Promise(resolve=>{
+    const close=ok=>{go.onclick=cancel.onclick=modal.oncancel=accept.onchange=null;resolve(ok)};
+    accept.onchange=()=>{go.disabled=!accept.checked};
+    go.onclick=()=>{if(low||(buy&&!accept.checked))return;go.disabled=cancel.disabled=accept.disabled=true;go.textContent='Procesando…';dialogPending=true;close(true)};
+    cancel.onclick=()=>close(false);modal.oncancel=e=>{e.preventDefault();close(false)}
+   })
+ }
+ modal.addEventListener('cancel',e=>{if(dialogPending)e.preventDefault()});
+ async function operation(id,params){
+   const bytes=new TextEncoder().encode(JSON.stringify([id,params]));
+   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+   const key='novyra.laboral.7.'+digest;
+   let op=memo.get(key);
+   try{op=op||sessionStorage.getItem(key)}catch{}
+   if(!op){op=crypto.randomUUID();memo.set(key,op);try{sessionStorage.setItem(key,op)}catch{}}
+   return op
+ }
+ async function resolve(id,params){
+   if(busy)return;
+   const example=ejemplos[id];
+   if(JSON.stringify(params)===JSON.stringify(example.params)){
+     exampleMode=true;$('sample').textContent='Datos de ejemplo';return example.result
+   }
+   busy=true;generation++;
+   const original=Array.from(button.childNodes);
+   button.disabled=true;button.textContent='Revisando datos…';$('nav').inert=$('picker').disabled=$('fields').inert=$('example').disabled=$('clear').disabled=true;
+   try{
+     const body={id,params,operation:await operation(id,params)};
+     const q=await call('cotizar',body);paint(q);
+     if(!q.repeated&&!await approval(q,active.title))return;
+     const r=await call('usar',{...body,quote:q.quote,expected:q.price,version:q.version,approved:true});
+     paint(r);
+     if(!r.result)throw Error('Vuelve a consultar el cálculo con los mismos datos.');
+     $('pack-receipt').textContent=(r.repeated?'Resultado recuperado sin consumir otro uso.':r.charged?'Paquete comprado por $29.00 MXN. Se usó 1 cálculo.':'Se descontó 1 uso de tu paquete.')+' '+(r.remaining?'Disponibles '+r.remaining+' de 7 hasta el '+expires(r)+'.':'Sin usos restantes.');
+     $('pack-receipt').hidden=false;exampleMode=false;
+     return r.result
+   }catch(e){status();throw e}
+   finally{
+     if(modal.open)modal.close();dialogPending=false;
+     $('nav').inert=$('picker').disabled=$('fields').inert=$('example').disabled=$('clear').disabled=false;
+     button.replaceChildren(...original);button.disabled=busy=false
+   }
+ }
+ window.addEventListener('pageshow',e=>{if(e.persisted&&!busy)status()});
+ status();
+ return {resolve}
 })();
 
 openTool(location.hash.slice(1));
