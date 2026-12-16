@@ -170,6 +170,7 @@
         .ux-row-actions { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; }
         .ux-request-actions > .ux-info-button { margin-left:auto; }
         .ux-status-incidencia { max-width:240px; white-space:normal; }
+        .ux-status-incidencia.ux-afore-motivo { max-width:100%; border-radius:12px; line-height:1.45; overflow-wrap:anywhere; text-align:left; box-sizing:border-box; }
         #listaHistorial td:last-child { min-width:160px; }
 
 .nv-package-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
@@ -2333,6 +2334,7 @@ function abrirDetalleSolicitud(s, trigger) {
 function resumenErrorSolicitud(s) {
     if (s.codigo_error === "IMSS_ALTA_DEMANDA") return "El sistema tardó mucho en responder. Reintenta en unos momentos.";
     const raw = String(s.estatus || '').trim();
+    if (textoBusquedaServicio(s.tipo) === 'localiza tu afore' && /^error\s*:\s*\S/i.test(raw)) return raw.replace(/^error\s*:\s*/i, '');
     const status = textoBusquedaServicio(raw + ' ' + (s.codigo_error || ''));
     if (/limite|limit/.test(status)) return 'Límite de consultas';
     if (/curp/.test(status) && /invalid|incorrect|inval|no valid/.test(status)) return 'CURP incorrecta';
@@ -2356,7 +2358,8 @@ function estadoSolicitud(s) {
     const group = grupoSolicitud(s), box = document.createElement('div');
     const esRecargaAplicada = s.recarga_telefonica?.tipo === 'recarga' && group === 'listos';
     const labels = {proceso:'En proceso',listos:esRecargaAplicada?'Aplicada':'Listo para descargar',incidencia:resumenErrorSolicitud(s)};
-    box.append(elementoTexto('span',labels[group],'ux-status ux-status-' + group));
+    const motivoAfore = group === 'incidencia' && textoBusquedaServicio(s.tipo) === 'localiza tu afore';
+    box.append(elementoTexto('span',labels[group],'ux-status ux-status-' + group + (motivoAfore ? ' ux-afore-motivo' : '')));
     return box;
 }
 function accionesSolicitud(s) {
