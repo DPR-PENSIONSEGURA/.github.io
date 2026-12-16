@@ -1,0 +1,54 @@
+#chat-widget:has(.nv-ayuda){bottom:max(12px,env(safe-area-inset-bottom))!important;right:12px!important;z-index:110!important}
+#chat-window.nv-ayuda{
+  --ay-violeta:#5f3db2;--ay-acento:#57349e;
+  width:min(395px,calc(100vw - 24px));height:min(610px,calc(100dvh - 32px - env(safe-area-inset-bottom)));
+  margin:0;border-radius:22px;background:var(--nv-surface,#fff);color:var(--nv-text,#242139);
+  border:1px solid var(--nv-line,#e6e2f0);font:14px/1.45 Inter,system-ui,sans-serif;
+}
+[data-nv-theme=dark] #chat-window.nv-ayuda{--ay-acento:#d3bcff}
+#chat-window.nv-ayuda *{box-sizing:border-box}
+#chat-window.nv-ayuda [hidden]{display:none!important}
+#chat-window.nv-ayuda .chat-header{
+  display:flex;justify-content:space-between;align-items:center;flex:none;padding:8px 12px 8px 18px;
+  font-size:17px;text-transform:none;font-weight:700;
+  background:linear-gradient(112deg,#bd4818,#67368e 65%,#382268)!important;color:#fff;
+}
+#chat-window.nv-ayuda .chat-header button{color:white;width:40px;height:40px;font-size:25px;background:transparent;border:none}
+.nv-ayuda .ay-tabs{display:flex;flex:none;border-bottom:1px solid var(--nv-line,#e6e2f0)}
+.nv-ayuda .ay-panel,.nv-ayuda .ay-cases{display:flex;flex:1;min-height:0;flex-direction:column}
+.nv-ayuda .ay-cases{overflow-y:auto;overscroll-behavior:contain}
+.nv-ayuda .ay-cases #chat-messages{min-height:115px}
+.nv-ayuda .ay-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;flex:1;background:var(--nv-soft,#f7f5fc);padding:18px 15px;scrollbar-width:thin}
+.nv-ayuda .ay-panel p{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.nv-ayuda .ay-intro strong{display:block;font-size:18px;margin-bottom:4px;letter-spacing:-.35px}
+.nv-ayuda .ay-intro p,.nv-ayuda .ay-bottom p{color:var(--nv-muted,#68647b)}
+.nv-ayuda .ay-quick{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}
+.nv-ayuda :is(.ay-panel,.ay-tabs) button{background:transparent;border:0;font:inherit;color:var(--ay-acento);cursor:pointer;min-height:40px;font-size:13px;font-weight:650;padding:5px}
+.nv-ayuda .ay-tabs .ay-tab{flex:1;min-height:46px;color:var(--nv-muted,#68647b);border-bottom:3px solid transparent}
+.nv-ayuda .ay-tabs .ay-tab[aria-pressed=true]{color:var(--ay-acento);border-bottom-color:currentColor}
+.nv-ayuda .ay-panel .ay-chip{background:var(--nv-surface,#fff);border:1px solid var(--nv-line,#e6e2f0);border-radius:14px;padding:8px 11px;text-align:left}
+.nv-ayuda .ay-panel button:hover:not(:disabled){text-decoration:underline}
+.nv-ayuda .ay-turn{display:flex;flex-direction:column;gap:10px;margin:16px 0 3px}
+.nv-ayuda .ay-turn .ay-mine{align-self:flex-end;border-radius:16px 16px 4px 16px;background:var(--ay-violeta);color:white;max-width:87%;padding:10px 13px}
+.nv-ayuda .ay-reply{align-self:flex-start;max-width:96%;background:var(--nv-surface,#fff);border:1px solid var(--nv-line,#e6e2f0);border-radius:16px 16px 16px 4px;padding:12px 14px}
+.nv-ayuda .ay-reply .ay-link{padding:8px 0 4px;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.nv-ayuda .ay-bottom{padding:12px 14px 6px;border-top:1px solid var(--nv-line,#e6e2f0)}
+.nv-ayuda .ay-bottom p{font-size:12px}
+.nv-ayuda .ay-compose{display:flex;gap:8px;margin-top:8px}
+.nv-ayuda .ay-compose input{min-width:0;flex:1;font:inherit;font-size:16px;background:var(--nv-surface,#fff);color:inherit;border-radius:12px;padding:10px;border:1px solid var(--nv-line,#e6e2f0)}
+.nv-ayuda .ay-compose button{border-radius:12px;background:var(--ay-violeta);color:white;padding-inline:14px}
+.nv-ayuda .ay-compose button:disabled{opacity:.6;cursor:default}
+.nv-ayuda .ay-panel .ay-staff{width:100%}
+.nv-ayuda .ay-item{margin:9px 0;border:1px solid var(--nv-line,#ddd9f3);border-radius:13px;overflow-wrap:anywhere}
+.nv-ayuda .ay-item summary{cursor:pointer;padding:10px 12px;color:var(--ay-acento)}
+.nv-ayuda .ay-reply small{display:block;font-size:11px;line-height:1.45;color:var(--nv-muted,#645e7c);margin-top:5px}
+.nv-ayuda .ay-reply .ay-chip{margin:6px 5px 3px 0}
+.nv-ayuda .ay-item p{padding:0 12px 10px;font-size:13px;line-height:1.5}
+.nv-ayuda .ay-item .ay-refund{font-weight:700;color:var(--ay-acento)}
+@media(pointer:coarse){.nv-ayuda .ay-panel button{min-height:44px}}
+@media(max-height:460px){
+  #chat-window.nv-ayuda .chat-header{padding-block:0}
+  .nv-ayuda .ay-tabs .ay-tab{min-height:36px}
+  .nv-ayuda .ay-bottom{padding:5px 10px}
+  .nv-ayuda .ay-panel .ay-staff{display:none}
+}

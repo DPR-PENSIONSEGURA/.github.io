@@ -242,6 +242,7 @@
 <link rel="stylesheet" href="/avisos-portal.css?v=20261208">
 <link rel="stylesheet" href="/dashboard-secciones.css?v=20261208">
 <script src="/dashboard-herramientas.js?v=20261208" defer></script>
+<link rel="stylesheet" href="./novyra-ayuda.css?v=20261215a">
 </head>
 <body data-nv-demo="false">
     <header id="avisoPrincipalDashboard" class="notice-strip notice-ribbon" aria-label="Avisos de Novyra" hidden>
@@ -902,6 +903,39 @@ async function cargarPreciosBackend() {
             escucharHistorial();
             escucharAvisos();
             escucharChat();
+            // Asistente local. Las aclaraciones existentes siguen operativas si el módulo falla.
+            import('./novyra-nova.mjs?v=20261215c').then(({iniciarNova}) => {
+                if (!auth.currentUser || auth.currentUser.uid !== userUID) return;
+                const uidNova=userUID;
+                return iniciarNova({
+                    endpoint:DPR_API_BASE_URLS[0],
+                    mismaSesion:()=>auth.currentUser?.uid===uidNova,
+                    alCambiarSesion:clear=>onAuthStateChanged(auth,u=>{if(u?.uid!==uidNova)clear()}),
+                    token:async () => {
+                        if (auth.currentUser?.uid !== uidNova) throw new Error('Inicia sesión de nuevo.');
+                        return getIdToken(auth.currentUser);
+                    },
+                    catalogo: () => catalogoServiciosInicio().map(t => ({
+                        name: nombreVisibleServicio(t.nombre),
+                        price: obtenerEtiquetaPrecioTramite(t),
+                        paused: t.pausado === true,
+                        requirements: t.pideNumServicio ? 'número de servicio · ' + requisitosServicio(t) : requisitosServicio(t),
+                        time: t.tiempoEstimado
+                    })),
+                    navegacion: {
+                        saldo: ['Abrir Agregar saldo', () => window.abrirModal('modalSaldo')],
+                        paquetes: ['Ver Premium y paquetes', () => window.abrirModal('modalPremium')],
+                        historial: ['Ver mis solicitudes', () => window.verMisSolicitudes ? window.verMisSolicitudes() : document.getElementById('historialPanel').scrollIntoView()],
+                        catalogo: ['Buscar un trámite', () => document.getElementById('buscarServicio').focus()],
+                        avisos: ['Leer avisos', () => window.abrirAvisos()],
+                        pagos: ['Ir a Recargas y pagos', () => location.assign('/servicios/')],
+                        finanzas: ['Ver mis finanzas', () => location.assign('/finanzas.html')],
+                        estado: ['Ver estado de servicios', () => location.assign('/estado-servicios.html')],
+                        pensiones: ['Ver calculadoras de pensiones', () => location.assign('/pensiones/')],
+                        laboral: ['Ver calculadoras laborales', () => location.assign('/laboral/')]
+                    }
+                });
+            }).catch(() => console.warn('Asistente no disponible. Aclaraciones sigue activo.'));
             window.actualizarPuntoAvisos?.();
         });
 
