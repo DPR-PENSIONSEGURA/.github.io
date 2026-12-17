@@ -266,6 +266,7 @@
                 <a href="finanzas.html" class="side-link"> <svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#wallet"></use></svg><span>Mis finanzas</span></a>
                 <a href="/pensiones/" class="side-link"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#calc"></use></svg><span>Calculadora de pensiones</span></a>
                 <a href="/laboral/" class="side-link"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#calc"></use></svg><span>Calculadoras laborales</span></a>
+                <a href="/papeleria/" class="side-link"><svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Papelería digital</span><small class="nvsv-menu-badge">Nuevo</small></a>
                 <a href="estado-servicios.html" class="side-link"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#pulse"></use></svg><span>Estado de servicios</span></a>
                 <a href="/servicios/" class="side-link"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#mobile"></use></svg><span>Recargas y pagos</span><small class="nvsv-menu-badge">Nuevo</small></a>
                 <button onclick="window.verMisSolicitudes()" class="side-link"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#history"></use></svg><span>Mis solicitudes</span></button>
@@ -394,6 +395,7 @@
             <h3 id="tituloCategorias" class="ux-section-title">Explora por categoría</h3>
             <div id="gridCategorias" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3">
                 <a href="/servicios/?tipo=servicio" class="category-card panel-payment"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#receipt"></use></svg></span><span class="text-sm block font-black">Pago de servicios</span><span class="text-[10px]">Luz, agua, internet y más</span></a>
+                <a href="/papeleria/" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg></span><span class="text-sm block font-black uppercase">Papelería digital</span><span class="text-[10px] font-bold text-slate-400">Monografías escolares y más · $3 por PDF</span></a>
                 <button onclick="window.mostrarTramites('IMSS')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#shield"></use></svg></span><span class="text-sm block font-black uppercase">IMSS</span><span class="text-[10px] font-bold text-slate-400">Semanas, NSS y más</span></button>
                 <button onclick="window.mostrarTramites('SAT')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#receipt"></use></svg></span><span class="text-sm block font-black uppercase">SAT</span><span class="text-[10px] font-bold text-slate-400">RFC, IDCIF y más</span></button>
                 <button onclick="window.mostrarTramites('DOC')" class="category-card p-5 text-center transition"><span class="panel-cat-icon"><svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons/panel.svg#document"></use></svg></span><span class="text-sm block font-black uppercase">Docs</span><span class="text-[10px] font-bold text-slate-400">CURP, CFE y certificados</span></button>
@@ -1277,14 +1279,22 @@ window.buscarServiciosDashboard = () => {
         const name = textoBusquedaServicio('calculadora calculadoras ' + (tool.laboral ? 'laboral laborales ' + tool.keywords : 'pension pensiones') + ' ' + tool.nombre);
         return words.every(word => name.includes(word));
     });
-    if (!preciosBackendListos && !tools.length) { status.textContent = 'Estamos cargando el catálogo. Intenta de nuevo en un momento.'; return; }
+    const papeleria = words.every(w => 'papeleria digital imprimir descargables impresiones pdf monografias escolares mapas biografias esquemas material escolar materiales de para imprimir'.includes(w));
+    if (papeleria) {
+        const link = document.createElement('a');
+        link.className = 'ux-service';
+        link.href = '/papeleria/' + (/monograf/.test(query) ? '#monografias' : /biograf/.test(query) ? '#biografias' : /mapa/.test(query) ? '#mapas' : /esquema/.test(query) ? '#esquemas' : '');
+        link.innerHTML = '<strong>Papelería digital</strong><span class="ux-service-info">Monografías escolares, mapas, biografías y esquemas · $3 por PDF</span><span class="ux-service-action">Ver catálogo →</span>';
+        results.append(link);
+    }
+    if (!papeleria && !preciosBackendListos && !tools.length) { status.textContent = 'Estamos cargando el catálogo. Intenta de nuevo en un momento.'; return; }
     const matches = catalogoServiciosInicio().filter(t => {
         const serviceText = [t.nombre, nombreVisibleServicio(t.nombre), t.categoria, requisitosServicio(t), t.extraMsg || ''].join(' ');
         const normalizedService = textoBusquedaServicio(serviceText);
         const haystack = textoBusquedaServicio(serviceText + (/matrimonio/.test(normalizedService) ? ' acta matrimonio' : ''));
         return words.every(word => haystack.includes(word));
     }).sort((a, b) => Number(!!a.pausado) - Number(!!b.pausado));
-    const total = matches.length + tools.length;
+    const total = matches.length + tools.length + Number(papeleria);
     status.textContent = total ? `${total} ${total === 1 ? 'servicio encontrado' : 'servicios encontrados'}. Elige uno para ver el formulario.` : 'No encontramos ese servicio. Prueba con “semanas”, “acta” o “RFC”.';
     for (const tool of tools) results.append(enlaceCalculadora(tool));
     for (const t of matches) results.append(tarjetaAccesoServicio(t));
