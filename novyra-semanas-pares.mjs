@@ -1,4 +1,5 @@
-export const SEMANAS_BASE = 22;
+export const CAMBIO_SEMANAS = Date.parse('2026-12-17T00:00:00-06:00');
+export function precioSemanas(ahora=Date.now()){return ahora>=CAMBIO_SEMANAS?20:22;}
 export const esSemanaNormal = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase() === 'SEMANAS COTIZADAS';
 export function curpValida(value) {
     const s = String(value || '').toUpperCase();
@@ -26,7 +27,7 @@ export function cotizarSemanas(items, {paquete = null, premium = 0} = {}) {
         let benefit = '', paquete_id = null;
         if (pack > 0) { pack--; benefit = 'Paquete de semanas'; paquete_id = paquete.id; }
         else if (free > 0) { free--; benefit = 'Premium'; }
-        const catalogo = SEMANAS_BASE;
+        const catalogo = precioSemanas();
         return {...item, paquete_id, beneficio: benefit, catalogo, cargo: benefit ? 0 : catalogo};
     });
 }

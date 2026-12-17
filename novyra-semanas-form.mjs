@@ -1,4 +1,4 @@
-import {leerCurpsSemanas,cotizarSemanas,SEMANAS_BASE} from './novyra-semanas-pares.mjs?v=curp-22';
+import {leerCurpsSemanas,cotizarSemanas,precioSemanas} from './novyra-semanas-pares.mjs?v=semanas-20-20261217';
 
 export function crearFormularioSemanas({content,t,api,beneficios,actualizar,finalizar,notificar=message=>alert(message),confirmar=message=>confirm(message)}) {
     const doc=content.ownerDocument;
@@ -9,7 +9,7 @@ export function crearFormularioSemanas({content,t,api,beneficios,actualizar,fina
     const input=el('textarea','','input-light nv-weeks-input');input.id='curp_p';input.rows=4;input.autocomplete='off';input.spellcheck=false;
     input.placeholder='Escribe o pega la CURP';
     const help=el('p','Si solicitas varias, separa las CURP con comas o escribe una por renglón.','ux-field-help');help.id='nvWeeksHelp';input.setAttribute('aria-describedby',help.id);
-    const price=el('p', '$'+SEMANAS_BASE+' MXN por solicitud. Puedes usar una consulta de tu paquete de semanas o de Premium.', 'nv-weeks-prices');
+    const price=el('p','','nv-weeks-prices');
     const table=el('div','','nv-weeks-review');
     const status=el('p','','ux-field-help');status.setAttribute('role','status');
     const pay=el('button','Revisar solicitudes','orange-btn nv-weeks-pay');pay.type='button';pay.id='btnPagarTramite';
@@ -17,6 +17,7 @@ export function crearFormularioSemanas({content,t,api,beneficios,actualizar,fina
     let busy=false,frozen=false,items=[],signature='';
 
     function refreshQuotes() {
+        price.textContent='$'+precioSemanas()+' MXN por solicitud. Solo necesitas la CURP. Puedes usar una consulta de tu paquete de semanas o de Premium.';
         const pending=items.filter(x=>x.state==='draft');
         const quotes=cotizarSemanas(pending,beneficios());
         for(const item of items){const quote=quotes.find(x=>x.curp===item.curp);if(quote)Object.assign(item,quote);}
@@ -75,6 +76,7 @@ export function crearFormularioSemanas({content,t,api,beneficios,actualizar,fina
     }
 
     input.oninput=()=>{if(!busy&&!frozen){items=[];signature='';table.replaceChildren();status.textContent='';refreshQuotes();}};
+    refreshQuotes();
     pay.onclick=submit;
-    return {submit,get busy(){return busy;},get items(){return items;},loadIdentifiers(values){if(busy||frozen)return;input.value=values.join(', ');items=[];signature='';refreshQuotes();}};
+    return {submit,actualizarTarifa(){if(!busy&&price.isConnected)refreshQuotes();},get busy(){return busy;},get items(){return items;},loadIdentifiers(values){if(busy||frozen)return;input.value=values.join(', ');items=[];signature='';refreshQuotes();}};
 }

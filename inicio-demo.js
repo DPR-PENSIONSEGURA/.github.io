@@ -41,5 +41,15 @@
   document.addEventListener('keydown',event=>{if($('nvDemoModal').hidden)return;if(event.key==='Escape'){event.preventDefault();window.cerrarModal();}if(event.key==='Tab'){const controls=[...$('nvDemoModal').querySelectorAll('button,a[href]')];const first=controls[0],last=controls[controls.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
   renderHistory();
   async function loadCatalog(){try{const response=await fetch(CATALOG_URL,{method:'GET',credentials:'omit',signal:AbortSignal.timeout(20000)});const data=await response.json();if(!response.ok||data.success!==true)throw new Error('catalog');state.catalog=data.catalog||{};state.packages=Array.isArray(data.packages)?data.packages:[];state.ready=true;const favorites=['SEMANAS COTIZADAS','Acta de Nacimiento','RFC Verificable','Vigencia de Derechos'];const rows=allServices().filter(({service})=>favorites.some(name=>normalize(name)===normalize(service.nombre)));showServices($('serviciosFrecuentes'),rows.slice(0,4));$('serviciosFrecuentes').append(element('p','Precios de catálogo en MXN. La tarifa aplicable se confirma al ingresar a tu cuenta.','nv-demo-card-note'));window.buscarServiciosDashboard();}catch(_){$('serviciosFrecuentes').replaceChildren(element('p','No pudimos cargar el catálogo en este momento. Puedes iniciar sesión para consultar los servicios.','ux-muted'),loginLink('Iniciar sesión'));$('estadoBusquedaServicios').textContent='Catálogo temporalmente no disponible.';}}
+  const cambioSemanas=Date.parse('2026-12-17T00:00:00-06:00');
+  function actualizarMontoSemanas(){
+    const node=document.getElementById('nvPrecioSemanas'),faltan=cambioSemanas-Date.now();
+    if(node)node.textContent=faltan>0?'22':'20';
+    if(faltan>0)setTimeout(actualizarMontoSemanas,Math.min(2147483000,faltan+10));
+    else if(esperandoCambio){esperandoCambio=false;loadCatalog();}
+  }
+  let esperandoCambio=Date.now()<cambioSemanas;
+  document.addEventListener('visibilitychange',()=>{if(esperandoCambio&&!document.hidden&&Date.now()>=cambioSemanas)actualizarMontoSemanas();});
+  actualizarMontoSemanas();
   loadCatalog();
 })();
