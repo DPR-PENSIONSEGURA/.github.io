@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es-MX"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Clientes API · Administración Novyra</title>
+<link rel="icon" href="/icons/favicon-192.png"><link rel="stylesheet" href="./clientes.css?v=1">
+</head><body>
+<header><div class="wrap flex"><a class="brand" href="/admin.html"><img src="/icons/favicon-192.png" width="35" height="35" alt=""><span>Novyra<small>Administración</small></span></a><a href="/admin.html" class="back">← Volver al panel</a></div></header>
+<main class="wrap">
+<p id="auth" role="status">Verificando tu acceso…</p>
+<div hidden id="app">
+<div class="hero flex"><div><div class="eyebrow">Cuenta propietaria</div><h1>Clientes API</h1><p>Gestiona las conexiones de empresas con Novyra.</p></div><button class="primary" id="new" disabled>＋ Registrar cliente</button></div>
+<div id="notice" role="status" aria-live="polite"></div>
+<section class="stats" aria-label="Actividad general">
+<article><span>Clientes registrados</span><strong id="total">—</strong><small>Integraciones de empresas</small></article>
+<article><span>Accesos habilitados</span><strong id="enabled">—</strong><small>Con permiso vigente</small></article>
+<article><span>Solicitudes de hoy</span><strong id="today">—</strong><small>Hora de Ciudad de México</small></article>
+<article><span>Alertas</span><strong id="alerts">—</strong><small>Últimas 24 horas</small></article>
+</section>
+<section class="surface" aria-labelledby="directory">
+<div class="flex toolbar"><h2 id="directory">Empresas</h2><form id="search"><input id="email" aria-label="Correo completo del cliente" placeholder="Correo completo del cliente" type="email" maxlength="254"><button>Buscar</button><button type="button" id="refresh" aria-label="Actualizar lista" title="Actualizar lista">↻</button></form></div>
+<div id="list"></div><div class="flex pager"><small id="updated"></small><nav id="pages" aria-label="Páginas de clientes"></nav></div>
+</section>
+<p class="note">Los importes están en pesos mexicanos. El consumo de hoy incluye los cargos originales, incluso si se reembolsaron después.</p>
+</div>
+</main>
+<dialog id="detail" aria-labelledby="name"><div class="flex head"><div><div class="eyebrow">Cliente API</div><h2 id="name">Detalle</h2></div><button id="close" aria-label="Cerrar detalle">×</button></div><div id="details"></div></dialog>
+<dialog id="change" aria-labelledby="title"><form id="edit"><div class="flex head"><h2 id="title">Confirmar cambio</h2><button type="button" id="cancel-top" aria-label="Cancelar">×</button></div>
+<p id="person"></p><div id="fields"></div>
+<label>Motivo del cambio<input id="reason" required minlength="4" maxlength="140" autocomplete="off" placeholder="Quedará en el historial del cliente"></label>
+<p id="preview" class="callout"></p><p id="error" role="alert"></p>
+<div class="actions"><button type="button" id="cancel">Cancelar</button><button id="confirm" type="submit" class="primary">Confirmar</button></div>
+</form></dialog>
+<script src="/panel-session.js?v=20261124-api1"></script><script type="module" src="./clientes.mjs?v=1"></script>
+</body></html>
