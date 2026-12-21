@@ -36,7 +36,7 @@ export function mount(request,demo=false){
   const [heading,description]=({
    approved:['Solicitud autorizada','Novyra aprobó tu solicitud. El acceso técnico todavía no está activo. Contacta a Novyra para verificar la configuración.'],
    declined:['Solicitud rechazada','Tu cuenta del portal sigue disponible. Si necesitas aclarar la decisión, escribe a Novyra con el folio de abajo.'],
-   active:['Acceso activo','La conexión está habilitada. Para cada trámite necesitas la autorización del titular correspondiente.'],
+   active:['Acceso activo','Registra en tu sistema la autorización de cada titular y conserva la evidencia. Una aceptación puede incluir varios trámites elegidos por esa persona. La API devuelve una referencia por trámite.'],
    pending:['Solicitud en revisión','Recibimos tu solicitud. Puedes volver a esta página desde tu perfil para consultar la decisión de Novyra.']
   })[stage]||['Verifica tu solicitud','Actualiza el estado para consultar la decisión.'];
   $('title').textContent=a?(demo?'Ejemplo de comprobante':heading):'Solicitar acceso a la API';

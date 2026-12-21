@@ -7,6 +7,8 @@ const dt=new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',dateSty
 const date=s=>s?dt.format(new Date(s)):'Sin fecha';
 const services={normal:'Semanas cotizadas',detallada:'Semanas detalladas',sindo_ultimo_retiro:'SINDO último retiro'};
 const prices={normal:2000,detallada:2500,sindo_ultimo_retiro:4500};
+Object.assign(services,{curp:'CURP',acta_nacimiento:'Acta de nacimiento',acta_matrimonio:'Acta de matrimonio',rfc_clon:'RFC Clon',recibo_cfe:'Recibo CFE'});
+Object.assign(prices,{curp:400,acta_nacimiento:1100,acta_matrimonio:1100,rfc_clon:1500,recibo_cfe:700});
 const titles={add:'Registrar cliente',gift:'Asignar cortesías',price:'Ajustar tarifa',limits:'Editar límites',resume:'Activar acceso',pause:'Suspender acceso',revoke:'Revocar credenciales'};
 const states={proceso:['En proceso','warn'],revision:['En revisión','warn'],error:['Con error','bad'],reembolso:['Reembolsada',''],lista:['Lista','good']};
 const risk={REPLAY:'Peticiones repetidas',RATE:'Excesos por minuto',QUOTA:'Límite diario alcanzado',DENIED:'Acciones denegadas',REVIEW:'Operaciones por revisar',CONFLICT:'Referencias en conflicto'};
@@ -186,7 +188,7 @@ function field(name,label,type,value,attr={}){
  const block=el('label',label),input=el(type==='select'?'select':'input');
  input.id='f-'+name;input.required=true;
  if(type==='select'){
-  for(const s of editClient.services)input.append(new Option(services[s],s));
+  for(const s of editClient.services)if(kind!=='authorize'||['normal','detallada','sindo_ultimo_retiro'].includes(s))input.append(new Option(services[s],s));
  }else{input.type=type;input.value=value;Object.assign(input,attr)}
  block.append(input);$('fields').append(block);return input;
 }
@@ -198,8 +200,12 @@ Object.assign(titles,{approve:'Autorizar acceso',decline:'Rechazar solicitud',au
 messages.CERTIFICATE='Revisa que el certificado público vigente y la huella correspondan a esta cuenta y hayan sido emitidos por Novyra.';
 function showConsents(box,data,n){
  const c=data.client,s=section(box,'Autorizaciones de titulares');
- s.append(el('p','Verifica la identidad y el permiso para este trámite. Comparte con la empresa solo la referencia que emitirá Novyra.','muted'));
- if(c.services.length)s.append(btn(titles.authorize,()=>edit('authorize',c),'flush'));
+ s.append(el('p','Tú autorizas a la empresa. Desde su sistema, la empresa registra el consentimiento de cada titular y conserva la evidencia. Aquí puedes consultar las referencias y revocarlas.','muted'));
+ if(c.services.some(id=>['normal','detallada','sindo_ultimo_retiro'].includes(id))){
+  const manual=el('details');
+  manual.append(el('summary','Registro manual opcional para IMSS'),el('p','Úsalo solo si verificaste la identidad del titular y su permiso. Entrega la referencia únicamente a la empresa autorizada.','muted'),btn(titles.authorize,()=>edit('authorize',c),'flush'));
+  s.append(manual);
+ }
  const rows=(data.consents||[]).map(g=>{
   const used=g.uses>0&&!g.repeated,expired=Date.parse(g.expires)<=Date.now();
   const actions=el('div',undefined,'actions'),ref=el('small',g.ref,'reference');
