@@ -124,6 +124,10 @@ async function detail(id,n=1,success='',toConsents=false){
     step.append(chip('Aceptado · v'+agreement.version,'good'),el('p',a.name+(a.company?' · '+a.company:' · En nombre propio'),'accepted-by'),
      el('small',date(a.date)+' · Folio '+a.id,'accepted-by'));
     step.append(approvalTag(agreement.decision));
+    if(agreement.periodic){
+     const p=agreement.periodic;
+     step.append(chip(p.state==='current'?'Aviso vigente hasta '+date(p.expires):p.state==='expired'?'Confirmación vencida':'Falta confirmar el aviso',p.state==='current'?'good':'warn'));
+    }
     if(agreement.reviewed_at)step.append(el('small','Revisión · '+date(agreement.reviewed_at)));
     if(!c.enabled&&c.user_ok){
      const review=el('div',undefined,'actions');
@@ -200,11 +204,17 @@ Object.assign(titles,{approve:'Autorizar acceso',decline:'Rechazar solicitud',au
 messages.CERTIFICATE='Revisa que el certificado público vigente y la huella correspondan a esta cuenta y hayan sido emitidos por Novyra.';
 function showConsents(box,data,n){
  const c=data.client,s=section(box,'Autorizaciones de titulares');
+ if(data.enrollment?.periodic){
+  s.append(el('p','La empresa confirma el aviso en su perfil cada 15 días. Conserva en su sistema el consentimiento de cada titular. Novyra no solicita referencias ni documentos adicionales por folio.','muted'));
+  if(!data.consent_count)return s;
+  s.append(el('p','Referencias anteriores a la confirmación empresarial'));
+ }else{
  s.append(el('p','Tú autorizas a la empresa. Desde su sistema, la empresa registra el consentimiento de cada titular y conserva la evidencia. Aquí puedes consultar las referencias y revocarlas.','muted'));
  if(c.services.some(id=>['normal','detallada','sindo_ultimo_retiro'].includes(id))){
   const manual=el('details');
   manual.append(el('summary','Registro manual opcional para IMSS'),el('p','Úsalo solo si verificaste la identidad del titular y su permiso. Entrega la referencia únicamente a la empresa autorizada.','muted'),btn(titles.authorize,()=>edit('authorize',c),'flush'));
   s.append(manual);
+ }
  }
  const rows=(data.consents||[]).map(g=>{
   const used=g.uses>0&&!g.repeated,expired=Date.parse(g.expires)<=Date.now();

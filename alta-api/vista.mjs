@@ -14,6 +14,7 @@ export function mount(request,demo=false){
  $('demo').hidden=!demo;
  if(demo){document.querySelector('header a').hidden=true;$('send').textContent='Simular aceptación'}
  const clear=()=>{
+  if($('period')){$('period').replaceChildren();$('period').hidden=true}
   $('form').reset();$('data').replaceChildren();$('accepted').replaceChildren();$('rules').replaceChildren();
   $('sheet').hidden=true;$('receipt').hidden=true;$('warning').textContent='';$('email').textContent='';
   $('form').onsubmit=null;$('form').oninput=null;
@@ -36,7 +37,7 @@ export function mount(request,demo=false){
   const [heading,description]=({
    approved:['Solicitud autorizada','Novyra aprobó tu solicitud. El acceso técnico todavía no está activo. Contacta a Novyra para verificar la configuración.'],
    declined:['Solicitud rechazada','Tu cuenta del portal sigue disponible. Si necesitas aclarar la decisión, escribe a Novyra con el folio de abajo.'],
-   active:['Acceso activo','Registra en tu sistema la autorización de cada titular y conserva la evidencia. Una aceptación puede incluir varios trámites elegidos por esa persona. La API devuelve una referencia por trámite.'],
+   active:['Acceso activo',r.periodic?'Conserva en tu sistema el consentimiento vigente de cada titular. Tu empresa confirma el aviso aquí cada 15 días, sin adjuntar autorizaciones a cada solicitud.':'Registra en tu sistema la autorización de cada titular y conserva la evidencia. Una aceptación puede incluir varios trámites elegidos por esa persona. La API devuelve una referencia por trámite.'],
    pending:['Solicitud en revisión','Recibimos tu solicitud. Puedes volver a esta página desde tu perfil para consultar la decisión de Novyra.']
   })[stage]||['Verifica tu solicitud','Actualiza el estado para consultar la decisión.'];
   $('title').textContent=a?(demo?'Ejemplo de comprobante':heading):'Solicitar acceso a la API';
@@ -51,6 +52,37 @@ export function mount(request,demo=false){
     return li;
    }));
    $('refreshStatus').onclick=load;
+   if(r.periodic&&r.decision==='approved'){
+    const panel=$('period'),p=r.periodic;
+    panel.hidden=false;panel.dataset.state=p.state;
+    const current=p.state==='current';
+    panel.append(item('h2',current?'Confirmación vigente':p.state==='expired'?'Renueva la confirmación de tu empresa':'Confirma el aviso de tu empresa'));
+    if(current){
+     const fmt=new Intl.DateTimeFormat('es-MX',{dateStyle:'long',timeStyle:'short',timeZone:'America/Mexico_City'});
+     panel.append(item('p','Vigente hasta el '+fmt.format(new Date(p.expires))+' (hora del centro de México).'));
+    }else{
+     panel.append(item('p','Confirma una vez cada 15 días para solicitar trámites por API. Sin esta confirmación se pausan las solicitudes nuevas. No tendrás que adjuntar documentos ni pedir otra aprobación a Novyra por cada consulta.'));
+    }
+    panel.append(item('p',p.text));
+    if(!current&&p.challenge){
+     const label=item('label',''),check=item('input',''),button=item('button','Confirmar por 15 días');
+     label.className='check';check.type='checkbox';check.id='notice15';
+     button.type='button';button.id='confirm15';button.disabled=true;
+     label.append(check,item('span','Confirmo esta declaración en representación de mi empresa.'));
+     check.onchange=()=>{button.disabled=busy||!check.checked};
+     button.onclick=async()=>{
+      if(busy||!check.checked)return;
+      const ticket=epoch;busy=true;check.disabled=button.disabled=true;button.textContent='Guardando confirmación…';
+      try{
+       const next=await request({op:'confirm',account:r.account,digest:r.digest,challenge:p.challenge,confirm:true});
+       if(ticket!==epoch)return;
+       if(next.account!==r.account||next.digest!==r.digest||next.periodic?.state!=='current')throw Error('CHANGED');
+       clear();draw(next);panel.scrollIntoView({block:'nearest'});
+      }catch(e){if(ticket===epoch)error(e.message)}finally{if(ticket===epoch)busy=false}
+     };
+     panel.append(label,button);
+    }
+   }
    fields.push(['Estado',heading]);
    if(r.reviewed_at)fields.push(['Revisión (Ciudad de México)',new Intl.DateTimeFormat('es-MX',{dateStyle:'long',timeStyle:'medium',timeZone:'America/Mexico_City'}).format(new Date(r.reviewed_at))]);
    $('data').replaceChildren(...fields.flatMap(([key,val])=>[item('dt',key),item('dd',val)]));

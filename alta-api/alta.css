@@ -2,6 +2,15 @@
 :root{font:16px/1.48 system-ui,sans-serif;color:#211d3c;background:#f5f4fb;--violet:#51329d;--line:#e5e2f1}
 body,p,h1,h2,dl{margin:0}
 [hidden]{display:none!important}
+#period{margin:22px 0;padding:clamp(14px,3vw,24px);background:#f8f6ff;border:1px solid #ded3fa;border-left:4px solid #7044b8;border-radius:14px}
+#period h2{margin:0 0 10px;color:#462084;font-size:1.18rem}
+#period p{margin:.6rem 0;line-height:1.55}
+#period .check{margin:18px 0}
+#period button{color:white;background:#592ca2;width:100%;font-size:1rem;padding:13px}
+#period button:disabled{background:#716684;opacity:.8}
+#period[data-state=current]{border-left-color:#147659;background:#f3fbf8}
+#period[data-state=current] h2{color:#11634b}
+@media print{#period .check,#period button{display:none}}
 header,header div,.account,.fields{display:flex;align-items:center;gap:12px}
 header{justify-content:space-between;max-width:960px;margin:0 auto;padding:23px;font-weight:750;letter-spacing:-.03em}
 header b{border-radius:11px;background:linear-gradient(130deg,#ec6529,#50248d 74%);color:white;padding:6px 12px;font-size:19px}

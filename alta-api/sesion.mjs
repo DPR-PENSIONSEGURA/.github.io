@@ -1,6 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import {getAuth,onAuthStateChanged,getIdToken} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import {mount} from './vista.mjs';
+import {mount} from './vista.mjs?v=15';
 const firebaseConfig = {
             apiKey: "AIzaSyAEDygVfkQbJgMuEmm_We-OlQFTKzQ1raM",
             authDomain: "pensionsegura-9c817.firebaseapp.com",

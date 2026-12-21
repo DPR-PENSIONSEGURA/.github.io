@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Alta de API | Novyra Services</title>
-<link rel="stylesheet" href="alta.css">
+<link rel="stylesheet" href="alta.css?v=15">
 </head>
 <body>
 <header><div><b aria-hidden="true">N</b> Novyra Services</div><a href="/dashboard.html">Volver al panel</a></header>
@@ -33,11 +33,12 @@
 </form>
 <section id="receipt" hidden>
 <div class="progress"><ol aria-label="Avance de tu solicitud" id="steps"></ol><button type="button" id="refreshStatus">Actualizar estado</button></div>
+<section id="period" aria-live="polite" hidden></section>
 <h2>Comprobante de aceptación</h2><dl id="data"></dl><div id="accepted"></div><button type="button" id="print">Imprimir o guardar en PDF</button></section>
 </div>
 </article>
 <footer>¿Necesitas ayuda? <a href="mailto:contacto@novyraservices.org">contacto@novyraservices.org</a></footer>
 </main>
-<script type="module" src="sesion.mjs"></script>
+<script type="module" src="sesion.mjs?v=15"></script>
 </body>
 </html>
