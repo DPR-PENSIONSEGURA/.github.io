@@ -24,6 +24,13 @@ h1{font-size:1.9rem;letter-spacing:-.04em;margin:3px 0}h2{font-size:1.2rem}
 .inside{padding:24px 32px}
 .offer{padding:1px 14px;border-left:4px solid #ed753f;margin-bottom:20px}
 .offer strong{color:#4d258e}
+.notice{background:#f7f5ff;border:1px solid #e6def9;border-radius:14px;padding:16px 18px;margin-bottom:20px}
+.notice h2{font-size:1.05rem;color:#342063}
+.notice h2 span{display:inline-block;font-size:.8rem;color:#542694;background:#eae2fc;border-radius:7px;padding:2px 7px;vertical-align:middle}
+.notice p,.info{color:#504962;font-size:.9rem;margin:6px 0 10px}
+.notice nav{display:flex;gap:4px 22px;flex-wrap:wrap}
+.notice a{padding:5px 0}
+@media print{.notice{display:none}}
 .offer p,.account,.small,label span,footer{font-size:.87rem;color:#5f5874}
 .account{flex-wrap:wrap;gap:4px 10px}
 .account strong{color:#322b54;overflow-wrap:anywhere}

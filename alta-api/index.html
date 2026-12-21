@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Alta de API | Novyra Services</title>
-<link rel="stylesheet" href="alta.css?v=15">
+<link rel="stylesheet" href="alta.css?v=21">
 </head>
 <body>
 <header><div><b aria-hidden="true">N</b> Novyra Services</div><a href="/dashboard.html">Volver al panel</a></header>
@@ -19,10 +19,17 @@
 </div>
 <div class="inside">
 <section class="offer"><strong>Sin costo de alta ni mensualidad</strong><p>Cada trámite cuesta lo mismo que en tu panel. Aceptar no genera cargos.</p></section>
+<section class="notice" aria-labelledby="privacy-title">
+<h2 id="privacy-title">Aviso de privacidad vigente <span>v2.1</span></h2>
+<p>Consulta qué datos requieren los ocho trámites y cómo funciona la confirmación de tu empresa cada 15 días.</p>
+<nav aria-label="Aviso de privacidad"><a href="privacidad/" target="_blank" rel="noopener noreferrer">Leer aviso completo ↗</a><a href="Novyra-Aviso-privacidad-API-v2.1.pdf" download>Descargar PDF</a></nav>
+</section>
 <form id="form">
 <div class="account">Cuenta de Novyra <strong id="email"></strong></div>
 <div class="fields"><label>Nombre completo<input required id="name" minlength="2" maxlength="120" autocomplete="name" placeholder="Quien acepta el convenio"></label>
 <label>Empresa <span>(si la representas)</span><input id="company" maxlength="160" autocomplete="organization" placeholder="Nombre o razón social"></label></div>
+<h2>Documentos del alta</h2>
+<p class="info">El comprobante conserva la versión de los documentos que aceptas aquí. El aviso vigente se publica por separado.</p>
 <div id="rules"></div>
 <button type="button" id="printTerms">Imprimir o guardar los documentos en PDF</button>
 <label class="check"><input type="checkbox" id="notice" required><span id="readLabel"></span></label>
@@ -34,7 +41,10 @@
 <section id="receipt" hidden>
 <div class="progress"><ol aria-label="Avance de tu solicitud" id="steps"></ol><button type="button" id="refreshStatus">Actualizar estado</button></div>
 <section id="period" aria-live="polite" hidden></section>
-<h2>Comprobante de aceptación</h2><dl id="data"></dl><div id="accepted"></div><button type="button" id="print">Imprimir o guardar en PDF</button></section>
+<h2>Comprobante de aceptación</h2><dl id="data"></dl>
+<h3>Documentos originales de tu solicitud</h3>
+<p class="info">Esta copia conserva el texto que aceptaste en la fecha de tu solicitud. La actualización del aviso no cambia tu folio.</p>
+<div id="accepted"></div><button type="button" id="print">Imprimir o guardar en PDF</button></section>
 </div>
 </article>
 <footer>¿Necesitas ayuda? <a href="mailto:contacto@novyraservices.org">contacto@novyraservices.org</a></footer>
