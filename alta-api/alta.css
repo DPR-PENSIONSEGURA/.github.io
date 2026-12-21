@@ -1,0 +1,52 @@
+*{box-sizing:border-box}
+:root{font:16px/1.48 system-ui,sans-serif;color:#211d3c;background:#f5f4fb;--violet:#51329d;--line:#e5e2f1}
+body,p,h1,h2,dl{margin:0}
+[hidden]{display:none!important}
+header,header div,.account,.fields{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;max-width:960px;margin:0 auto;padding:23px;font-weight:750;letter-spacing:-.03em}
+header b{border-radius:11px;background:linear-gradient(130deg,#ec6529,#50248d 74%);color:white;padding:6px 12px;font-size:19px}
+a{color:var(--violet);font-size:.9rem;font-weight:600;text-underline-offset:3px}
+main{width:min(690px,94%);margin:6px auto 32px}
+article{background:white;border-radius:23px;border:1px solid var(--line);box-shadow:0 12px 40px #3b24620b;overflow:hidden}
+.hero{background:linear-gradient(108deg,#40247c 14%,#6b38a7 64%,#b94a3c);padding:24px 32px;color:white}
+.hero span{font-size:.72rem;font-weight:740;letter-spacing:.16em;color:#ffe6d8}
+h1{font-size:1.9rem;letter-spacing:-.04em;margin:3px 0}h2{font-size:1.2rem}
+.hero p{font-size:.93rem}
+.inside{padding:24px 32px}
+.offer{padding:1px 14px;border-left:4px solid #ed753f;margin-bottom:20px}
+.offer strong{color:#4d258e}
+.offer p,.account,.small,label span,footer{font-size:.87rem;color:#5f5874}
+.account{flex-wrap:wrap;gap:4px 10px}
+.account strong{color:#322b54;overflow-wrap:anywhere}
+.fields{margin:12px 0 20px}
+.fields label{flex:1;font-weight:600;font-size:.92rem}
+.fields span{font-weight:400}
+input:not([type=checkbox]){width:100%;min-height:45px;border-radius:10px;border:1px solid #ccc8de;padding:10px;margin-top:6px;font:inherit;font-size:1rem;font-weight:400}
+details{border-top:1px solid var(--line);font-size:.92rem;overflow-wrap:anywhere}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;color:var(--violet);font-weight:680;padding:12px 0}
+details p{margin:5px 0 12px}h3{margin:14px 0 4px;font-size:1rem}
+.check{margin:14px 0;display:flex;gap:11px;align-items:flex-start;cursor:pointer}
+.check span{color:#38344b;font-size:.93rem}
+input[type=checkbox]{flex:none;accent-color:var(--violet);width:19px;height:19px;margin:2px 0}
+button{border:0;border-radius:12px;cursor:pointer;background:var(--violet);color:white;font:inherit;font-weight:680;min-height:48px;padding:10px 18px;margin-top:4px}
+#send{width:100%}button:disabled{background:#ebe8f4;color:#655f79;cursor:default}
+:focus-visible{outline:3px solid #d96b35;outline-offset:3px}
+footer,.small{text-align:center;margin-top:14px}.small{font-size:.82rem}
+#demo{font-size:.85rem;margin-bottom:12px;color:#693708;text-align:center}
+#warning{color:#a32d18}#warning:not(:empty){margin-bottom:12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 13px;margin:14px 0;font-size:.88rem}
+dd{overflow-wrap:anywhere;margin:0;font-weight:650}
+#accepted{margin:13px 0}
+.progress{margin:14px 0 25px}
+#steps{display:flex;gap:8px;flex-wrap:wrap;list-style:none;padding:0}
+#steps li{background:#f2f2f6;color:#585570;padding:6px 12px;border-radius:12px;font-size:.87rem;font-weight:650}
+#steps .done{background:#e6f8f3;color:#09664f}
+#steps .pending{background:#fff2dd;color:#844401}
+#steps .denied{background:#ffebee;color:#9e2437}
+#refreshStatus{background:white;border:1px solid var(--line);color:var(--violet);padding:9px 13px}
+#printTerms{font-size:.86rem;background:none;color:var(--violet);text-align:left;padding:0;text-decoration:underline;text-underline-offset:3px}
+@media print{.progress,#form>:not(#rules),.hero p{display:none}}
+@media(max-width:560px){.fields{display:grid;gap:14px}.hero,.inside{padding:20px}header{font-size:.95rem;padding:14px 12px}header div{gap:6px}header a{font-size:.8rem}.offer{padding-right:0}.hero h1{font-size:1.65rem}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:8px}footer a{display:block}}
+@page{size:letter;margin:19mm}
+@media print{header,footer,button,.offer{display:none}body,:root,main,.hero,article,.inside{margin:0;padding:0;color:black;background:white;box-shadow:none;border:none;overflow:visible;width:auto;max-width:none;border-radius:0;font-size:11pt}.hero span{color:black}summary,h3{break-after:avoid}details p{orphans:3;widows:3}details{border:none}#demo{font-weight:bold}}

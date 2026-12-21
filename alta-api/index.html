@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Alta de API | Novyra Services</title>
+<link rel="stylesheet" href="alta.css">
+</head>
+<body>
+<header><div><b aria-hidden="true">N</b> Novyra Services</div><a href="/dashboard.html">Volver al panel</a></header>
+<main>
+<p id="demo" hidden>Demostración con datos ficticios. Nada se guarda ni se envía.</p>
+<p id="loading" role="status">Verificando tu cuenta de Novyra…</p>
+<a id="login" href="/login.html" target="_blank" rel="noopener noreferrer" hidden>Iniciar sesión en otra pestaña ↗</a>
+<button type="button" id="retry" hidden>Volver a consultar</button>
+<article hidden id="sheet">
+<div class="hero"><span>INTEGRACIÓN EMPRESARIAL</span><h1 id="title">Alta de API</h1>
+<p id="intro">Usa tu cuenta de Novyra para aceptar las condiciones de la integración.</p>
+</div>
+<div class="inside">
+<section class="offer"><strong>Sin costo de alta ni mensualidad</strong><p>Cada trámite cuesta lo mismo que en tu panel. Aceptar no genera cargos.</p></section>
+<form id="form">
+<div class="account">Cuenta de Novyra <strong id="email"></strong></div>
+<div class="fields"><label>Nombre completo<input required id="name" minlength="2" maxlength="120" autocomplete="name" placeholder="Quien acepta el convenio"></label>
+<label>Empresa <span>(si la representas)</span><input id="company" maxlength="160" autocomplete="organization" placeholder="Nombre o razón social"></label></div>
+<div id="rules"></div>
+<button type="button" id="printTerms">Imprimir o guardar los documentos en PDF</button>
+<label class="check"><input type="checkbox" id="notice" required><span id="readLabel"></span></label>
+<label class="check"><input type="checkbox" id="agree" required><span id="agreeLabel"></span></label>
+<p id="warning" role="alert"></p>
+<button type="submit" id="send" disabled>Aceptar y solicitar acceso</button>
+<p class="small">Novyra revisará tu solicitud. Aquí podrás consultar el estado y guardar tu comprobante. Nunca compartas contraseñas ni claves privadas.</p>
+</form>
+<section id="receipt" hidden>
+<div class="progress"><ol aria-label="Avance de tu solicitud" id="steps"></ol><button type="button" id="refreshStatus">Actualizar estado</button></div>
+<h2>Comprobante de aceptación</h2><dl id="data"></dl><div id="accepted"></div><button type="button" id="print">Imprimir o guardar en PDF</button></section>
+</div>
+</article>
+<footer>¿Necesitas ayuda? <a href="mailto:contacto@novyraservices.org">contacto@novyraservices.org</a></footer>
+</main>
+<script type="module" src="sesion.mjs"></script>
+</body>
+</html>

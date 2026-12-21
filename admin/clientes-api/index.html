@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>Clientes API · Administración Novyra</title>
-<link rel="icon" href="/icons/favicon-192.png"><link rel="stylesheet" href="./clientes.css?v=1">
+<link rel="icon" href="/icons/favicon-192.png"><link rel="stylesheet" href="./clientes.css?v=2">
 </head><body>
 <header><div class="wrap flex"><a class="brand" href="/admin.html"><img src="/icons/favicon-192.png" width="35" height="35" alt=""><span>Novyra<small>Administración</small></span></a><a href="/admin.html" class="back">← Volver al panel</a></div></header>
 <main class="wrap">
@@ -11,6 +11,7 @@
 <div hidden id="app">
 <div class="hero flex"><div><div class="eyebrow">Cuenta propietaria</div><h1>Clientes API</h1><p>Gestiona las conexiones de empresas con Novyra.</p></div><button class="primary" id="new" disabled>＋ Registrar cliente</button></div>
 <div id="notice" role="status" aria-live="polite"></div>
+<div id="queue" aria-live="polite"></div>
 <section class="stats" aria-label="Actividad general">
 <article><span>Clientes registrados</span><strong id="total">—</strong><small>Integraciones de empresas</small></article>
 <article><span>Accesos habilitados</span><strong id="enabled">—</strong><small>Con permiso vigente</small></article>
@@ -31,5 +32,5 @@
 <p id="preview" class="callout"></p><p id="error" role="alert"></p>
 <div class="actions"><button type="button" id="cancel">Cancelar</button><button id="confirm" type="submit" class="primary">Confirmar</button></div>
 </form></dialog>
-<script src="/panel-session.js?v=20261124-api1"></script><script type="module" src="./clientes.mjs?v=1"></script>
+<script src="/panel-session.js?v=20261124-api1"></script><script type="module" src="./clientes.mjs?v=3"></script>
 </body></html>

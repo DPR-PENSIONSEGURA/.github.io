@@ -41,6 +41,7 @@ function pager(n,total,go){
  prev.disabled=n<=1;next.disabled=n*20>=total;
  return [prev,el('small',n+' de '+Math.max(1,Math.ceil(total/20))),next];
 }
+const approvalTag=decision=>decision==='approved'?chip('Alta autorizada','good'):decision==='declined'?chip('Alta rechazada','bad'):chip('Por autorizar','warn');
 function badge(c,gate){
  if(!c.user_ok)return chip('Cuenta inactiva','bad');
  if(!c.key||!c.cert)return chip('Sin credenciales','warn');
@@ -52,16 +53,23 @@ function notice(s,cls=''){ $('notice').textContent=s;$('notice').className=cls }
 async function load(success=''){
  const seq=++listReq;
  $('list').replaceChildren(el('p','Consultando clientes…','empty'));
- $('new').disabled=true;$('pages').replaceChildren();$('updated').textContent='';
+ $('new').disabled=true;$('pages').replaceChildren();$('updated').textContent='';$('queue').replaceChildren();
  try{
   const data=await call({action:'list',page,...(email?{email}:{})});
   if(seq!==listReq)return;
   $('new').disabled=false;
   for(const k of ['today','total','enabled','alerts'])$(k).textContent=data[k];
   notice([success,data.gate?'':'La API general está en pausa. Puedes preparar las cuentas sin abrir el acceso ni emitir cargos.'].filter(Boolean).join(' '),data.gate?'good':'');
+  if(data.queue?.unavailable)$('queue').append(el('p','No se pudieron consultar las altas. Actualiza la lista.','callout'));
+  else if(data.queue?.count&&data.queue.first){
+   const q=el('div',undefined,'callout flex');
+   q.append(el('strong',data.queue.count===1?'Una solicitud de API por autorizar':data.queue.count+' solicitudes de API por autorizar'),
+    btn('Revisar solicitud',()=>detail(data.queue.first),'primary'));
+   $('queue').append(q);
+  }
   const rows=data.rows.map(c=>{
    const total=Object.values(c.credits||{}).reduce((a,b)=>a+b,0);
-   return [[el('strong',c.email||'Cuenta sin correo'),c.alerts?chip(c.alerts===1?'1 alerta':c.alerts+' alertas','warn'):el('small',c.paid?'Cobro con saldo':'Solo cortesías')],badge(c,data.gate),el('span',cash(c.balance),'amount'),[el('b',cash(c.spent)),el('small',c.today+' de '+c.daily_count+' solicitudes')],String(total),btn('Administrar',()=>detail(c.id))];
+   return [[el('strong',c.email||'Cuenta sin correo'),c.alerts?chip(c.alerts===1?'1 alerta':c.alerts+' alertas','warn'):el('small',c.paid?'Cobro con saldo':'Solo cortesías')],c.decision?[approvalTag(c.decision),badge(c,data.gate)]:badge(c,data.gate),el('span',cash(c.balance),'amount'),[el('b',cash(c.spent)),el('small',c.today+' de '+c.daily_count+' solicitudes')],String(total),btn('Administrar',()=>detail(c.id))];
   });
   $('list').replaceChildren(table(['Cliente','Acceso','Saldo','Consumo hoy','Cortesías',''],rows,email?'Este correo no tiene una integración registrada.':'Todavía no hay clientes API. Registra una cuenta existente de Novyra para comenzar.'));
   $('pages').replaceChildren(...pager(page,email?data.rows.length:data.total,n=>{page=n;load()}));
@@ -84,6 +92,7 @@ function auditText(e){
  if(e.verb==='credentials')return 'Vencimiento · '+date(d.expires);
  if(e.verb==='authorize')return service+' · '+(d.repeated?'Recurrente':'Un folio')+' · '+d.hours+' h · '+d.ref;
  if(e.verb==='withdraw')return d.ref;
+ if(e.verb==='approve'||e.verb==='decline')return 'Convenio v'+d.version+' · Folio '+d.receipt;
  return '';
 }
 async function detail(id,n=1,success='',toConsents=false){
@@ -104,9 +113,37 @@ async function detail(id,n=1,success='',toConsents=false){
    const f=el('div');f.append(el('span',label),el('strong',value));facts.append(f);
   }
   box.append(facts);
+  const agreement=data.enrollment;
+  if(agreement){
+   const step=section(box,'Alta electrónica');
+   if(agreement.unavailable)step.append(el('p','No se pudo comprobar el convenio. Revisa la cuenta y la versión disponible.','callout'));
+   else if(agreement.receipt){
+    const a=agreement.receipt;
+    step.append(chip('Aceptado · v'+agreement.version,'good'),el('p',a.name+(a.company?' · '+a.company:' · En nombre propio'),'accepted-by'),
+     el('small',date(a.date)+' · Folio '+a.id,'accepted-by'));
+    step.append(approvalTag(agreement.decision));
+    if(agreement.reviewed_at)step.append(el('small','Revisión · '+date(agreement.reviewed_at)));
+    if(!c.enabled&&c.user_ok){
+     const review=el('div',undefined,'actions');
+     if(agreement.decision!=='approved')review.append(btn(titles.approve,()=>edit('approve',c,a),'primary'));
+     if(agreement.decision!=='declined')review.append(btn(titles.decline,()=>edit('decline',c,a),'danger'));
+     step.append(el('p','La autorización permite completar el alta. La conexión se activa aparte en Acceso y seguridad.','muted'),review);
+    }
+   }else{
+    step.append(chip('Pendiente de aceptación','warn'),el('p','Comparte el enlace con el cliente. Debe abrirlo con su cuenta de Novyra. La aceptación no habilita trámites ni cobros.'));
+    const copy=btn('Copiar enlace de alta',async()=>{
+     const link='https://novyraservices.org/alta-api/';
+     try{await navigator.clipboard.writeText(link);copy.textContent='Enlace copiado'}
+     catch{copy.replaceWith(el('p',link,'reference'))}
+    });
+    step.append(copy);
+   }
+  }
   const access=section(box,'Acceso y seguridad');
   access.append(el('p','Clave de API '+(c.key?'registrada':'pendiente')+' · '+(c.cert?'Certificado vigente hasta el '+date(c.cert):'Sin certificado vigente'),'muted'));
   const missing=[];
+  if(!agreement?.receipt)missing.push('convenio pendiente');
+  else if(agreement.decision!=='approved')missing.push(agreement.decision==='declined'?'alta rechazada':'autorización pendiente');
   if(!data.gate)missing.push('API general en pausa');
   if(!c.user_ok)missing.push('cuenta de Novyra inactiva');
   if(Date.parse(c.expires)<=Date.now())missing.push('vigencia pendiente');
@@ -157,7 +194,7 @@ const value=name=>$('f-'+name).value;
 const amount=name=>Math.round(Number(value(name))*100);
 
 let selectedGrant;
-Object.assign(titles,{authorize:'Registrar autorización',withdraw:'Revocar autorización',credentials:'Vincular credenciales'});
+Object.assign(titles,{approve:'Autorizar acceso',decline:'Rechazar solicitud',authorize:'Registrar autorización',withdraw:'Revocar autorización',credentials:'Vincular credenciales'});
 messages.CERTIFICATE='Revisa que el certificado público vigente y la huella correspondan a esta cuenta y hayan sido emitidos por Novyra.';
 function showConsents(box,data,n){
  const c=data.client,s=section(box,'Autorizaciones de titulares');
@@ -208,6 +245,7 @@ function identityFields(action){
 }
 async function submitChange(data){
  if(kind==='withdraw')data.ref=selectedGrant.ref;
+ if(kind==='approve'||kind==='decline')data.receipt=selectedGrant.id;
  if(kind==='authorize'){
   const file=$('f-evidence').files[0];
   if(!file?.size||file.size>12*1024*1024)throw Error('Elige una evidencia de hasta 12 MB con contenido.');
@@ -233,7 +271,9 @@ async function submitChange(data){
 function edit(action,c,grant){
  if(working)return;
  editClient=c;kind=action;selectedGrant=grant;
- $('fields').replaceChildren();$('reason').value='';$('error').textContent='';
+ $('fields').replaceChildren();$('reason').value=action==='add'?'Registro para el alta electrónica':'';$('error').textContent='';
+ $('reason').parentElement.hidden=action==='add';
+ $('reason').required=action!=='add';
  $('title').textContent=titles[action];$('person').textContent=c?.email||'Cuenta de Novyra';
  $('confirm').className='primary'+(action==='revoke'?' danger':'');
  $('confirm').textContent=action==='revoke'?'Revocar y suspender':'Confirmar';
@@ -267,6 +307,8 @@ function preview(){
  if(kind==='authorize')text=(value('mode')==='single'?'Un solo folio. ':'Permite varias solicitudes para el mismo titular y trámite. ')+ 'La autorización vence en '+value('hours')+' horas. Elige un plazo cubierto por la evidencia. Evita incluir datos personales en el motivo.';
  if(kind==='credentials')text='Usa solo el certificado público y la huella. No pegues claves privadas. Se revocará el certificado anterior y el acceso quedará suspendido.';
  if(kind==='withdraw')text='Se bloquearán nuevas solicitudes y descargas para '+services[selectedGrant.service]+' con la referencia '+selectedGrant.ref+'. Los trámites ya enviados podrán concluir.';
+ if(kind==='approve')text='El cliente verá su solicitud autorizada. El acceso técnico seguirá inactivo hasta que se verifique la conexión y se active por separado. No se asignan cortesías ni cargos.';
+ if(kind==='decline')text='El cliente verá su solicitud rechazada. Mantendrá su cuenta del portal. El motivo quedará en tu historial interno.';
  $('preview').textContent=text;
 }
 async function save(e){
