@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es-MX"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<title>NOVA · Memoria y ahorro | Novyra</title>
+<link rel="icon" href="/icons/favicon-192.png"><link rel="stylesheet" href="./panel.css">
+</head><body>
+<header><div class="wrap bar"><a href="/admin.html" class="brand"><img width="36" height="36" src="/icons/favicon-192.png" alt="">Novyra<span>Administración</span></a><a href="/admin.html" class="back">← Volver al panel</a></div></header>
+<main class="wrap">
+<div class="bar head"><div><div class="over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3c1 6 2 8 8 9-6 1-7 3-8 9-1-6-2-8-8-9 6-1 7-3 8-9ZM19 2v6m-3-3h6m-2 12v4m-2-2h4"/></svg> NOVA</div>
+<h1>Memoria y ahorro</h1><p id="since">Atención por WhatsApp · Hora de Ciudad de México</p></div>
+<div class="tools"><div id="range" role="group" aria-label="Periodo"><button data-days="1" aria-pressed="false">Hoy</button><button data-days="7" aria-pressed="true">7 días</button><button data-days="30" aria-pressed="false">30 días</button></div>
+<button id="refresh" title="Actualizar" aria-label="Actualizar" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M4 19v-6h6m9.7-2a8 8 0 0 0-15-3M4.3 13a8 8 0 0 0 15 3"/></svg></button></div></div>
+<p id="state" role="status">Verificando acceso…</p>
+<div id="app" hidden>
+<section class="metrics" aria-label="Resumen del periodo">
+<article class="hero"><span>Ahorro estimado en OpenAI</span><strong id="save"></strong><small id="saveNote"></small><div class="line"><i id="bar"></i></div><div id="ratio"></div></article>
+<article><span>Respuestas aprendidas</span><strong id="active"></strong><small id="changes"></small><div class="foot" id="reuse"></div></article>
+<article><span>Consumo estimado de API</span><strong id="cost"></strong><small id="calls"></small><div class="foot" id="tokens"></div></article>
+</section>
+<p id="gap" class="gap" hidden></p>
+<section class="card"><div class="bar"><div><h2>Lo que sabe NOVA</h2><p>Una respuesta guardada por tema. Cada envío sigue requiriendo aprobación.</p></div><span class="pill" id="learned"></span></div>
+<div class="table" role="table" aria-label="Memoria por tema">
+<div class="row labels" role="row"><span role="columnheader">Tema</span><span role="columnheader">Memoria actual</span><span role="columnheader">Reutilizaciones</span><span role="columnheader">Llamadas evitadas</span><span role="columnheader">Ahorro estimado</span></div>
+<div id="topics" role="rowgroup"></div></div>
+<p id="empty">Para empezar, cita una propuesta de NOVA en Equipo DPR y escribe <b>APRENDER</b>.</p>
+</section>
+<div class="details">
+<section class="card"><h2>Actividad del periodo</h2><dl id="activity"></dl><p>Las cotizaciones siempre usan el catálogo vigente. Se excluyen del ahorro.</p></section>
+<section class="card guide"><h2>Cómo enseñar a NOVA</h2><p>Desde tu línea personal o la de Addy, cita una tarjeta vigente en Equipo DPR y escribe una sola palabra.</p>
+<dl><dt>APRENDER</dt><dd>Guarda la respuesta del tema.</dd><dt>CORREGIR</dt><dd>Propone otra frase autorizada. Si te gusta, cita la nueva tarjeta con APRENDER.</dd><dt>OLVIDAR</dt><dd>Retira la respuesta guardada de ese tema.</dd><dt>APROBAR</dt><dd>Envía el texto al cliente tras verificar el chat.</dd></dl>
+<p>Las tarjetas vencen a los 15 minutos. Los ensayos tienen memoria separada.</p></section>
+</div>
+<details class="card"><summary>Cómo se calcula el ahorro</summary>
+<p>Una llamada evitada cuenta cuando NOVA reutiliza una respuesta y habría podido consultar OpenAI. El ahorro usa el promedio de llamadas anteriores con consumo conocido del mismo tema. Sin muestra, esa llamada queda sin importe. El porcentaje divide el ahorro calculado entre la suma del gasto estimado de atención y el ahorro calculado.</p>
+<p id="testcost"></p>
+<p>La estimación toma los tokens que reporta OpenAI y las <a href="https://developers.openai.com/api/docs/models/gpt-6-luna" target="_blank" rel="noopener noreferrer">tarifas estándar de GPT-6 Luna</a>. Importes en dólares estadounidenses antes de impuestos, sujetos a conciliación con la factura de OpenAI.</p>
+<label for="rate">Para ver una equivalencia en pesos, indica cuántos MXN pagas por 1 USD.</label>
+<input id="rate" type="number" inputmode="decimal" min="0.01" max="999" step="0.01" placeholder="MXN por USD"><p id="pesos" aria-live="polite"></p></details>
+</div>
+</main><script src="/panel-session.js?v=20261124-api1"></script><script type="module" src="./panel.mjs"></script>
+</body></html>
