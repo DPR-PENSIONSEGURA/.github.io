@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Alta de API | Novyra Services</title>
-<link rel="stylesheet" href="alta.css?v=21-074c81">
+<link rel="stylesheet" href="alta.css?v=22-16">
 </head>
 <body>
 <header><div><b aria-hidden="true">N</b> Novyra Services</div><a href="/dashboard.html">Volver al panel</a></header>
@@ -41,6 +41,14 @@
 <section id="receipt" hidden>
 <div class="progress"><ol aria-label="Avance de tu solicitud" id="steps"></ol><button type="button" id="refreshStatus">Actualizar estado</button></div>
 <section id="period" aria-live="polite" hidden></section>
+<section id="kit" aria-labelledby="kitTitle" hidden>
+ <div class="kitIcon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5 12 2l8 4.5v11L12 22l-8-4.5zM4 6.5l8 4.5 8-4.5M12 11v11M8 4.3l8 4.5"/></svg></div>
+ <div><h2 id="kitTitle">Tu paquete de integración</h2>
+ <p>Guía, código de ejemplo y simulador. Si tu certificado público ya está registrado, también viene en el ZIP.</p>
+ <small>Guarda el archivo con tu equipo técnico. Descargarlo no genera cargos.</small></div>
+ <button id="downloadKit" type="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Descargar paquete</span></button>
+ <p role="status" id="kitStatus"></p>
+</section>
 <h2>Comprobante de aceptación</h2><dl id="data"></dl>
 <h3>Documentos originales de tu solicitud</h3>
 <p class="info">Esta copia conserva el texto que aceptaste en la fecha de tu solicitud. La actualización del aviso no cambia tu folio.</p>
@@ -49,6 +57,6 @@
 </article>
 <footer>¿Necesitas ayuda? <a href="mailto:contacto@novyraservices.org">contacto@novyraservices.org</a></footer>
 </main>
-<script type="module" src="sesion.mjs?v=15"></script>
+<script type="module" src="sesion.mjs?v=16"></script>
 </body>
 </html>

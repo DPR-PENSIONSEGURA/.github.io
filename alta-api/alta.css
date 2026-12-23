@@ -11,6 +11,20 @@ body,p,h1,h2,dl{margin:0}
 #period[data-state=current]{border-left-color:#147659;background:#f3fbf8}
 #period[data-state=current] h2{color:#11634b}
 @media print{#period .check,#period button{display:none}}
+#kit{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:22px;margin:22px 0 28px;background:linear-gradient(105deg,#f5f1ff,#fff9f5);border:1px solid #ded3fa;border-radius:18px}
+#kit h2{font-size:1.17rem;color:#40247c;margin:0 0 5px}
+#kit p{font-size:.94rem;color:#403450}
+#kit small{display:block;color:#645c75;font-size:.82rem;margin-top:7px}
+.kitIcon{align-self:start;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#e8defc;color:#58299f}
+#downloadKit{display:flex;align-items:center;justify-content:center;gap:8px;background:#572ba0;color:white;font-size:.94rem}
+#downloadKit:disabled{opacity:.75}
+#downloadKit:hover:not(:disabled){background:#422076}
+#downloadKit:focus-visible{outline:3px solid #cb591e;outline-offset:3px}
+#kitStatus{grid-column:1/-1}
+#kitStatus:empty{display:none}
+#kitStatus[data-fail="true"]{color:#a31d3a}
+@media(max-width:780px){#kit{grid-template-columns:36px minmax(0,1fr);padding:16px;gap:12px}.kitIcon{height:36px;width:36px;border-radius:11px}#downloadKit{grid-column:1/-1}}
+@media print{#kit{display:none}}
 header,header div,.account,.fields{display:flex;align-items:center;gap:12px}
 header{justify-content:space-between;max-width:960px;margin:0 auto;padding:23px;font-weight:750;letter-spacing:-.03em}
 header b{border-radius:11px;background:linear-gradient(130deg,#ec6529,#50248d 74%);color:white;padding:6px 12px;font-size:19px}

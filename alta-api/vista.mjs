@@ -14,6 +14,7 @@ export function mount(request,demo=false){
  $('demo').hidden=!demo;
  if(demo){document.querySelector('header a').hidden=true;$('send').textContent='Simular aceptación'}
  const clear=()=>{
+  if($('kit')){$('kit').hidden=true;$('downloadKit').onclick=null;$('kitStatus').textContent=''}
   if($('period')){$('period').replaceChildren();$('period').hidden=true}
   $('form').reset();$('data').replaceChildren();$('accepted').replaceChildren();$('rules').replaceChildren();
   $('sheet').hidden=true;$('receipt').hidden=true;$('warning').textContent='';$('email').textContent='';
@@ -35,7 +36,7 @@ export function mount(request,demo=false){
   $('form').hidden=!!a;$('receipt').hidden=!a;
   const stage=r.active&&r.decision==='approved'?'active':r.decision||'pending';
   const [heading,description]=({
-   approved:['Solicitud autorizada','Novyra aprobó tu solicitud. El acceso técnico todavía no está activo. Contacta a Novyra para verificar la configuración.'],
+   approved:['Solicitud autorizada','Ya puedes preparar tu integración y probar el simulador. Espera a que aparezca «Acceso activo» para enviar solicitudes reales.'],
    declined:['Solicitud rechazada','Tu cuenta del portal sigue disponible. Si necesitas aclarar la decisión, escribe a Novyra con el folio de abajo.'],
    active:['Acceso activo',r.periodic?'Conserva en tu sistema el consentimiento vigente de cada titular. Tu empresa confirma el aviso aquí cada 15 días, sin adjuntar autorizaciones a cada solicitud.':'Registra en tu sistema la autorización de cada titular y conserva la evidencia. Una aceptación puede incluir varios trámites elegidos por esa persona. La API devuelve una referencia por trámite.'],
    pending:['Solicitud en revisión','Recibimos tu solicitud. Puedes volver a esta página desde tu perfil para consultar la decisión de Novyra.']
@@ -52,6 +53,32 @@ export function mount(request,demo=false){
     return li;
    }));
    $('refreshStatus').onclick=load;
+   if(!demo&&r.decision==='approved'&&a.id&&$('kit')){
+    const button=$('downloadKit'),label=button.querySelector('span'),status=$('kitStatus');
+    $('kit').hidden=false;button.disabled=false;button.removeAttribute('aria-busy');label.textContent='Descargar paquete';
+    button.onclick=async()=>{
+     if(busy||button.disabled)return;
+     const ticket=epoch;
+     button.disabled=true;button.setAttribute('aria-busy','true');label.textContent='Preparando ZIP…';
+     status.textContent='';status.dataset.fail='false';
+     try{
+      const file=await request({op:'package',account:r.account,digest:r.digest,receipt:a.id});
+      if(ticket!==epoch)return;
+      if(!(file instanceof Blob)||file.type!=='application/zip')throw Error('OFFLINE');
+      const link=document.createElement('a'),url=URL.createObjectURL(file);
+      link.href=url;link.download='Novyra-API.zip';link.hidden=true;
+      try{document.body.append(link);link.click()}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+      status.textContent='Descarga iniciada. Extrae el ZIP y abre el archivo LEEME para comenzar.';
+     }catch(e){
+      if(ticket!==epoch)return;
+      if(e.message==='SESSION')return error('SESSION');
+      if(['NOT_APPROVED','NOT_INVITED','CHANGED','ACCOUNT_CHANGED'].includes(e.message))return load();
+      status.dataset.fail='true';status.textContent='No pudimos descargar el paquete. Intenta de nuevo en unos momentos.';
+     }finally{
+      if(ticket===epoch){button.disabled=false;button.removeAttribute('aria-busy');label.textContent='Descargar paquete'}
+     }
+    };
+   }
    if(r.periodic&&r.decision==='approved'){
     const panel=$('period'),p=r.periodic;
     panel.hidden=false;panel.dataset.state=p.state;

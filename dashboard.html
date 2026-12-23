@@ -1052,12 +1052,14 @@ async function cargarPreciosBackend() {
                 if (!perfilApi.open || !user) return;
                 try {
                     const {data} = await requestDashboardApi('/api/v1/cliente/alta-api', {method:'POST',body:JSON.stringify({op:'read'}),cache:'no-store'});
-                    if (id !== seq || !perfilApi.open || auth.currentUser !== user || !data?.periodic) return;
+                    if (id !== seq || !perfilApi.open || auth.currentUser !== user || data?.decision !== 'approved' || !data.receipt?.id) return;
+                    label.textContent = 'Descargar mi paquete de integración';
+                    if (!data.periodic) return;
                     const p = data.periodic;
                     if (p.state === 'current') {
-                        label.textContent = 'Aviso confirmado hasta el ' + new Date(p.expires).toLocaleString('es-MX',{timeZone:'America/Mexico_City',dateStyle:'short',timeStyle:'short'}) + ' · CDMX';
+                        label.textContent = 'Descargar mi paquete · Aviso confirmado hasta el ' + new Date(p.expires).toLocaleString('es-MX',{timeZone:'America/Mexico_City',dateStyle:'short',timeStyle:'short'}) + ' · CDMX';
                     } else {
-                        label.textContent = (p.state === 'expired' ? 'Aviso vencido. Renueva' : 'Confirma') + ' el aviso de tu empresa por 15 días';
+                        label.textContent = 'Descargar mi paquete · ' + (p.state === 'expired' ? 'Aviso vencido. Renueva' : 'Confirma') + ' el aviso de tu empresa por 15 días';
                         label.style.color = 'var(--nv-text)';
                     }
                 } catch { /* El enlace permite volver a consultar al abrir la sección. */ }
