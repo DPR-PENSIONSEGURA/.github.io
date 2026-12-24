@@ -12,7 +12,14 @@ export async function api(path='',{signal}={}){
 export function createMonitor(root,call=api){
  const $=id=>root.getElementById(id),form=$('filters'),dialog=$('detail');let page=1,pages=1,ready=false,sequence=0,listAbort,detailAbort,selected=null,timer;
  const make=(tag,text,cls)=>{const el=root.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
- const chip=item=>make('span',item.source==='taecel'&&['completed','error','cancelled'].includes(item.status)?item.payment_status:labels[item.status]||item.status,'chip '+item.status);
+ function chip(item){
+  if(item.source==='consulta_unica'&&['CU_WA_HANDOFF','CU_WHATSAPP_FALLBACK'].includes(item.code)){
+   const normal=['standard','semanas cotizadas'].includes(String(item.service).trim().toLowerCase());
+   const destination=normal?'a Semanas 9':'a WhatsApp';
+   return make('span',(item.code==='CU_WA_HANDOFF'?'Por pasar ':'Derivado ')+destination,'chip pending');
+  }
+  return make('span',item.source==='taecel'&&['completed','error','cancelled'].includes(item.status)?item.payment_status:labels[item.status]||item.status,'chip '+item.status);
+ }
  const status=(text,error=false)=>{$('message').textContent=text;$('message').className='notice'+(error?' failure':'');};
  function query(){const params=new URLSearchParams();for(const name of ['from','to','source','origin','status','q'])params.set(name,form.elements.namedItem(name).value);params.set('page',page);return '?'+params;}
  function renderRows(items){
@@ -22,7 +29,7 @@ export function createMonitor(root,call=api){
    identity.append(make('span',item.identifier||'Identificador pendiente','identifier'),make('span','Folio: '+item.request_ref,'ref'));
    service.append(make('span',names[item.service]||item.service,'service'),make('span',item.provider,'sub'),make('span',item.origin==='sambot'?'Sam Bot':'Novyra','origin-label'));
    if(item.source==='taecel'&&Number.isFinite(item.total))service.append(make('small','Total: '+new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(item.total),'sub'));
-   state.append(chip(item));if(item.retry_at)state.append(make('small','Reintento '+item.retry_count+' de 2 · '+date(item.retry_at),'sub'));else if(stages[item.state])state.append(make('small',(item.retry_count?'Reintento '+item.retry_count+' de 2 · ':'')+stages[item.state],'sub'));
+   state.append(chip(item));if(item.retry_at)state.append(make('small','Reintento '+item.retry_count+' · '+date(item.retry_at),'sub'));else if(stages[item.state])state.append(make('small',(item.retry_count?'Reintento '+item.retry_count+' · ':'')+stages[item.state],'sub'));
    const button=make('button','Ver respuesta','button secondary small');button.type='button';button.setAttribute('aria-label','Ver respuesta de '+(item.identifier||item.request_ref));button.addEventListener('click',()=>open(item));action.append(button);
    row.append(identity,service,state,updated,action);box.append(row);
   }
@@ -45,7 +52,7 @@ export function createMonitor(root,call=api){
   box.append(chip(item));const grid=make('dl',undefined,'detail-meta');
   field(grid,'Servicio',names[item.service]||item.service);field(grid,item.source==='taecel'?'Teléfono / referencia':'CURP / NSS',item.identifier);field(grid,'Folio de Novyra / Sam Bot',item.request_ref);field(grid,'Origen',item.origin==='sambot'?'Sam Bot':'Novyra');field(grid,'Solicitud creada',date(item.created_at));field(grid,'Último cambio',date(item.updated_at));if(item.provider_uuid)field(grid,'Folio de la API',item.provider_uuid);box.append(grid);
   if(item.source==='taecel'){const amount=v=>Number.isFinite(v)?new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(v):'Sin registro';field(grid,'Cliente',item.customer_email);field(grid,'Resultado de la operación',item.payment_status);field(grid,'Importe',amount(item.amount));field(grid,'Comisión Novyra',amount(item.commission));field(grid,'Total',amount(item.total));field(grid,'TransID TAECEL',item.transaction_id||'Pendiente');field(grid,'Folio TAECEL',item.provider_folio||'Pendiente');if(item.next_check_at)field(grid,'Próxima comprobación',date(item.next_check_at));}
-  if(item.retry_count){field(grid,'Reintentos automáticos',item.retry_count+' de 2');if(item.retry_at)field(grid,'Próximo intento',date(item.retry_at));}
+  if(item.retry_count){field(grid,'Reintentos automáticos',String(item.retry_count));if(item.retry_at)field(grid,'Próximo intento',date(item.retry_at));}
   if(item.code)box.append(make('p','Código registrado: '+item.code,'technical'));
   if(stages[item.state])box.append(make('p',stages[item.state]+'.','detail-note'));
   for(const note of data.notes||[])box.append(make('p',note,'detail-note'));
