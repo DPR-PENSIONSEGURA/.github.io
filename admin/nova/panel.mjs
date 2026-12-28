@@ -1,5 +1,5 @@
 const URL_NOVA='https://novyra-nova-memoria.consultoriadpr.workers.dev/v1/estado';
-const temas={factubot:'FactuBot',papeleria:'Papelería digital',catalogo:'Catálogo general',demora:'Seguimiento de trámite',recarga:'Saldo y recargas'};
+const temas={precio:'Precios y tiempos de entrega',factubot:'FactuBot',papeleria:'Papelería digital',catalogo:'Catálogo general',demora:'Seguimiento de trámite',recarga:'Saldo y recargas'};
 const n=v=>Number(v||0).toLocaleString('es-MX');
 const cantidad=(v,uno,varios)=>n(v)+' '+(v===1?uno:varios);
 const formato=(v,c='USD')=>v===0?'$0.00 '+c:'$'+(v/1e9).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:9})+' '+c;
@@ -13,6 +13,7 @@ function presentar(){
  if(!data)return;
  const periodo=data.periodos.find(p=>p.dias===dias);
  const ensayo=periodo.datos.find(x=>x.tema==='ensayo');
+ const precios=periodo.datos.find(x=>x.tema==='precio');
  const suma=k=>periodo.datos.reduce((v,x)=>v+(x.tema==='ensayo'?0:x[k]),0);
  const activas=data.activas.length,evitadas=suma('evitadas'),sinMuestra=suma('sinMuestra'),costo=suma('costo'),ahorro=suma('ahorro');
  const gastoConocido=!suma('sinUso')||suma('llamadas')>suma('sinUso');
@@ -42,7 +43,8 @@ function presentar(){
    const a=data.activas.find(d=>d.tema===tema);
    const fila=elemento('div','');fila.className='row';fila.setAttribute('role','row');
    const importe=x?.sinMuestra&&x.sinMuestra===x.evitadas?'Sin muestra':formato(x?.ahorro||0).replace(' USD','');
-   for(const [i,valor] of [label,a?'Aprendida':'Sin guardar',n(x?.memoria),n(x?.evitadas),importe].entries()){
+   const dinamica=tema==='precio';
+   for(const [i,valor] of [label,a?(dinamica?'Automática':'Aprendida'):'Sin guardar',dinamica?'—':n(x?.memoria),dinamica?'—':n(x?.evitadas),dinamica?'—':importe].entries()){
      const celda=elemento('span',valor);celda.setAttribute('role','cell');
      if(i===1){celda.className='badge'+(a?' on':'');if(a)celda.title='Desde el '+fecha(a.fecha)}
      if(i>=2)celda.dataset.label=['Reutilizaciones','Llamadas evitadas','Ahorro en USD'][i-2];
@@ -54,7 +56,8 @@ function presentar(){
  $('activity').replaceChildren();
  for(const [nombre,v] of [
   ['Borradores publicados',suma('propuestas')],['Respuestas enviadas',suma('envios')],
-  ['Cotizaciones sin IA',periodo.datos.find(d=>d.tema==='precio')?.propuestas||0],
+  ['Cotizaciones automáticas enviadas',precios?.automaticas||0],
+  ['Cotizaciones enviadas con aprobación',(precios?.envios||0)-(precios?.automaticas||0)],
   ['Versiones corregidas',cambios('CORREGIR')],['Pruebas internas',ensayo?.propuestas||0]
  ])$('activity').append(elemento('dt',nombre),elemento('dd',n(v)));
  poner('testcost','Los ensayos se muestran por separado. En este periodo registraron '+cantidad(ensayo?.llamadas,'llamada','llamadas')+' y '+formato(ensayo?.costo||0)+' de consumo estimado.'+(ensayo?.sinUso?' Hay llamadas sin consumo confirmado.':''));
