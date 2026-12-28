@@ -1,5 +1,6 @@
-export const CAMBIO_SEMANAS = Date.parse('2026-12-17T00:00:00-06:00');
-export function precioSemanas(ahora=Date.now()){return ahora>=CAMBIO_SEMANAS?20:22;}
+export const CAMBIO_SEMANAS = Date.parse('2026-12-28T00:00:00-06:00');
+const ANTERIOR_SEMANAS = Date.parse('2026-12-17T00:00:00-06:00');
+export function precioSemanas(ahora=Date.now()){return ahora>=CAMBIO_SEMANAS?19:ahora>=ANTERIOR_SEMANAS?20:22;}
 export const esSemanaNormal = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase() === 'SEMANAS COTIZADAS';
 export function curpValida(value) {
     const s = String(value || '').toUpperCase();

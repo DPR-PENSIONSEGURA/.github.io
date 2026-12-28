@@ -560,8 +560,8 @@
         import { cargarAvisosPortal } from "/avisos-portal.mjs?v=20261208";
         import {crearDescargador} from './novyra-descargas.mjs?v=20261129-1';
         import {crearReintentoSemanas, puedeReintentarSemana, haySemanaPendiente} from './novyra-reintento-semanas.mjs?v=20261130-1';
-        import {crearFormularioSemanas} from './novyra-semanas-form.mjs?v=semanas-20-20261217';
-        import {CAMBIO_SEMANAS,precioSemanas} from './novyra-semanas-pares.mjs?v=semanas-20-20261217';
+        import {crearFormularioSemanas} from './novyra-semanas-form.mjs?v=semanas-19-20261228';
+        import {CAMBIO_SEMANAS,precioSemanas} from './novyra-semanas-pares.mjs?v=semanas-19-20261228';
         import { crearEditorLote } from "./novyra-lotes.mjs?v=20261114-infonavit-api";
         import { createMiucUI } from "./novyra-miuc.mjs?v=20261116-entrega-2";
         let editorLoteActivo = null;
@@ -748,7 +748,7 @@ function aplicarCambioSemanas(){
     const pendiente=CAMBIO_SEMANAS-Date.now();
     if(pendiente>0){ setTimeout(aplicarCambioSemanas, Math.min(2147483000,pendiente+10));return; }
     const k="SEMANAS COTIZADAS";
-    if(preciosBackendListos&&Number(preciosBackend[k])===22){
+    if(preciosBackendListos&&[20,22].includes(Number(preciosBackend[k]))){
         preciosBackend[k]=precioSemanas();aplicarPreciosBackend();actualizarInicioServicios();
         if(categoriaActual==="IMSS"&&typeof window.mostrarTramites==="function")window.mostrarTramites("IMSS");
     }
@@ -780,6 +780,7 @@ async function cargarPreciosBackend() {
         }
         OPCIONES_ESTADO_CUENTA_AFORE = Array.isArray(data.aforeOptions) ? data.aforeOptions : [];
         preciosBackend = data.prices || {};
+        if(Date.now()>=CAMBIO_SEMANAS && Number(preciosBackend["SEMANAS COTIZADAS"])===20 && Date.now()-CAMBIO_SEMANAS<120000) preciosBackend["SEMANAS COTIZADAS"]=precioSemanas();
         premiumState = data.premium || { activo: false };
         paquetesUsuario = Array.isArray(data.paquetes)?data.paquetes:[];
         aplicarPreciosBackend();
