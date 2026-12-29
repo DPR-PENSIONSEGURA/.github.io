@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="./novyra-reintento-semanas.css?v=20261130-1">
+    <link rel="stylesheet" href="./operaciones-imss/aviso.css?v=p1">
     <link rel="stylesheet" href="./novyra-semanas-form.css?v=pares-20261228-2">
     <title>NOVYRA SERVICES | Panel Asesor</title>
     <link rel="stylesheet" href="./novyra-miuc.css?v=20261116-1">
@@ -560,6 +561,7 @@
         import { cargarAvisosPortal } from "/avisos-portal.mjs?v=20261208";
         import {crearDescargador} from './novyra-descargas.mjs?v=20261129-1';
         import {crearReintentoSemanas, puedeReintentarSemana, haySemanaPendiente} from './novyra-reintento-semanas.mjs?v=20261130-1';
+        import {avisoAsesor} from './operaciones-imss/aviso.mjs?v=p1';
         import {crearFormularioSemanas} from './novyra-semanas-form.mjs?v=pares-20261228-1';
         import {CAMBIO_SEMANAS,precioSemanas} from './novyra-semanas-pares.mjs?v=pares-20261228-1';
         import { crearEditorLote } from "./novyra-lotes.mjs?v=20261114-infonavit-api";
@@ -1631,7 +1633,8 @@ function prepararPasosCuestionario(content) {
             consultaMiuc ||= createMiucUI();
             return consultaMiuc.open({api:requestDashboardApi,price:obtenerPrecioTramite(t)||80,getPremium:()=>obtenerBeneficioPremium({...t,categoria:'INF'}),after:async()=>{await cargarPreciosBackend();await cargarSaldo();await cargarHistorial();}},reference||null);
         };
-        window.prepararTramite = (t) => {
+        const avisoPiloto=avisoAsesor(requestDashboardApi,()=>auth.currentUser?.uid);
+        window.prepararTramite = async (t) => {
             if (t && semanasNormalesPausadas20261204(t.nombre)) {
                 alert(SEMANAS_PAUSA_AVISO_20261204);
                 return;
@@ -1639,11 +1642,21 @@ function prepararPasosCuestionario(content) {
             if (!t || t.pausado === true || editorLoteActivo?.busy) return;
             if(t.pideMiuc)return window.abrirConsultaMiuc();
             if(normalizarClavePrecio(t.nombre) === "SEMANAS COTIZADAS"){
-                editorLoteActivo=crearFormularioSemanas({content:document.getElementById('formContent'),t,api:requestDashboardApi,
+                const uidPiloto=auth.currentUser?.uid;
+                const estado=await avisoPiloto.revisar();
+                if(!estado||uidPiloto!==auth.currentUser?.uid||editorLoteActivo?.busy)return false;
+                if(estado.active)t={...t,nss:false};
+                const enviarPiloto=(ruta,options)=>{
+                  if(uidPiloto!==auth.currentUser?.uid)throw Error("La sesión cambió. Reabre la solicitud.");
+                  if(estado.active)options={...options,body:JSON.stringify({...JSON.parse(options.body),piloto_version:estado.version})};
+                  return requestDashboardApi(ruta,options);
+                };
+                editorLoteActivo=crearFormularioSemanas({content:document.getElementById('formContent'),t,api:enviarPiloto,
                     beneficios:()=>{const p=paqueteParaTramite(t);return {paquete:p?{id:p.id,restantes:Math.max(0,Number(p.total)-Number(p.usados))}:null,premium:premiumState?.activo===true?Number(premiumState.solicitudes_restantes??premiumState.infonavit_restantes??0):0};},
                     actualizar:async()=>{await cargarPreciosBackend();await cargarSaldo();await cargarHistorial();},
                     finalizar:()=>document.getElementById('modalTramite').classList.add('hidden')});
-                window.abrirModal('modalTramite');return;
+                if(estado.active)avisoPiloto.mostrarFecha(document.getElementById('formContent'),estado);
+                window.abrirModal('modalTramite');return true;
             }
             const content = document.getElementById('formContent');
             t = {...t,paquete_id:paqueteParaTramite(t)?.id || null};
@@ -2365,8 +2378,8 @@ vacuna_covid: val('vacuna_covid_p'),
             obtenerServicio: () => Object.values(TRAMITES).flat().find(t => normalizarClavePrecio(t.nombre) === 'SEMANAS COTIZADAS'),
             ocupado: () => editorLoteActivo?.busy === true || !document.getElementById('modalTramite').classList.contains('hidden'),
             actualizarHistorial: rows => { historialSolicitudesCache = rows; firmaHistorial = null; window.buscarHistorialGlobal(); },
-            abrirFormulario: (s, t) => {
-                window.prepararTramite({...t, reintento_origen_id: String(s.id)});
+            abrirFormulario: async (s, t) => {
+                if(!await window.prepararTramite({...t, reintento_origen_id: String(s.id)}))return;
                 const input = document.getElementById('curp_p');
                 if (!input || document.getElementById('modalTramite').classList.contains('hidden')) throw Error('No pudimos abrir el formulario de reintento.');
                 if (editorLoteActivo?.loadIdentifiers) editorLoteActivo.loadIdentifiers([s.curp], s.nss || s.detalles_extra?.nss);

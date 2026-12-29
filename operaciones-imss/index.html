@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#302565"><meta name="referrer" content="no-referrer">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://api-326bly7kmq-uc.a.run.app; object-src 'none'; base-uri 'none'; form-action 'none'">
+ <title>Centro de operaciones IMSS · Novyra</title>
+ <link rel="icon" href="/icons/novyra-192.png"><link rel="manifest" href="./app.webmanifest">
+ <link rel="stylesheet" href="./estilo.css?v=1">
+</head>
+<body>
+ <header><nav><div class="identity"><img src="/icons/novyra-192.png" alt="" width="36" height="36"><strong>Novyra</strong><span>Operaciones</span></div><a id="back" hidden href="/admin.html">Volver al panel</a><button hidden class="minor" id="exit">Cerrar sesión</button></nav></header>
+ <main>
+ <div id="toast" role="status" hidden></div>
+ <section id="login" hidden>
+ <div class="cover">
+  <div class="tag">EQUIPO NOVYRA</div>
+   <h1>Centro de operaciones IMSS</h1>
+  <p>Semanas cotizadas normales</p>
+  <svg viewBox="0 0 330 148" role="img" aria-label="Documento recibido, revisado y entregado">
+   <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M30 77H306" stroke-dasharray="3 7"/>
+   <path d="M28 39h42l18 18v60H28z M70 39v18h18M41 71h30M41 83h30M41 95h17" fill="#342b77" stroke-width="2"/>
+   <rect x="132" y="30" width="70" height="86" rx="9" fill="#42337e" stroke-width="2"/>
+   <path d="M146 54l5 5 9-10m-14 27 5 5 9-10m-14 27 5 5 9-10M169 54h20m-20 22h20m-20 22h20" stroke-width="3"/>
+   <circle cx="274" cy="77" r="32" fill="#ffb370" stroke="none"/>
+   <path d="M260 77l11 11 18-22" stroke="#382967" stroke-width="5"/>
+   </g>
+  </svg>
+  <p class="tip">Acceso exclusivo de operadores. Usa una carpeta independiente para los PDF del turno.</p>
+ </div>
+ <form id="signin">
+   <h2 id="heading">Inicia sesión</h2>
+   <p class="muted">Usa tu acceso de Operaciones IMSS.</p>
+   <label>Usuario<select id="who" name="username"><option value="uno">Asesor 1</option><option value="dos">Asesor 2</option></select></label>
+   <label id="invLabel" hidden>Código de invitación<input type="password" id="inv" autocomplete="off" spellcheck="false"></label>
+   <label><span id="passTitle">Contraseña</span><input type="password" id="pass" required minlength="12" maxlength="160" autocomplete="current-password"></label>
+   <label id="againLabel" hidden>Repite la contraseña<input id="again" type="password" autocomplete="new-password"></label>
+   <button class="primary" id="enter">Entrar al centro</button>
+   <button class="link" type="button" id="activate">Primera vez · Activar mi acceso</button>
+ </form>
+ </section>
+ <section id="board" hidden>
+  <div class="title"><div><div class="tag">SEMANAS COTIZADAS NORMALES</div><h1 id="name">Centro de operaciones IMSS</h1></div>
+    <div class="actions"><button class="minor" id="export" hidden>Descargar corte</button><button class="minor" id="refresh">Actualizar</button><button id="run" class="primary" hidden></button></div>
+  </div>
+  <div id="pilot" hidden>
+    <div class="banner">
+      <div><div class="actions"><strong>Piloto de 50 solicitudes</strong><span id="flag"></span></div>
+      <p id="brief"></p><progress value="0" max="50" id="progress"></progress></div>
+      <div class="number"><span id="used">0</span><small> / 50</small></div>
+    </div>
+    <div id="team"></div>
+  </div>
+  <div id="station" hidden>
+   <div class="white folder"><div><h2 id="fstatus">Carga automática de PDF</h2><p id="fhelp"></p></div><div class="actions"><button id="folder" class="primary">Vincular carpeta</button><button class="minor" id="install" hidden>Instalar aplicación</button></div></div>
+   <div id="focus" hidden class="white work"></div>
+   <input hidden id="manual" type="file" accept="application/pdf,.pdf">
+  </div>
+  <div id="metrics"></div>
+  <section class="white tray"><div class="title"><h2>Bandeja de solicitudes</h2><select id="view" aria-label="Filtrar solicitudes"><option value="open">Por atender</option><option value="all">Todas</option><option value="cola">En cola</option><option value="trabajando">En atención</option><option value="contacto">Requieren al titular</option><option value="revision">En revisión</option><option value="listo">Entregadas</option><option value="cerrado">Cerradas</option></select></div>
+  <div id="rows"></div></section>
+  <footer><span id="stamp"></span><span>Hora de Ciudad de México</span></footer>
+ </section>
+ <dialog id="invitation"><h2 id="invitationTitle"></h2>
+ <p>Comparte el enlace y el código por canales privados. El código vence en 30 minutos y solo funciona una vez.</p>
+ <label>Acceso del operador<input type="text" readonly id="url"></label><label>Código de invitación<input type="text" readonly id="code" spellcheck="false"></label>
+ <div class="actions"><button class="minor" id="copyUrl">Copiar enlace</button><button class="minor" id="copyCode">Copiar código</button><button class="primary" id="done">Cerrar</button></div>
+ <p id="copied" role="status"></p></dialog>
+ </main>
+ <script type="module" src="./app.mjs?v=1"></script>
+</body></html>

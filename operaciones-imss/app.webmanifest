@@ -1,0 +1,10 @@
+{
+ "name":"Novyra · Operaciones IMSS",
+ "short_name":"Novyra IMSS",
+ "start_url":"/operaciones-imss/",
+ "scope":"/operaciones-imss/",
+ "display":"standalone",
+ "background_color":"#faf9fe",
+ "theme_color":"#302565",
+ "icons":[{"src":"/icons/novyra-192.png","type":"image/png","sizes":"192x192"},{"src":"/icons/novyra-512.png","type":"image/png","sizes":"512x512"}]
+}

@@ -1,0 +1,190 @@
+import {vigilar} from './carpeta.mjs?v=1';
+const $=id=>document.getElementById(id);
+const control=new URLSearchParams(location.search).get('vista')==='control';
+const api='https://api-326bly7kmq-uc.a.run.app/api/v1/'+(control?'admin/panel/':'')+'operaciones-imss';
+const sessionKey=control?'dpr_staff_token':'nv_imss_exclusivo';
+const getToken=()=>sessionStorage.getItem(sessionKey);
+const states={reserva:'Confirmando',cola:'En cola',trabajando:'En atención',revision:'En revisión',contacto:'Requiere al titular',subiendo:'Verificando PDF',listo:'Entregada',cerrado:'Cerrada'};
+const account={activo:'Acceso activo',pendiente:'Sin activar',invitado:'Invitación vigente'};
+const fmt=at=>new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(at));
+const make=(tag,text,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+const block=cls=>make('div',null,cls);
+const button=(text,cls,fn)=>{const b=make('button',text,cls);b.type='button';b.onclick=()=>guard(fn);return b};
+const badge=(text,state)=>make('span',text,'badge '+state);
+const say=(text,bad=false)=>{$('toast').hidden=false;$('toast').className=bad?'bad':'';$('toast').textContent=text};
+let model,working=false,refreshing=false,epoch=0,manualId='',promptInstall=null;
+const current=()=>model?.items.find(j=>j.state==='trabajando'&&j.curp);
+const watcher=vigilar({active:current,send:(f,id)=>guard(()=>send(f,id)),warn:m=>say(m,true)});
+const folderName=()=>model.me==='uno'?'IMSS-1':'IMSS-2';
+const done=j=>['listo','cerrado'].includes(j.state);
+async function guard(fn){
+ if(working)return;working=true;$('toast').hidden=true;
+ try{await fn()}catch(e){say(e.message,true)}finally{working=false}
+}
+function closeSession(){
+ epoch++;watcher.clear();model=null;
+ if(!control)sessionStorage.removeItem(sessionKey);
+ $('rows').replaceChildren();$('focus').replaceChildren();$('board').hidden=true;$('exit').hidden=true;$('login').hidden=control;
+ $('invitation').close();$('code').value='';$('pass').value=$('inv').value=$('again').value='';
+}
+async function rpc(route='',body){
+ const file=body instanceof Blob;
+ const res=await fetch(api+route,{method:body?'POST':'GET',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',
+    signal:AbortSignal.timeout(file?60000:20000),headers:{...(route==='/login'?{}:{Authorization:'Bearer '+getToken()}),...(body?{'Content-Type':file?'application/pdf':'application/json'}:{})},
+    body:body?(file?body:JSON.stringify(body)):undefined});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok||!data.success){
+   if([401,403].includes(res.status)&&route!=='/login')closeSession();
+   throw Error(data.message||'Operación sin confirmar. Actualiza antes de volver a intentar.');
+ }
+ return data;
+}
+async function update(){
+ if(!getToken())return;
+ const gen=++epoch;refreshing=true;
+ try{
+  const data=await rpc(control?'':'/cola');
+  if(gen!==epoch)return;
+  const previous=current()?.id;model=data;
+  if(!control&&previous!==current()?.id)watcher.focus();
+  $('login').hidden=true;$('board').hidden=false;$('exit').hidden=control;
+  $('pilot').hidden=!control;$('station').hidden=control;
+  if(control)renderAdmin();else renderStation();
+  renderRows();$('stamp').textContent='Actualizado el '+fmt(Date.now());
+ }finally{refreshing=false}
+}
+async function admin(action,agent,id){
+ if(['invite','revoke'].includes(action)&&model.people.find(p=>p.id===agent)?.status!=='pendiente'&&!confirm('El acceso anterior quedará invalidado y se pausarán las entradas. ¿Continuar?'))return;
+ const r=await rpc('',{action,agent,id});
+ if(r.secret){
+   $('invitationTitle').textContent=model.people.find(p=>p.id===agent).name;
+   $('url').value=location.origin+'/operaciones-imss/';$('code').value=r.secret;$('copied').textContent='';
+   $('invitation').showModal();
+ }
+ await update();
+}
+function renderAdmin(){
+ const {people,items,enabled,limit}=model;
+ $('export').hidden=false;$('export').disabled=!items.length;
+ const full=items.length>=limit;
+ $('flag').textContent=full?'Cupo completo':enabled?'En curso':model.started?'En pausa':'Preparado';
+ $('brief').textContent=full?'Las solicitudes nuevas siguen la ruta habitual.':enabled?'Las nuevas solicitudes del portal se asignan por turnos.':!people.every(p=>p.status==='activo')?'Activa los dos accesos antes de iniciar. Las solicitudes siguen la ruta habitual.':'Al iniciar, los folios del piloto quedarán exclusivamente en estas bandejas.';
+ $('used').textContent=items.length;$('progress').value=items.length;
+ $('run').hidden=full;$('run').textContent=enabled?'Pausar entradas':model.started?'Reanudar piloto':'Iniciar piloto';
+ $('run').disabled=!enabled&&!people.every(p=>p.status==='activo');
+ $('run').onclick=()=>guard(async()=>{
+  if(confirm(enabled?'Los folios asignados seguirán disponibles. ¿Pausar nuevas entradas?':'¿Asignar a este equipo las siguientes '+(limit-items.length)+' Semanas normales del portal sin enviarlas a proveedores?'))await admin(enabled?'pause':'start');
+ });
+ $('team').replaceChildren();
+ for(const [idx,p] of people.entries()){
+   const list=items.filter(j=>j.assigned===p.id),results=list.filter(j=>j.state==='listo');
+   const card=block('white person'),header=block('kicker'),tools=block('actions');
+   header.append(make('strong',(idx+1)+' · '+p.name),badge(account[p.status],p.status));
+   const avg=results.length?Math.round(results.reduce((n,j)=>n+j.updated-j.at,0)/results.length/60000)+' min en promedio':'Sin tiempo medio aún';
+   card.append(header,make('p',list.length+' asignadas · '+results.length+' entregadas · '+avg));
+   tools.append(button(p.status==='pendiente'?'Generar invitación':p.status==='invitado'?'Nueva invitación':'Restablecer acceso','minor',()=>admin('invite',p.id)));
+   if(p.status!=='pendiente')tools.append(button('Revocar','link',()=>admin('revoke',p.id)));
+   card.append(tools);$('team').append(card);
+ }
+}
+function folderUI(){
+ const on=watcher.connected();
+ $('folder').textContent=on?'Desvincular':'Vincular carpeta';
+ $('folder').hidden=!window.showDirectoryPicker;
+ $('fstatus').textContent=on?'Carpeta activa · '+folderName():'Carga automática de PDF';
+ $('fhelp').textContent=!window.showDirectoryPicker?'Abre esta página en Chrome o Edge de escritorio para vincular una carpeta. También puedes adjuntar el PDF manualmente.':on?'Guarda solo el PDF del folio en atención. Mantén abierta esta ventana.':'Crea una carpeta local vacía llamada '+folderName()+'. Se leerán solo los PDF nuevos mientras la aplicación permanezca abierta.';
+}
+async function action(id,action){
+ await rpc('/folio',{id,action});await update();
+}
+async function send(file,id){
+ if(!id||current()?.id!==id||!file.name.toLowerCase().endsWith('.pdf')||!file.size||file.size>8388608)throw Error('Revisa que corresponda al folio actual y sea un PDF de hasta 8 MB.');
+ say('Verificando la constancia. No repitas la carga.');
+ try{
+  const r=await rpc('/documento/'+encodeURIComponent(id),file);
+  say(r.duplicate?'El archivo ya estaba entregado.':'PDF entregado en el folio '+id.slice(0,8)+'.');
+ }catch(e){say(e.name==='TimeoutError'||e.name==='TypeError'?'No se confirmó el resultado. Actualiza el folio antes de reintentar.':e.message,true)}
+ await update();
+}
+function renderStation(){
+ $('name').textContent=model.people[0].name;folderUI();
+ const j=current(),panel=$('focus');panel.hidden=!j;panel.replaceChildren();
+ if(!j)return;
+ const row=block('actions'),tools=block('actions'),link=make('a','Abrir portal del IMSS','minor');
+ link.href='https://www.imss.gob.mx/tramites/imss02025a';link.rel='noopener noreferrer';link.target='_blank';
+ row.append(make('code',j.curp),button('Copiar CURP','minor',async()=>{await navigator.clipboard.writeText(j.curp);say('CURP copiada.')}),link);
+ panel.append(make('h2','En atención · '+j.id.slice(0,8)),row,make('p','El titular debe validar su identidad en el portal oficial cuando corresponda. Nunca solicites contraseñas ni códigos. Si falta información, marca «Requiere al titular».'));
+ tools.append(button('Adjuntar PDF','primary',()=>{manualId=j.id;$('manual').click()}),
+   button('Requiere al titular','minor',()=>action(j.id,'contact')),button('Pedir revisión','minor',()=>action(j.id,'review')),button('Devolver a mi cola','link',()=>action(j.id,'release')));
+ panel.append(tools);
+}
+function renderRows(){
+ const all=model.items,by=state=>all.filter(j=>j.state===state).length;
+ $('metrics').replaceChildren();
+ for(const [label,n] of [['Por atender',all.filter(j=>!done(j)).length],['Entregadas',by('listo')],['Falta el titular',by('contacto')],['En revisión',by('revision')]]){
+  const stat=block('white stat');stat.append(make('small',label),make('b',String(n)));$('metrics').append(stat);
+ }
+ const filter=$('view').value,rows=all.filter(j=>filter==='all'||(filter==='open'?!done(j):j.state===filter));
+ const box=$('rows');box.replaceChildren();
+ if(!rows.length)box.append(make('p',filter==='open'?'No hay solicitudes por atender.':'Sin solicitudes en esta vista.','empty'));
+ for(const j of rows){
+  const row=block('row'),details=block(),actions=block('actions'),state=block();
+  details.append(make('strong','Folio '+j.id.slice(0,8)),make('small',fmt(j.at)));
+  const person=model.people.find(p=>p.id===j.assigned);
+  state.append(badge(states[j.state],j.state));if(j.note)state.append(make('small',j.note));
+  const allowed=['cola','revision','contacto'].includes(j.state);
+  if(control){
+   const other=model.people.find(p=>p.id!==j.assigned&&p.status==='activo');
+   actions.append(button('Copiar folio','link',async()=>{await navigator.clipboard.writeText(j.id);say('Folio completo copiado.')}));
+   if(other&&(allowed||j.state==='trabajando'))actions.append(button('Reasignar','minor',()=>confirm('¿Transferir este folio a '+other.name+'?')&&admin('assign',other.id,j.id)));
+  }else if(allowed&&!current())actions.append(button('Atender','minor',()=>action(j.id,'take')));
+  row.append(details,make('span',person.name),state,actions);box.append(row);
+ }
+}
+$('activate').onclick=()=>{
+ const on=$('invLabel').hidden;
+ $('invLabel').hidden=$('againLabel').hidden=!on;
+ $('inv').required=$('again').required=on;$('pass').autocomplete=on?'new-password':'current-password';
+ $('passTitle').textContent=on?'Crea una contraseña de al menos 12 caracteres':'Contraseña';
+ $('heading').textContent=on?'Activa tu acceso':'Inicia sesión';$('activate').textContent=on?'Ya tengo contraseña':'Primera vez · Activar mi acceso';$('enter').textContent=on?'Activar y entrar':'Entrar al centro';
+};
+$('signin').onsubmit=e=>{e.preventDefault();guard(async()=>{
+ const activating=!$('invLabel').hidden,password=$('pass').value;
+ if(activating&&password!==$('again').value)throw Error('Las contraseñas no coinciden.');
+ const result=await rpc('/login',{user:$('who').value,password,invite:activating?$('inv').value.trim():''});
+ sessionStorage.setItem(sessionKey,result.token);
+ $('signin').reset();if(activating)$('activate').click();
+ await update();
+})};
+$('exit').onclick=()=>guard(async()=>{try{await rpc('/logout',{})}finally{closeSession()}});
+$('refresh').onclick=()=>guard(update);
+ $('export').onclick=()=>guard(async()=>{
+  if(!control)return;
+  await update();
+  const lines=[['Folio','Responsable actual','Estado','Entrada CDMX','Último cambio CDMX','Minutos a entrega','Requirió al titular','Tuvo revisión']];
+  for(const j of model.items)lines.push([j.id,model.people.find(p=>p.id===j.assigned).name,states[j.state],fmt(j.at),fmt(j.updated),j.state==='listo'?Math.round((j.updated-j.at)/6000)/10:'',j.contact?'Sí':'No',j.review?'Sí':'No']);
+  const text=lines.map(line=>line.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const a=make('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download='Novyra-piloto-IMSS.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+ });
+$('back').hidden=!control;$('view').onchange=renderRows;
+$('manual').onchange=()=>{const f=$('manual').files[0];$('manual').value='';if(f)guard(()=>send(f,manualId))};
+$('folder').onclick=()=>guard(async()=>{
+ if(watcher.connected())watcher.clear();
+ else try{await watcher.choose(await window.showDirectoryPicker({mode:'read',id:'novyra-imss'}),folderName())}catch(e){if(e.name!=='AbortError')throw e}
+ folderUI();
+});
+$('done').onclick=()=>$('invitation').close();
+$('invitation').onclose=()=>{$('code').value='';$('copied').textContent=''};
+for(const [id,target] of [['copyUrl','url'],['copyCode','code']])$(id).onclick=async()=>{
+ try{await navigator.clipboard.writeText($(target).value);$('copied').textContent='Copiado.'}catch{$(target).select();$('copied').textContent='Selecciona y copia el texto.'}
+};
+window.addEventListener('beforeinstallprompt',e=>{
+ if(control)return;e.preventDefault();promptInstall=e;$('install').hidden=false;
+});
+$('install').onclick=async()=>{await promptInstall?.prompt();$('install').hidden=true;promptInstall=null};
+if(!getToken()){
+ if(control)say('Abre esta sección desde el menú de administración con tu cuenta propietaria.',true);
+ else $('login').hidden=false;
+}else guard(update);
+setInterval(()=>{if(!working&&!refreshing&&getToken()&&!$('invitation').open)update().catch(()=>say('No se pudo actualizar la bandeja. Revisa la conexión.',true))},30000);
+if(!control)setInterval(()=>{if(!working&&!refreshing&&getToken()&&current())watcher.tick().catch(()=>{watcher.clear();if(model)folderUI();say('Se perdió acceso a la carpeta. Vuelve a vincularla.',true)})},2400);
