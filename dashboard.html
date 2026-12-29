@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="./novyra-reintento-semanas.css?v=20261130-1">
-    <link rel="stylesheet" href="./novyra-semanas-form.css?v=20261130-1">
+    <link rel="stylesheet" href="./novyra-semanas-form.css?v=pares-20261228-1">
     <title>NOVYRA SERVICES | Panel Asesor</title>
     <link rel="stylesheet" href="./novyra-miuc.css?v=20261116-1">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -560,8 +560,8 @@
         import { cargarAvisosPortal } from "/avisos-portal.mjs?v=20261208";
         import {crearDescargador} from './novyra-descargas.mjs?v=20261129-1';
         import {crearReintentoSemanas, puedeReintentarSemana, haySemanaPendiente} from './novyra-reintento-semanas.mjs?v=20261130-1';
-        import {crearFormularioSemanas} from './novyra-semanas-form.mjs?v=semanas-19-20261228';
-        import {CAMBIO_SEMANAS,precioSemanas} from './novyra-semanas-pares.mjs?v=semanas-19-20261228';
+        import {crearFormularioSemanas} from './novyra-semanas-form.mjs?v=pares-20261228-1';
+        import {CAMBIO_SEMANAS,precioSemanas} from './novyra-semanas-pares.mjs?v=pares-20261228-1';
         import { crearEditorLote } from "./novyra-lotes.mjs?v=20261114-infonavit-api";
         import { createMiucUI } from "./novyra-miuc.mjs?v=20261116-entrega-2";
         let editorLoteActivo = null;
@@ -1033,6 +1033,7 @@ async function cargarPreciosBackend() {
 
             if (!response.ok) {
                 const e=new Error(data.error || data.message || data.raw || `Error ${response.status}`);
+                e.code=data.error_code||data.code;
                 e.deliveryUncertain=solicitudIndividual && response.status>=500;throw e;
             }
 
@@ -2368,11 +2369,11 @@ vacuna_covid: val('vacuna_covid_p'),
                 window.prepararTramite({...t, reintento_origen_id: String(s.id)});
                 const input = document.getElementById('curp_p');
                 if (!input || document.getElementById('modalTramite').classList.contains('hidden')) throw Error('No pudimos abrir el formulario de reintento.');
-                if (editorLoteActivo?.loadIdentifiers) editorLoteActivo.loadIdentifiers([s.curp]);
+                if (editorLoteActivo?.loadIdentifiers) editorLoteActivo.loadIdentifiers([s.curp], s.nss || s.detalles_extra?.nss);
                 else input.value = s.curp;
                 const notice = document.createElement('aside'); notice.className = 'nv-retry-notice'; notice.setAttribute('role','note');
                 const title = document.createElement('strong'); title.textContent = 'Reintentar semanas cotizadas';
-                const text = document.createElement('p'); text.textContent = 'Revisa la CURP antes de confirmar. Se creará una nueva solicitud con tu tarifa o beneficio vigente, que verás al enviarla. La solicitud anterior se conserva en tu historial.';
+                const text = document.createElement('p'); text.textContent = 'Revisa los datos antes de confirmar. Se creará una nueva solicitud con tu tarifa o beneficio vigente, que verás al enviarla. La solicitud anterior se conserva en tu historial.';
                 notice.append(title,text); document.getElementById('formContent').prepend(notice); input.focus();
             }
         });

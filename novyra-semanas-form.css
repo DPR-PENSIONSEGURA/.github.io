@@ -1,5 +1,11 @@
 .nv-weeks-title { font-size: 22px; font-weight: 800; margin: 0 0 20px; color: #262262; }
-.nv-weeks-input { width: 100%; min-height: 115px; margin: 8px 0; font-size: 15px; text-transform: uppercase; }
+.nv-weeks-input { width: 100%; min-height: 115px; margin: 0 0 8px; font-size: 16px; text-transform: uppercase; resize: vertical; }
+.nv-weeks-input[rows="1"] { min-height: 50px; }
+.nv-weeks-nss { margin: 4px 0 12px; }
+.nv-weeks-nss[hidden] { display: none; }
+.nv-weeks-number { margin-top: 4px; color: #475569; font-size: 12px; }
+.nv-weeks-review:empty { display: none; }
+.nv-weeks-review + [role="status"]:not(:empty) { color: #9f1239; font-weight: 600; }
 .nv-weeks-prices { margin: 14px 0; padding: 12px 14px; border-radius: 12px; background: #f5f3ff; color: #5b21b6; font-size: 14px; line-height: 1.5; }
 .nv-weeks-consent { margin: 16px 0; padding: 18px; border: 1px solid #ddd6fe; border-radius: 16px; background: #faf5ff; color: #3b236b; font-size: 14px; line-height: 1.55; }
 .nv-weeks-consent p { margin-top: 8px; }
@@ -15,6 +21,11 @@
 .nv-weeks-table { width: 100%; font-size: 13px; border-collapse: collapse; text-align: left; }
 .nv-weeks-table th, .nv-weeks-table td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
 .nv-weeks-table th { color: #5b21b6; }
-.nv-weeks-table td:first-child { overflow-wrap: anywhere; min-width: 120px; }
+.nv-weeks-table td:first-child { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+    .nv-weeks-table { font-size: 12px; }
+    .nv-weeks-table th, .nv-weeks-table td { padding: 8px 3px; overflow-wrap: anywhere; }
+    .nv-weeks-table td:first-child { width: 50%; }
+}
 .nv-weeks-pay { width: 100%; min-height: 46px; padding: 12px; margin-top: 14px; border-radius: 13px; font-size: 14px; font-weight: 800; cursor: pointer; }
 .nv-weeks-pay:disabled { opacity: .6; cursor: default; }

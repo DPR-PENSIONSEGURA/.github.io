@@ -22,6 +22,26 @@ export function leerCurpsSemanas(texto) {
         return {curp: part};
     });
 }
+export function leerParesSemanas(texto) {
+    const text = String(texto || '').toUpperCase().trim();
+    if (text.length > 12000) throw Error('El mensaje es demasiado largo. Envía como máximo 50 personas.');
+    // Mantener el orden de captura. Nunca agrupar las CURP y los NSS por separado.
+    const parts = text.split(/[,;\s]+/).filter(Boolean).flatMap(part =>
+        part.length === 29 && curpValida(part.slice(0,18)) ? [part.slice(0,18),part.slice(18)] : [part]);
+    if (!parts.length) throw Error('Escribe la CURP y el NSS de 11 dígitos.');
+    if (parts.length > 100) throw Error('Puedes enviar como máximo 50 personas por mensaje.');
+    const curps = new Set(), numeros = new Set(), items = [];
+    for (let i = 0; i < parts.length; i += 2) {
+        const curp = parts[i], nss = parts[i+1], persona = i / 2 + 1;
+        if (!curpValida(curp)) throw Error('Revisa la CURP de la persona ' + persona + '. Debe tener 18 caracteres y formato válido.');
+        if (!/^\d{11}$/.test(nss || '')) throw Error('Revisa el NSS de la persona ' + persona + '. Escribe 11 dígitos después de su CURP.');
+        if (curps.has(curp)) throw Error('La CURP de la persona ' + persona + ' está repetida.');
+        if (numeros.has(nss)) throw Error('El NSS de la persona ' + persona + ' ya aparece con otra CURP. Verifica los datos.');
+        curps.add(curp); numeros.add(nss);
+        items.push({curp, nss});
+    }
+    return items;
+}
 export function cotizarSemanas(items, {paquete = null, premium = 0} = {}) {
     let pack = Math.max(0, Number(paquete?.restantes || 0)), free = Math.max(0, Number(premium || 0));
     return items.map(item => {
