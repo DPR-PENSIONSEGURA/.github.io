@@ -1634,6 +1634,8 @@ function prepararPasosCuestionario(content) {
             return consultaMiuc.open({api:requestDashboardApi,price:obtenerPrecioTramite(t)||80,getPremium:()=>obtenerBeneficioPremium({...t,categoria:'INF'}),after:async()=>{await cargarPreciosBackend();await cargarSaldo();await cargarHistorial();}},reference||null);
         };
         const avisoPiloto=avisoAsesor(requestDashboardApi,()=>auth.currentUser?.uid);
+        const avisosDos=new Map(['TARJETA NSS','VIGENCIA DE DERECHOS'].map(tipo=>[tipo,avisoAsesor(
+            (path,options)=>requestDashboardApi(path+'?servicio='+encodeURIComponent(tipo),options),()=>auth.currentUser?.uid)]));
         window.prepararTramite = async (t) => {
             if (t && semanasNormalesPausadas20261204(t.nombre)) {
                 alert(SEMANAS_PAUSA_AVISO_20261204);
@@ -1641,6 +1643,9 @@ function prepararPasosCuestionario(content) {
             }
             if (!t || t.pausado === true || editorLoteActivo?.busy) return;
             if(t.pideMiuc)return window.abrirConsultaMiuc();
+            const avisoDos=avisosDos.get(normalizarClavePrecio(t.nombre)),uidDos=auth.currentUser?.uid;
+            const estadoDos=avisoDos?await avisoDos.revisar():null;
+            if(avisoDos&&(!estadoDos||uidDos!==auth.currentUser?.uid||editorLoteActivo?.busy))return false;
             if(normalizarClavePrecio(t.nombre) === "SEMANAS COTIZADAS"){
                 const uidPiloto=auth.currentUser?.uid;
                 const estado=await avisoPiloto.revisar();
@@ -1938,7 +1943,11 @@ fields += `
             editorLoteActivo = crearEditorLote({
                 content, fields, t, precio:pFinal, mejorar:mejorarFormularioTramite,
                 preparar:window.prepararConsultaIndividual,
-                enviar:body=>requestDashboardApi('/api/v1/dashboard/requests',{method:'POST',body:JSON.stringify(body)}),
+                enviar:body=>{
+                    if(avisoDos&&uidDos!==auth.currentUser?.uid)throw Error('La sesión cambió. Reabre el trámite.');
+                    if(estadoDos?.active)body={...body,aviso_dos_version:estadoDos.version};
+                    return requestDashboardApi('/api/v1/dashboard/requests',{method:'POST',body:JSON.stringify(body)});
+                },
                 validarTotal:(total,cantidad)=>{
                     const paquete=paqueteParaTramite(t);
                     if(paquete&&cantidad>paquete.total-paquete.usados){alert('El lote supera los usos disponibles del paquete. Reduce la cantidad de consultas.');return false;}
@@ -1948,6 +1957,7 @@ fields += `
                 actualizar:async()=>{await cargarPreciosBackend();await cargarSaldo();await cargarHistorial();},
                 finalizar:()=>{document.getElementById('modalTramite').classList.add('hidden');}
             });
+            if(estadoDos?.active)avisoDos.mostrarFecha(content,estadoDos);
             window.abrirModal('modalTramite');
             setTimeout(() => window.actualizarPrecioAfore?.(), 0);
             setTimeout(() => window.actualizarFechaCitaAfore?.(), 0);
