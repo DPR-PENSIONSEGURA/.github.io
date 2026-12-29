@@ -1,4 +1,4 @@
-import {vigilar} from './carpeta.mjs?v=1';
+import {vigilar} from './carpeta.mjs?v=2';
 const $=id=>document.getElementById(id);
 const control=new URLSearchParams(location.search).get('vista')==='control';
 const api='https://api-326bly7kmq-uc.a.run.app/api/v1/'+(control?'admin/panel/':'')+'operaciones-imss';
@@ -97,8 +97,8 @@ function folderUI(){
  const on=watcher.connected();
  $('folder').textContent=on?'Desvincular':'Vincular carpeta';
  $('folder').hidden=!window.showDirectoryPicker;
- $('fstatus').textContent=on?'Carpeta activa · '+folderName():'Carga automática de PDF';
- $('fhelp').textContent=!window.showDirectoryPicker?'Abre esta página en Chrome o Edge de escritorio para vincular una carpeta. También puedes adjuntar el PDF manualmente.':on?'Guarda solo el PDF del folio en atención. Mantén abierta esta ventana.':'Crea una carpeta local vacía llamada '+folderName()+'. Se leerán solo los PDF nuevos mientras la aplicación permanezca abierta.';
+ $('fstatus').textContent=on?'Carpeta activa · '+watcher.name():'Carga automática de PDF';
+ $('fhelp').textContent=!window.showDirectoryPicker?'Abre esta página en Chrome o Edge de escritorio para vincular una carpeta. También puedes adjuntar el PDF manualmente.':on?'Pulsa «Atender» antes de guardar el PDF nuevo. Mantén abierta esta ventana. Para archivos anteriores usa «Adjuntar PDF».':'Vincula tu carpeta local '+folderName()+' o '+folderName().replace('-',' ')+'. Vuelve a vincularla después de recargar la página.';
 }
 async function action(id,action){
  await rpc('/folio',{id,action});await update();
