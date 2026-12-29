@@ -6,7 +6,7 @@
  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://api-326bly7kmq-uc.a.run.app; object-src 'none'; base-uri 'none'; form-action 'none'">
  <title>Centro de operaciones IMSS · Novyra</title>
  <link rel="icon" href="/icons/novyra-192.png"><link rel="manifest" href="./app.webmanifest">
- <link rel="stylesheet" href="./estilo.css?v=1">
+ <link rel="stylesheet" href="./estilo.css?v=3">
 </head>
 <body>
  <header><nav><div class="identity"><img src="/icons/novyra-192.png" alt="" width="36" height="36"><strong>Novyra</strong><span>Operaciones</span></div><a id="back" hidden href="/admin.html">Volver al panel</a><button hidden class="minor" id="exit">Cerrar sesión</button></nav></header>
@@ -59,6 +59,13 @@
   </div>
   <section class="white tray" hidden id="trials" aria-label="Pruebas de Tarjeta NSS y Vigencia"></section>
   <div id="metrics"></div>
+  <dialog id="issue" aria-labelledby="issueTitle">
+   <div class="tag" id="issueRef"></div>
+   <h2 id="issueTitle">Reportar error</h2>
+   <label>Motivo del reporte<select id="reason" required></select></label>
+   <p id="impact" aria-live="polite"></p>
+   <div class="actions"><button type="button" class="minor" id="abortIssue">Cancelar</button><button type="button" class="danger" id="commitIssue" disabled>Confirmar</button></div>
+  </dialog>
   <section class="white tray"><div class="title"><h2>Bandeja de solicitudes</h2><select id="view" aria-label="Filtrar solicitudes"><option value="open">Por atender</option><option value="all">Todas</option><option value="cola">En cola</option><option value="trabajando">En atención</option><option value="contacto">Requieren al titular</option><option value="revision">En revisión</option><option value="listo">Entregadas</option><option value="cerrado">Cerradas</option></select></div>
   <div id="rows"></div></section>
   <footer><span id="stamp"></span><span>Hora de Ciudad de México</span></footer>
@@ -69,5 +76,5 @@
  <div class="actions"><button class="minor" id="copyUrl">Copiar enlace</button><button class="minor" id="copyCode">Copiar código</button><button class="primary" id="done">Cerrar</button></div>
  <p id="copied" role="status"></p></dialog>
  </main>
- <script type="module" src="./app.mjs?v=2"></script>
+ <script type="module" src="./app.mjs?v=3"></script>
 </body></html>

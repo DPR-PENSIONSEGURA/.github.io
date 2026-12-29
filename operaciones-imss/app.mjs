@@ -6,6 +6,8 @@ const sessionKey=control?'dpr_staff_token':'nv_imss_exclusivo';
 const getToken=()=>sessionStorage.getItem(sessionKey);
 const states={reserva:'Confirmando',cola:'En cola',trabajando:'En atención',revision:'En revisión',contacto:'Requiere al titular',subiendo:'Verificando PDF',listo:'Entregada',cerrado:'Cerrada'};
 const account={activo:'Acceso activo',pendiente:'Sin activar',invitado:'Invitación vigente'};
+Object.assign(states,{devolviendo:'Verificando devolución',reembolsado:'Reembolsada'});
+for(const s of ['devolviendo','reembolsado'])$('view').add(new Option(states[s],s));
 const fmt=at=>new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(at));
 const make=(tag,text,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 const block=cls=>make('div',null,cls);
@@ -14,9 +16,13 @@ const badge=(text,state)=>make('span',text,'badge '+state);
 const say=(text,bad=false)=>{$('toast').hidden=false;$('toast').className=bad?'bad':'';$('toast').textContent=text};
 let model,working=false,refreshing=false,epoch=0,manualId='',promptInstall=null;
 const current=()=>model&&[...(model.trials||[]),...model.items].find(j=>j.state==='trabajando'&&j.curp);
-const watcher=vigilar({active:current,send:(f,id)=>guard(()=>send(f,id)),warn:m=>say(m,true)});
+const watcher=vigilar({active:current,send:(f,id)=>guard(()=>{
+ // Si la lectura previa ya encontró un PDF, cancelar el diálogo antes de validar el documento.
+ if($('issue').open)$('issue').close();
+ return send(f,id);
+}),warn:m=>say(m,true)});
 const folderName=()=>model.me==='uno'?'IMSS-1':'IMSS-2';
-const done=j=>['listo','cerrado'].includes(j.state);
+const done=j=>['listo','cerrado','reembolsado'].includes(j.state);
 async function guard(fn){
  if(working)return;working=true;$('toast').hidden=true;
  try{await fn()}catch(e){say(e.message,true)}finally{working=false}
@@ -25,7 +31,7 @@ function closeSession(){
  epoch++;watcher.clear();model=null;
  if(!control)sessionStorage.removeItem(sessionKey);
  $('trials').replaceChildren();$('rows').replaceChildren();$('focus').replaceChildren();$('board').hidden=true;$('exit').hidden=true;$('login').hidden=control;
- $('invitation').close();$('code').value='';$('pass').value=$('inv').value=$('again').value='';
+ $('issue').close();$('invitation').close();$('code').value='';$('pass').value=$('inv').value=$('again').value='';
 }
 async function rpc(route='',body){
  const file=body instanceof Blob;
@@ -97,6 +103,53 @@ function folderUI(){
 async function action(id,action){
  await rpc('/folio',{id,action});await update();
 }
+function openIssue(j){
+ if(control||!j?.id||j.id!==current()?.id||refreshing||$('issue').open)return;
+ const modal=$('issue'),select=$('reason'),go=$('commitIssue'),impact=$('impact');
+ const reasons=model.reasons||{};
+ const benefit={saldo:'Se devolverá al saldo del cliente el importe cobrado por este folio.',paquete:'Se restituirá un uso al paquete del cliente.',premium:'Se restituirá la consulta incluida en Premium.'}[j.billing];
+ $('issueRef').textContent=(j.extra||'Semanas cotizadas')+' · Folio '+j.id.slice(0,8);
+ const group=(name,items)=>{
+  const opt=make('optgroup');opt.label=name;
+  for(const [code,title] of Object.entries(items))opt.append(new Option(title,code));
+  select.append(opt);
+ };
+ select.replaceChildren(new Option('Selecciona el motivo',''));
+ group('Mantener el folio abierto',{contact:'Requiere al titular',temporary:'Falla temporal del IMSS'});
+ if(benefit)group('Cerrar y reembolsar',reasons);
+ select.onchange=()=>{
+  const code=select.value,final=Object.hasOwn(reasons,code);
+  go.disabled=!code;go.className=final?'danger':'primary';
+  go.textContent=final?'Confirmar error y reembolsar':code?'Guardar sin reembolso':'Confirmar';
+  impact.className=final?'final':'';
+  impact.textContent=final?'Se cerrará el folio '+j.id.slice(0,8)+' por «'+reasons[code]+'». '+benefit+' Confirma solo si el error es definitivo y no hay un PDF pendiente de entrega.':
+    code==='contact'?'Quedará pendiente de la intervención del titular. No se devolverá el cargo.':
+    code==='temporary'?'El folio pasará a revisión sin cerrar la solicitud ni devolver el cargo.':
+    benefit?'Elige si el caso puede continuar o si se debe cerrar definitivamente.':'El cobro requiere revisión de administración. No se puede devolver desde aquí.';
+ };
+ select.onchange();
+ go.onclick=()=>guard(async()=>{
+  const code=select.value;
+  if(!code||!modal.open)return;
+  if(j.id!==current()?.id||current()?.claimed!==j.claimed){modal.close();throw Error('El folio cambió. Actualiza la bandeja.')}
+  go.disabled=true;modal.close();
+  try{
+   if(code==='contact'||code==='temporary'){
+    await action(j.id,code);say('Folio pendiente. No se aplicó devolución.');return;
+   }
+   if(!benefit||!Object.hasOwn(reasons,code))throw Error('Motivo de cierre no permitido.');
+   say('Confirmando la devolución. No repitas el envío.');
+   const r=await rpc('/error',{id:j.id,claimed:j.claimed,code,confirm:true});
+   if(!r.refunded)throw Error('Devolución sin confirmar. Actualiza la bandeja antes de continuar.');
+   say('Folio '+j.id.slice(0,8)+' · '+(r.kind==='saldo'?'Saldo devuelto al cliente.':'Uso restituido al cliente.'));
+  }catch(e){
+   say(e.name==='TimeoutError'||e.name==='TypeError'?'Resultado sin confirmar. Actualiza antes de continuar.':e.message,true);
+  }
+  await update();
+ });
+ modal.showModal();
+}
+$('abortIssue').onclick=()=>$('issue').close();
 async function send(file,id){
  if(!id||current()?.id!==id||!file.name.toLowerCase().endsWith('.pdf')||!file.size||file.size>8388608)throw Error('Revisa que corresponda al folio actual y sea un PDF de hasta 8 MB.');
  say('Verificando la constancia. No repitas la carga.');
@@ -118,6 +171,7 @@ function renderStation(){
  row.append(link);
  panel.append(make('h2',(j.extra||'En atención')+' · '+j.id.slice(0,8)),row,make('p','El titular debe validar su identidad en el portal oficial cuando corresponda. Nunca solicites contraseñas ni códigos. Si falta información, marca «Requiere al titular».'));
  tools.append(button('Adjuntar PDF','primary',()=>{manualId=j.id;$('manual').click()}),
+   button('Reportar error','danger',()=>openIssue(j)),
    button('Requiere al titular','minor',()=>action(j.id,'contact')),button('Pedir revisión','minor',()=>action(j.id,'review')),button('Devolver a mi cola','link',()=>action(j.id,'release')));
  panel.append(tools);
 }
@@ -127,8 +181,9 @@ function renderTrials(){
  document.querySelector('#board .tag').textContent=jobs.length?'OPERACIONES IMSS':'SEMANAS COTIZADAS NORMALES';
  document.querySelector('#rows').parentElement.querySelector('h2').textContent=jobs.length?'Bandeja de Semanas cotizadas':'Bandeja de solicitudes';
  if(!jobs.length)return;
- const head=block('title'),n=jobs.filter(j=>j.state==='listo').length;
+ const head=block('title'),n=jobs.filter(j=>j.state==='listo').length,refunded=jobs.filter(j=>j.state==='reembolsado').length;
  head.append(make('h2','Prueba de Diafer · Solicitudes reales'),badge(n+' de 2 entregadas','listo'));
+ if(refunded)head.append(badge(refunded+' con devolución','reembolsado'));
  box.append(head,make('p','Una por servicio, fuera del piloto de Semanas. Solo podrás atenderlas cuando aparezca el folio.','muted'));
  for(const j of jobs){
   const row=block('row'),details=block(),actions=block('actions'),status=block();
@@ -184,8 +239,8 @@ $('refresh').onclick=()=>guard(update);
  $('export').onclick=()=>guard(async()=>{
   if(!control)return;
   await update();
-  const lines=[['Folio','Responsable actual','Estado','Entrada CDMX','Último cambio CDMX','Minutos a entrega','Requirió al titular','Tuvo revisión']];
-  for(const j of model.items)lines.push([j.id,model.people.find(p=>p.id===j.assigned).name,states[j.state],fmt(j.at),fmt(j.updated),j.state==='listo'?Math.round((j.updated-j.at)/6000)/10:'',j.contact?'Sí':'No',j.review?'Sí':'No']);
+  const lines=[['Folio','Responsable actual','Estado','Entrada CDMX','Último cambio CDMX','Minutos a entrega','Requirió al titular','Tuvo revisión','Motivo o resultado']];
+  for(const j of model.items)lines.push([j.id,model.people.find(p=>p.id===j.assigned).name,states[j.state],fmt(j.at),fmt(j.updated),j.state==='listo'?Math.round((j.updated-j.at)/6000)/10:'',j.contact?'Sí':'No',j.review?'Sí':'No',j.note||'']);
   const text=lines.map(line=>line.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
   const a=make('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download='Novyra-piloto-IMSS.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
  });
@@ -209,5 +264,5 @@ if(!getToken()){
  if(control)say('Abre esta sección desde el menú de administración con tu cuenta propietaria.',true);
  else $('login').hidden=false;
 }else guard(update);
-setInterval(()=>{if(!working&&!refreshing&&getToken()&&!$('invitation').open)update().catch(()=>say('No se pudo actualizar la bandeja. Revisa la conexión.',true))},30000);
-if(!control)setInterval(()=>{if(!working&&!refreshing&&getToken()&&current())watcher.tick().catch(()=>{watcher.clear();if(model)folderUI();say('Se perdió acceso a la carpeta. Vuelve a vincularla.',true)})},2400);
+setInterval(()=>{if(!working&&!refreshing&&getToken()&&!$('invitation').open&&!$('issue').open)update().catch(()=>say('No se pudo actualizar la bandeja. Revisa la conexión.',true))},30000);
+if(!control)setInterval(()=>{if(!working&&!refreshing&&!$('issue').open&&getToken()&&current())watcher.tick().catch(()=>{watcher.clear();if(model)folderUI();say('Se perdió acceso a la carpeta. Vuelve a vincularla.',true)})},2400);

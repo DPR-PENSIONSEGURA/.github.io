@@ -34,6 +34,11 @@ progress::-webkit-progress-bar{background:transparent}progress::-webkit-progress
 footer,.folder p{font-size:13px}.folder>div:first-child{max-width:670px}.work{border-left:5px solid var(--purple);display:grid;gap:12px}
 .work code{font-size:clamp(18px,3vw,24px);font-weight:bold;letter-spacing:.3px;overflow-wrap:anywhere}dialog{width:min(460px,93%);color:var(--ink)}
 dialog>*+*{margin-top:16px}dialog::backdrop{background:#1e163777}
+.danger{background:#b42138;color:white}.reembolsado{background:#e9efff;color:#293f87}.devolviendo{background:#fff1e3;color:#8e440a}
+#issue{width:min(490px,94vw)}#issue .actions{justify-content:flex-end}#issue select{width:100%}
+#impact{font-size:14px;border-radius:12px;padding:13px 15px;background:#f3f1fc;color:#39276c}
+#impact.final{background:#fff0ef;color:#8c2331}#issue .tag{overflow-wrap:anywhere}
+@media(max-width:530px){#issue .actions button{width:100%}#issue{padding:18px}}
 #toast{position:sticky;top:9px;z-index:2;background:#e4f7ee;color:var(--green);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 6px 20px #28205214}
 #toast.bad{background:#fff0ed;color:#992e23}
 @media(max-width:740px){main{padding-top:20px}#team,#login{grid-template-columns:1fr}#login{margin:0}.cover svg,.tip,.identity span{display:none}.cover{gap:7px}.cover br{display:none}#metrics{grid-template-columns:1fr 1fr;gap:9px}.row{grid-template-columns:1fr 1fr}.white,.banner{padding:16px}.row .actions{justify-content:start}nav{min-height:60px}.banner .number{font-size:29px}input,select{font-size:16px}.actions button{min-height:44px}.identity{font-size:18px}.title{gap:8px}}
