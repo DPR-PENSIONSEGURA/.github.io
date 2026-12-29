@@ -181,11 +181,14 @@ function renderTrials(){
  document.querySelector('#board .tag').textContent=jobs.length?'OPERACIONES IMSS':'SEMANAS COTIZADAS NORMALES';
  document.querySelector('#rows').parentElement.querySelector('h2').textContent=jobs.length?'Bandeja de Semanas cotizadas':'Bandeja de solicitudes';
  if(!jobs.length)return;
- const head=block('title'),n=jobs.filter(j=>j.state==='listo').length,refunded=jobs.filter(j=>j.state==='reembolsado').length;
- head.append(make('h2','Prueba de Diafer · Solicitudes reales'),badge(n+' de 2 entregadas','listo'));
+ const second=jobs.some(j=>j.segundaRonda),batch=jobs.filter(j=>!!j.segundaRonda===second);
+ const head=block('title'),n=batch.filter(j=>j.state==='listo').length,refunded=batch.filter(j=>j.state==='reembolsado').length;
+ head.append(make('h2',second?'Prueba de Diafer · Segunda ronda':'Prueba de Diafer · Solicitudes reales'),badge(n+' de '+batch.length+' entregadas','listo'));
  if(refunded)head.append(badge(refunded+' con devolución','reembolsado'));
- box.append(head,make('p','Una por servicio, fuera del piloto de Semanas. Solo podrás atenderlas cuando aparezca el folio.','muted'));
- for(const j of jobs){
+ box.append(head,make('p',(second?'Dos tarjetas NSS y dos vigencias':'Una por servicio')+', fuera del piloto de Semanas. Solo podrás atenderlas cuando aparezca el folio.','muted'));
+ const previous=second?jobs.filter(j=>!j.segundaRonda):[];
+ for(const j of [...batch,...previous]){
+  if(j===previous[0])box.append(make('h3','Primera ronda'));
   const row=block('row'),details=block(),actions=block('actions'),status=block();
   details.append(make('strong',j.extra),make('small',j.id?'Folio '+j.id.slice(0,8):'Próxima del portal'));
   status.append(badge(j.id?states[j.state]:'Esperando solicitud',j.state));
