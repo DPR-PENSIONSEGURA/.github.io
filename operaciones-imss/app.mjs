@@ -1,4 +1,4 @@
-import {vigilar} from './carpeta.mjs?v=3';
+import {vigilar,enlaceCarpeta} from './carpeta.mjs?v=4';
 import {shiftView} from './turnos.mjs?v=2';
 import {registroEquipo} from './registro.mjs?v=1';
 import {compartir} from './compartir.mjs?v=2';
@@ -24,17 +24,17 @@ const isCard=j=>j?.extra==='Tarjeta NSS';
 const sameJob=(a,b)=>!!a&&!!b&&a.id===b.id&&a.claimed===b.claimed&&a.assigned===b.assigned&&a.extra===b.extra;
 const missingLabel=kind=>kind==='tarjeta'?'la tarjeta NSS':'la hoja de asignación';
 const current=()=>model&&[...(model.trials||[]),...model.items].find(j=>j.state==='trabajando'&&j.curp);
-const watcher=vigilar({active:current,send:(f,id)=>guard(()=>{
- // Si la lectura previa ya encontró un PDF, cancelar el diálogo antes de validar el documento.
- if($('issue').open)$('issue').close();
- return send(f,id,'carpeta');
-}),warn:m=>say(m,true)});
+const canScan=()=>!working&&!refreshing&&!$('issue').open&&!$('share').open&&getToken()&&current();
+const watcher=vigilar({active:current,send:(f,id)=>canScan()?guard(()=>send(f,id,'carpeta')):false,warn:m=>say(m,true)});
 const folderName=()=>model.me==='uno'?'IMSS-1':'IMSS-2';
 const done=j=>['listo','cerrado','reembolsado'].includes(j.state);
 const shifts=shiftView({$,control,make,block,badge,button,guard,rpc,update,say,fmt});
 const enrollment=control?null:registroEquipo({$,make,guard,rpc,update,say,fmt});
 const shared=control?null:compartir({$,guard,say,update,send,current,getToken});
 const android=/Android/i.test(navigator.userAgent);
+const link=!control&&!android&&window.showDirectoryPicker?enlaceCarpeta(watcher,()=>{
+ if(model&&!$('station').hidden){folderUI();guide?.sync()}
+}):null;
 const installed=()=>window.matchMedia('(display-mode: standalone)').matches;
 let shareReady=false;
 const guide=control?null:orientacion({$,current,folder:()=>watcher.connected(),android,canShare:()=>shareReady&&installed(),missing:()=>partial?.missing});
@@ -50,7 +50,7 @@ function closeSession(){
  guide?.clear();
  shared?.clear();
  shifts.clear();
- epoch++;watcher.clear();model=null;partial=null;manualId='';$('manual').value='';
+ epoch++;link?.forget();watcher.clear();model=null;partial=null;manualId='';$('manual').value='';
  if(!control)sessionStorage.removeItem(sessionKey);
  $('trials').replaceChildren();$('rows').replaceChildren();$('focus').replaceChildren();$('board').hidden=true;$('exit').hidden=true;$('login').hidden=control;
  $('issue').close();$('invitation').close();$('code').value='';$('pass').value=$('inv').value=$('again').value='';
@@ -81,12 +81,13 @@ async function update(){
   const blocked=enrollment?.render(data)===true;
   $('board').classList.toggle('needsRegistration',blocked);
   if(blocked){
-   guide?.clear();watcher.clear();partial=null;manualId='';$('manual').value='';
+   guide?.clear();link?.forget();watcher.clear();partial=null;manualId='';$('manual').value='';
    $('name').textContent=data.people[0].name;document.querySelector('#board .tag').textContent='EQUIPO NOVYRA';
    for(const id of ['pilot','station','trials'])$(id).hidden=true;
    for(const id of ['trials','rows','focus','metrics'])$(id).replaceChildren();
    shifts.render(data);$('stamp').textContent='Actualizado el '+fmt(Date.now());return;
   }
+  if(link){await link.restore(folderName());if(gen!==epoch)return}
   $('pilot').hidden=!control;$('station').hidden=control;
   if(control)renderAdmin();else renderStation();
   shifts.render(data);
@@ -160,10 +161,15 @@ function folderUI(){
     'Instala Novyra IMSS desde el menú de Chrome. Abre la aplicación y pulsa «Atender». En el PDF elige Compartir → Novyra IMSS. También puedes adjuntarlo desde Descargas.';
   return;
  }
- $('folder').textContent=on?'Desvincular':'Vincular carpeta';
+ const reconnect=link?.canReconnect();
+ $('fstatus').closest('.folder').classList.toggle('disconnected',!on);
+ $('folder').textContent=on?'Desvincular':reconnect?'Reconectar carpeta':'Vincular carpeta';
  $('folder').hidden=!window.showDirectoryPicker;
- $('fstatus').textContent=on?'Carpeta activa · '+watcher.name():'Carga automática de PDF';
- $('fhelp').textContent=!window.showDirectoryPicker?'Abre esta página en Chrome o Edge de escritorio para vincular una carpeta. También puedes adjuntar el PDF manualmente.':on?'Pulsa «Atender» antes de guardar el PDF nuevo. Mantén abierta esta ventana. Para archivos anteriores usa «Adjuntar PDF».':'Vincula tu carpeta local '+folderName()+' o '+folderName().replace('-',' ')+'. Vuelve a vincularla después de recargar la página.';
+ const title=on?'Carpeta activa · '+watcher.name():'Carpeta desconectada · Carga automática inactiva';
+ if($('fstatus').textContent!==title)$('fstatus').textContent=title;
+ $('fhelp').textContent=!window.showDirectoryPicker?'Abre esta página en Chrome o Edge de escritorio para vincular una carpeta. También puedes adjuntar el PDF manualmente.':on?
+  'Pulsa «Atender» antes de guardar un PDF nuevo. Mantén abierta esta pestaña. '+(link?.remembered()?'Al recargar, la carpeta se reconectará si conserva el permiso de lectura.':'Si recargas, vuelve a vincular la carpeta.')+' Para archivos anteriores usa «Adjuntar PDF».':
+  (reconnect?'Pulsa «Reconectar carpeta» y permite la lectura.':'Vincula tu carpeta local '+folderName()+' o '+folderName().replace('-',' ')+'.')+' Los PDF guardados antes de conectar se deben subir con «Adjuntar PDF».';
 }
 async function action(id,action){
  await rpc('/folio',{id,action});await update();
@@ -388,11 +394,7 @@ $('refresh').onclick=()=>guard(async()=>{await update();guide?.reveal()});
  });
 $('back').hidden=!control;$('view').onchange=()=>{renderRows();guide?.sync()};
 $('manual').onchange=()=>{const files=Array.from($('manual').files);$('manual').value='';if(files.length)guard(()=>send(files,manualId,'manual'))};
-$('folder').onclick=()=>guard(async()=>{
- if(watcher.connected())watcher.clear();
- else try{await watcher.choose(await window.showDirectoryPicker({mode:'read',id:'novyra-imss'}),folderName())}catch(e){if(e.name!=='AbortError')throw e}
- folderUI();guide?.sync();
-});
+$('folder').onclick=()=>guard(()=>link?.toggle(folderName()));
 $('done').onclick=()=>$('invitation').close();
 $('invitation').onclose=()=>{$('code').value='';$('copied').textContent=''};
 for(const [id,target] of [['copyUrl','url'],['copyCode','code']])$(id).onclick=async()=>{
@@ -418,4 +420,12 @@ guard(async()=>{
  else $('login').hidden=false;
 });
 setInterval(()=>{if(!working&&!refreshing&&getToken()&&!$('invitation').open&&!$('issue').open&&!$('share').open)update().catch(()=>say('No se pudo actualizar la bandeja. Revisa la conexión.',true))},30000);
-if(!control)setInterval(()=>{if(!working&&!refreshing&&!$('issue').open&&!$('share').open&&getToken()&&current())watcher.tick().catch(()=>{watcher.clear();if(model)folderUI();say('Se perdió acceso a la carpeta. Vuelve a vincularla.',true)})},2400);
+if(link){
+ const scan=async()=>{
+  if(!model||!getToken()||working||refreshing||$('station').hidden)return;
+  await link.check();
+  if(canScan())await watcher.tick().catch(()=>{link.lost();say('Se perdió acceso a la carpeta. Vuelve a vincularla.',true)});
+ };
+ setInterval(scan,2400);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)void scan()});
+}

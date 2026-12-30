@@ -6,7 +6,7 @@
  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://api-326bly7kmq-uc.a.run.app; object-src 'none'; base-uri 'none'; form-action 'none'">
  <title>Centro de operaciones IMSS · Novyra</title>
  <link rel="icon" href="/icons/novyra-192.png"><link rel="manifest" href="./app.webmanifest">
- <link rel="stylesheet" href="./estilo.css?v=equipo1">
+ <link rel="stylesheet" href="./estilo.css?v=equipo2">
 </head>
 <body>
  <header><nav><div class="identity"><img src="/icons/novyra-192.png" alt="" width="36" height="36"><strong>Novyra</strong><span>Operaciones</span></div><a id="back" hidden href="/admin.html">Volver al panel</a><button hidden class="minor" id="exit">Cerrar sesión</button></nav></header>
@@ -89,7 +89,7 @@
     <div id="team"></div>
   </div>
   <div id="station" hidden>
-   <div class="white folder"><div><h2 id="fstatus">Carga de PDF</h2><p id="fhelp"></p></div><div class="actions"><button id="folder" class="primary">Vincular carpeta</button><button class="minor" id="install" hidden>Instalar aplicación</button></div></div>
+   <div class="white folder"><div><h2 id="fstatus" role="status" aria-live="polite" aria-atomic="true">Carga de PDF</h2><p id="fhelp"></p></div><div class="actions"><button id="folder" class="primary">Vincular carpeta</button><button class="minor" id="install" hidden>Instalar aplicación</button></div></div>
    <div id="focus" hidden class="white work"></div>
    <input hidden id="manual" type="file" accept="application/pdf,.pdf">
   </div>
@@ -146,5 +146,5 @@
    <div class="guideNav"><button type="button" class="link" id="guidePrev">Atrás</button><button type="button" class="minor" id="guideNext"></button></div>
   </div>
  </aside>
- <script type="module" src="./app.mjs?v=17"></script>
+ <script type="module" src="./app.mjs?v=18"></script>
 </body></html>

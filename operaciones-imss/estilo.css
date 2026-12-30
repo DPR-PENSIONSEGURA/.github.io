@@ -121,3 +121,5 @@ dialog>*+*{margin-top:16px}dialog::backdrop{background:#1e163777}
 .warning{color:var(--orange)}#planner label{min-width:0}#schedule input{min-width:0}
 @media(max-width:420px){.shiftGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{grid-template-columns:1fr}#shifts .actions{gap:5px}}
 @media(max-width:740px){main{padding-top:20px}#team,#login{grid-template-columns:1fr}#login{margin:0}.cover svg,.tip,.identity span{display:none}.cover{gap:7px}.cover br{display:none}#metrics{grid-template-columns:1fr 1fr;gap:9px}.row{grid-template-columns:1fr 1fr}.white,.banner{padding:16px}.row .actions{justify-content:start}nav{min-height:60px}.banner .number{font-size:29px}input,select{font-size:16px}.actions button{min-height:44px}.identity{font-size:18px}.title{gap:8px}}
+
+.white.folder.disconnected{background:#fff1f2;border:1px solid #fb858d;border-left:5px solid #be123c}.folder.disconnected #fstatus{color:#9f1239}.folder.disconnected #fhelp{color:#881337}.folder.disconnected #folder{background:#b71236;color:white}.folder.disconnected #folder:hover{background:#91142b}.folder.disconnected #folder:focus-visible{outline:3px solid #9f1239;outline-offset:3px}
