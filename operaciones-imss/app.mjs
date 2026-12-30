@@ -97,7 +97,8 @@ async function update(){
  }finally{refreshing=false}
 }
 async function admin(action,agent,id){
- if(['invite','revoke'].includes(action)&&model.people.find(p=>p.id===agent)?.status!=='pendiente'&&!confirm(agent==='tres'?'Se invalidará el acceso de apoyo. ¿Continuar?':'El acceso anterior quedará invalidado y se pausarán las entradas. ¿Continuar?'))return;
+ const pause=model.lote20?agent!=='uno':agent!=='tres';
+ if(['invite','revoke'].includes(action)&&model.people.find(p=>p.id===agent)?.status!=='pendiente'&&!confirm(pause?'El acceso anterior quedará invalidado y se pausarán las entradas. ¿Continuar?':'Se invalidará el acceso anterior. ¿Continuar?'))return;
  const r=await rpc('',{action,agent,id});
  if(r.secret){
    $('invitationTitle').textContent=model.people.find(p=>p.id===agent).name;
@@ -110,7 +111,10 @@ function renderAdmin(){
  const {people,items,enabled,limit}=model;
  $('export').hidden=false;$('export').disabled=!items.length;
  const full=items.length>=limit;
- const ready=people.filter(p=>p.id!=='tres').every(p=>p.status==='activo');
+ const batch=model.lote20;
+ const ready=batch?['dos','tres'].every(id=>people.some(p=>p.id===id&&p.status==='activo'&&p.registro)):people.filter(p=>p.id!=='tres').every(p=>p.status==='activo');
+ $('pilotTitle').textContent='Piloto de '+limit+' solicitudes';
+ $('pilotLimit').textContent=' / '+limit;$('progress').max=limit;
  $('flag').textContent=full?'Cupo completo':enabled?'En curso':model.started?'En pausa':'Preparado';
  $('brief').textContent=full?'Las solicitudes nuevas siguen la ruta habitual.':enabled?'Las nuevas solicitudes del portal se alternan entre los asesores 1 y 2.':!ready?'Activa los dos accesos antes de iniciar. Las solicitudes siguen la ruta habitual.':'Al iniciar, los folios del piloto quedarán exclusivamente en estas bandejas.';
  $('used').textContent=items.length;$('progress').value=items.length;
@@ -123,7 +127,11 @@ function renderAdmin(){
   $('run').textContent='Cancelar reserva';
  }
  const exclusiva=model.exclusivo==='dos';
- const destino=exclusiva?'solo a Diafer Escamilla':'a los asesores 1 y 2';
+ const destino=batch?'a Diafer y Addy':exclusiva?'solo a Diafer Escamilla':'a los asesores 1 y 2';
+ if(batch){
+  $('brief').textContent='Lote adicional · Diafer '+batch.dos+' de 10 · Addy '+batch.tres+' de 10. '+
+    (full?'Las nuevas solicitudes siguen la ruta habitual.':!ready?'Revisa ambos accesos y registros.':(limit-items.length)+' lugares disponibles.');
+ }
  if(exclusiva&&!full){
   $('flag').textContent=enabled?'En curso · Solo Diafer':'En pausa · Solo Diafer';
   $('brief').textContent=(enabled?'Diafer Escamilla recibe':'Al reanudar, Diafer Escamilla recibirá')+
