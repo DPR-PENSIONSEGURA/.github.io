@@ -120,9 +120,16 @@ function renderAdmin(){
    :'La próxima solicitud de Semanas normales del portal se asignará al Asesor 1.')+' El piloto general sigue en pausa.';
   $('run').textContent='Cancelar reserva';
  }
- $('run').disabled=!enabled&&!people.every(p=>p.status==='activo');
+ const exclusiva=model.exclusivo==='dos';
+ const destino=exclusiva?'solo a Diafer Escamilla':'a este equipo';
+ if(exclusiva&&!full){
+  $('flag').textContent=enabled?'En curso · Solo Diafer':'En pausa · Solo Diafer';
+  $('brief').textContent=(enabled?'Diafer Escamilla recibe':'Al reanudar, Diafer Escamilla recibirá')+
+   ' en exclusiva las solicitudes nuevas de Semanas normales del portal. Lugares disponibles: '+(limit-items.length)+'.';
+ }
+ $('run').disabled=!enabled&&!(exclusiva?people.some(p=>p.id==='dos'&&p.status==='activo'&&p.registro):people.every(p=>p.status==='activo'));
  $('run').onclick=()=>guard(async()=>{
-  if(confirm(enabled?'Los folios asignados seguirán disponibles. ¿Pausar nuevas entradas?':'¿Asignar a este equipo las siguientes '+(limit-items.length)+' Semanas normales del portal sin enviarlas a proveedores?'))await admin(enabled?'pause':'start');
+  if(confirm(enabled?'Los folios asignados seguirán disponibles. ¿Pausar nuevas entradas?':'¿Asignar '+destino+' las siguientes '+(limit-items.length)+' solicitudes de Semanas normales del portal sin enviarlas a proveedores?'))await admin(enabled?'pause':'start',!enabled&&exclusiva?'dos':undefined);
  });
  $('team').replaceChildren();
  for(const [idx,p] of people.entries()){
