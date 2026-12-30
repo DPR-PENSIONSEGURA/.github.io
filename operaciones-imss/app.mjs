@@ -51,6 +51,7 @@ async function guard(fn){
  try{await fn()}catch(e){say(e.message,true)}finally{working=false}
 }
 function closeSession(){
+ $('capacitacion')?.remove();
  enrollment?.clear();
  $('team').replaceChildren();$('name').textContent='Centro de operaciones IMSS';
  guide?.clear();
@@ -87,6 +88,7 @@ async function update(){
   const blocked=enrollment?.render(data)===true;
   $('board').classList.toggle('needsRegistration',blocked);
   if(blocked){
+   $('capacitacion')?.remove();
    guide?.clear();link?.forget();watcher.clear();partial=null;manualId='';$('manual').value='';
    $('name').textContent=data.people[0].name;document.querySelector('#board .tag').textContent='EQUIPO NOVYRA';
    for(const id of ['pilot','station','trials'])$(id).hidden=true;
@@ -97,7 +99,7 @@ async function update(){
   $('pilot').hidden=!control;$('station').hidden=control;
   if(control)renderAdmin();else renderStation();
   shifts.render(data);
-  renderTrials();renderRows();$('stamp').textContent='Actualizado el '+fmt(Date.now());
+  renderCapacitacion();renderTrials();renderRows();$('stamp').textContent='Actualizado el '+fmt(Date.now());
   shared?.check();
   guide?.sync();
  }finally{refreshing=false}
@@ -113,10 +115,32 @@ async function admin(action,agent,id){
  }
  await update();
 }
+function renderCapacitacion(){
+ $('capacitacion')?.remove();
+ const c=model.capacitacion;
+ if(!c?.progreso?.length)return;
+ const box=make('section',null,'white'),title=block('title');
+ box.id='capacitacion';
+ const completa=c.progreso.every(p=>p.asignadas>=23);
+ title.append(make('h2','Capacitación · Semanas cotizadas'),badge('Solicitudes reales','revision'));
+ box.append(title);
+ for(const p of c.progreso){
+  const name=control?model.people.find(x=>x.id===p.a)?.name+' · ':'';
+  const text=p.etapa===1?'Inicio · '+p.cumplidas+' de 3 resueltas · '+p.asignadas+' asignadas':
+    'Segunda tanda · '+(p.asignadas-3)+' de 20 asignadas · '+p.terminadas+' de 23 resueltas en total';
+  box.append(make('p',name+text+(p.acceso?'':' · Revisar acceso')));
+ }
+ if(!c.activa&&!completa)box.append(make('p','Nuevas asignaciones en pausa.'));
+ if(!control)box.append(make('small','Cada entrega o devolución afecta al cliente. Solo cuentan los PDF entregados y los errores definitivos con devolución confirmada.'));
+ if(control&&!completa)box.append(button(c.activa?'Pausar capacitación':'Reanudar capacitación','minor',async()=>{
+  if(confirm(c.activa?'¿Pausar las nuevas asignaciones de capacitación? Se conservan los folios actuales.':'¿Continuar con las plazas pendientes de las tres asesoras?'))await admin(c.activa?'pausarCapacitacion':'continuarCapacitacion','equipo');
+ }));
+ $('station').before(box);
+}
 function renderAdmin(){
  const {people,items,enabled,limit}=model;
  $('export').hidden=false;$('export').disabled=!items.length;
- const used=items.filter(j=>!j.rutaUno).length,full=used>=limit;
+ const used=items.filter(j=>!j.rutaUno&&!j.etapaCap).length,full=used>=limit;
  const batch=model.lote20;
  const ready=batch?['dos','tres'].every(id=>people.some(p=>p.id===id&&p.status==='activo'&&p.registro)):['uno','dos'].every(id=>people.some(p=>p.id===id&&p.status==='activo'));
  $('pilotTitle').textContent='Piloto de '+limit+' solicitudes';
@@ -151,7 +175,8 @@ function renderAdmin(){
   const {activa,libre}=model.prioridadUno;
   $('pilotTitle').textContent='Reparto de Rodolfo';
   $('flag').textContent=activa?'Activo':'En pausa';
-  $('brief').textContent=activa?'Primero Tarjeta NSS y Vigencia de Derechos. '+(libre?'Disponible para una solicitud de Semanas.':'Las demás Semanas siguen su ruta habitual.'):'Las solicitudes nuevas siguen su ruta habitual. Los folios asignados se conservan.';
+  const capacitando=model.capacitacion?.activa&&model.capacitacion.progreso.some(x=>x.acceso&&x.asignadas<x.cupo);
+  $('brief').textContent=activa?'Primero Tarjeta NSS y Vigencia de Derechos. '+(capacitando?'Semanas da prioridad a la capacitación.':libre?'Disponible para una solicitud de Semanas.':'Las demás Semanas siguen su ruta habitual.'):'El reparto de Rodolfo está en pausa. Conserva sus folios asignados.';
   $('progress').hidden=true;
   $('used').textContent=items.filter(j=>j.assigned==='uno'&&!done(j)).length;
   $('pilotLimit').textContent=' abiertas';
@@ -335,6 +360,7 @@ function renderStation(){
  row.append(make('code',j.curp),copy);
  if(j.nss)row.append(make('code',j.nss),button('Copiar NSS','minor',async()=>{await navigator.clipboard.writeText(j.nss);say('NSS copiado.')}));
  const title=make('h2');title.append(serviceLabel(j),make('small','En atención · Folio '+j.id.slice(0,8)));
+ if(j.etapaCap)title.append(make('small','Capacitación · Solicitud real'));
  panel.append(title,row,steps,make('p','El paso 1 abre Llave MX y el paso 2 abre el portal del IMSS. Si se requiere verificar la identidad, debe hacerlo el titular. Nunca solicites contraseñas ni códigos. Si falta información, marca «Requiere al titular».'));
  if(isCard(j))panel.append(cardInputs(j));
  else{
@@ -391,6 +417,7 @@ function renderRows(){
  for(const j of rows){
   const row=block('row'),details=block(),actions=block('actions'),state=block();
   details.append(serviceLabel(j),make('small','Folio '+j.id.slice(0,8)+' · '+fmt(j.at)));
+  if(j.etapaCap)details.append(make('small','Capacitación · Solicitud real'));
   const person=model.people.find(p=>p.id===j.assigned);
   state.append(badge(states[j.state],j.state));if(j.note)state.append(make('small',j.note));
   const allowed=['cola','revision','contacto'].includes(j.state);
