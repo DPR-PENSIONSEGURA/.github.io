@@ -1,3 +1,4 @@
+import {errorCurpPortal} from './novyra-semanas-pares.mjs?v=curp-20261230-1';
 export const MAX_CONSULTAS = 50;
 export function separarIdentificadores(texto) {
  const values=String(texto||'').toUpperCase().split(/[\s,;]+/).map(s=>s.trim()).filter(Boolean);
@@ -9,6 +10,10 @@ export function campoPrincipal(t){
  return t.principalInfonavit==='nss'?'nss_p':t.pideCreditoInfonavit?'credito_infonavit_p':t.curp?'curp_p':t.pideNumServicio?'num_servicio_p':t.nss?'nss_p':t.rfc?'rfc_p':t.idcif?'idcif_p':t.pideCuestionarioPension?'q_curp':null;
 }
 function validarIdentificadores(values,primary){
+ if(primary==='curp_p'||primary==='q_curp'){
+  for(const [n,value] of values.entries()){const error=errorCurpPortal(value);if(error)throw Error('Revisa la CURP '+(n+1)+'. '+error)}
+  return values;
+ }
  const rules={credito_infonavit_p:/^\d{5,15}$/,curp_p:/^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/,q_curp:/^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/,num_servicio_p:/^\d{12}$/,nss_p:/^\d{11}$/,idcif_p:/^\d{11}$/,rfc_p:/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/};
  const invalid=values.find(value=>rules[primary]&&!rules[primary].test(value));
  if(invalid)throw new Error('Revisa el identificador: '+invalid+'. Debe tener el formato completo del campo.');

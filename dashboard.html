@@ -562,9 +562,9 @@
         import {crearDescargador} from './novyra-descargas.mjs?v=20261129-1';
         import {crearReintentoSemanas, puedeReintentarSemana, haySemanaPendiente} from './novyra-reintento-semanas.mjs?v=20261130-1';
         import {avisoAsesor} from './operaciones-imss/aviso.mjs?v=p1';
-        import {crearFormularioSemanas} from './novyra-semanas-form.mjs?v=pares-20261228-1';
-        import {CAMBIO_SEMANAS,precioSemanas} from './novyra-semanas-pares.mjs?v=pares-20261228-1';
-        import { crearEditorLote } from "./novyra-lotes.mjs?v=20261114-infonavit-api";
+        import {crearFormularioSemanas} from './novyra-semanas-form.mjs?v=curp-20261230-1';
+        import {CAMBIO_SEMANAS,precioSemanas,errorCurpPortal} from './novyra-semanas-pares.mjs?v=curp-20261230-1';
+        import { crearEditorLote } from "./novyra-lotes.mjs?v=curp-20261230-1";
         import { createMiucUI } from "./novyra-miuc.mjs?v=20261116-entrega-2";
         let editorLoteActivo = null;
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -1515,6 +1515,10 @@ function prepararPasosCuestionario(content) {
             const valor = el.value;
             if (!valor || valor === 'N/A') return true;
             const regla = VALIDADORES_DPR[tipo];
+            if (tipo === "curp") {
+                const problema=errorCurpPortal(valor);
+                if(problema){mostrarErrorTramite(id,"Revisa la CURP. "+problema,enfocar);return false}
+            }
             if (!regla.regex.test(valor)) {
                 mostrarErrorTramite(id, `${etiqueta}: ${regla.msg}`, enfocar);
                 return false;
@@ -1562,7 +1566,7 @@ function prepararPasosCuestionario(content) {
                 mostrarErrorTramite('curp_p', 'Puedes enviar hasta 50 CURP por lote.');
                 return false;
             }
-            const invalidas = curps.filter(curp => !VALIDADORES_DPR.curp.regex.test(curp));
+            const invalidas = curps.filter(curp => !!errorCurpPortal(curp));
             if (invalidas.length) {
                 mostrarErrorTramite('curp_p', `Revisa estas CURP: ${invalidas.join(', ')}. Cada una debe tener 18 caracteres y formato válido.`);
                 return false;

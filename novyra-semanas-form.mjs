@@ -1,4 +1,4 @@
-import {curpValida,leerCurpsSemanas,leerParesSemanas,cotizarSemanas,precioSemanas} from './novyra-semanas-pares.mjs?v=pares-20261228-1';
+import {errorCurpPortal,curpValida,leerCurpsSemanas,leerParesSemanas,cotizarSemanas,precioSemanas} from './novyra-semanas-pares.mjs?v=curp-20261230-1';
 
 export function crearFormularioSemanas({content,t,api,beneficios,actualizar,finalizar,notificar=message=>alert(message),confirmar=message=>confirm(message)}) {
     const doc=content.ownerDocument;
@@ -31,7 +31,7 @@ export function crearFormularioSemanas({content,t,api,beneficios,actualizar,fina
     function leerCaptura(){
         if(!requiereNss)return leerCurpsSemanas(input.value);
         if(nssBox.hidden)return leerParesSemanas(input.value);
-        if(!curpValida(input.value.trim()))throw Error('Revisa la CURP. Debe tener 18 caracteres y formato válido.');
+        const error=errorCurpPortal(input.value);if(error)throw Error('Revisa la CURP. '+error);
         if(!/^\d{11}$/.test(nss.value.trim()))throw Error('Escribe el NSS de 11 dígitos, sin espacios.');
         return leerParesSemanas(input.value.trim()+' '+nss.value.trim());
     }
