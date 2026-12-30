@@ -19,7 +19,7 @@ const current=()=>model&&[...(model.trials||[]),...model.items].find(j=>j.state=
 const watcher=vigilar({active:current,send:(f,id)=>guard(()=>{
  // Si la lectura previa ya encontró un PDF, cancelar el diálogo antes de validar el documento.
  if($('issue').open)$('issue').close();
- return send(f,id);
+ return send(f,id,'carpeta');
 }),warn:m=>say(m,true)});
 const folderName=()=>model.me==='uno'?'IMSS-1':'IMSS-2';
 const done=j=>['listo','cerrado','reembolsado'].includes(j.state);
@@ -150,12 +150,16 @@ function openIssue(j){
  modal.showModal();
 }
 $('abortIssue').onclick=()=>$('issue').close();
-async function send(file,id){
+async function send(file,id,via){
  if(!id||current()?.id!==id||!file.name.toLowerCase().endsWith('.pdf')||!file.size||file.size>8388608)throw Error('Revisa que corresponda al folio actual y sea un PDF de hasta 8 MB.');
  say('Verificando la constancia. No repitas la carga.');
  try{
-  const r=await rpc('/documento/'+encodeURIComponent(id),file);
-  say(r.duplicate?'El archivo ya estaba entregado.':'PDF entregado en el folio '+id.slice(0,8)+'.');
+  // Solo para distinguir la vía de carga en el registro de la petición.
+  // El servidor comprueba el operador, el folio y el PDF en ambos casos.
+  const source=via==='carpeta'?'carpeta':'manual';
+  const r=await rpc('/documento/'+encodeURIComponent(id)+'?via='+source,file);
+  if(!r.delivered)throw Error('No se confirmó la entrega. Revisa el estado del folio.');
+  say(r.duplicate?'El archivo ya estaba entregado.':'PDF entregado en el folio '+id.slice(0,8)+'. '+(source==='carpeta'?'Carga automática desde la carpeta.':'Carga manual.'));
  }catch(e){say(e.name==='TimeoutError'||e.name==='TypeError'?'No se confirmó el resultado. Actualiza el folio antes de reintentar.':e.message,true)}
  await update();
 }
@@ -248,7 +252,7 @@ $('refresh').onclick=()=>guard(update);
   const a=make('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download='Novyra-piloto-IMSS.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
  });
 $('back').hidden=!control;$('view').onchange=renderRows;
-$('manual').onchange=()=>{const f=$('manual').files[0];$('manual').value='';if(f)guard(()=>send(f,manualId))};
+$('manual').onchange=()=>{const f=$('manual').files[0];$('manual').value='';if(f)guard(()=>send(f,manualId,'manual'))};
 $('folder').onclick=()=>guard(async()=>{
  if(watcher.connected())watcher.clear();
  else try{await watcher.choose(await window.showDirectoryPicker({mode:'read',id:'novyra-imss'}),folderName())}catch(e){if(e.name!=='AbortError')throw e}
