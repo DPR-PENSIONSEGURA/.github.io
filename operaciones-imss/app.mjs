@@ -189,13 +189,18 @@ function renderStation(){
  $('name').textContent=model.people[0].name;folderUI();
  const j=current(),panel=$('focus');panel.hidden=!j;panel.replaceChildren();
  if(!j)return;
- const row=block('actions'),tools=block('actions'),link=make('a','Abrir Llave MX','minor');
- link.href='https://www.llave.gob.mx/RegistroCiudadano.xhtml?faces-redirect=true';
- link.rel='noopener noreferrer';link.target='_blank';
+ const row=block('actions'),steps=block('actions steps'),tools=block('actions');
+ for(const [label,site,url] of [
+  ['Abrir paso 1','Llave MX','https://www.llave.gob.mx/RegistroCiudadano.xhtml?faces-redirect=true'],
+  ['Abrir paso 2','IMSS','https://lmxi.imss.gob.mx/home']
+ ]){
+  const link=make('a',label,'minor');
+  link.href=url;link.title=site+' · Abre en otra pestaña';
+  link.rel='noopener noreferrer';link.target='_blank';steps.append(link);
+ }
  row.append(make('code',j.curp),button('Copiar CURP','minor',async()=>{await navigator.clipboard.writeText(j.curp);say('CURP copiada.')}));
  if(j.nss)row.append(make('code',j.nss),button('Copiar NSS','minor',async()=>{await navigator.clipboard.writeText(j.nss);say('NSS copiado.')}));
- row.append(link);
- panel.append(make('h2',(j.extra||'En atención')+' · '+j.id.slice(0,8)),row,make('p','El titular debe realizar el registro y la verificación de identidad en Llave MX cuando corresponda. Nunca solicites contraseñas ni códigos. Si falta información, marca «Requiere al titular».'));
+ panel.append(make('h2',(j.extra||'En atención')+' · '+j.id.slice(0,8)),row,steps,make('p','El paso 1 abre Llave MX y el paso 2 abre el portal del IMSS. Si se requiere verificar la identidad, debe hacerlo el titular. Nunca solicites contraseñas ni códigos. Si falta información, marca «Requiere al titular».'));
  tools.append(button('Adjuntar PDF','primary',()=>{manualId=j.id;$('manual').click()}),
    button('Reportar error','danger',()=>openIssue(j)),
    button('Requiere al titular','minor',()=>action(j.id,'contact')),button('Pedir revisión','minor',()=>action(j.id,'review')),button('Devolver a mi cola','link',()=>action(j.id,'release')));
