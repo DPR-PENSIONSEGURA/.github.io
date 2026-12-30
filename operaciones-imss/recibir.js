@@ -17,15 +17,18 @@ async function receive(req){
      !/^multipart\/form-data;/i.test(req.headers.get('content-type')||'')||
      Number(req.headers.get('content-length'))>8388608+65536)return back('invalido');
   const data=await req.formData();
-  const files=[...data.values()].filter(v=>v instanceof File);
-  const file=data.get('documento');
-  if(files.length!==1||!(file instanceof File)||file.size<10||file.size>8388608||
-     (file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name))||
-     await file.slice(0,5).text()!=='%PDF-'||!(await file.slice(-2048).text()).includes('%%EOF'))return back('invalido');
+  const files=data.getAll('documento');
+  if(files.length<1||files.length>2||[...data.values()].filter(v=>v instanceof File).length!==files.length||
+     files.reduce((n,f)=>n+f.size,0)>8388608)return back('invalido');
+  for(const file of files){
+   if(!(file instanceof File)||file.size<10||(file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name))||
+      await file.slice(0,5).text()!=='%PDF-'||!(await file.slice(-2048).text()).includes('%%EOF'))return back('invalido');
+  }
   if(inbox.size>=3)return back('ocupado');
   const id=crypto.randomUUID();
   // La referencia viaja en el fragmento local. Un solo retiro mientras abre la página.
-  inbox.set(id,{file:new File([file],'constancia.pdf',{type:'application/pdf'}),until:Date.now()+45000});
+  const safe=files.map(f=>new File([f],'constancia.pdf',{type:'application/pdf'}));
+  inbox.set(id,{file:safe.length===1?safe[0]:safe,until:Date.now()+45000});
   setTimeout(()=>inbox.delete(id),45000);
   return back(id);
  }catch{return back('invalido')}

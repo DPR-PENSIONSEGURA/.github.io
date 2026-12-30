@@ -11,7 +11,8 @@ function retrieve(id){
   const timer=setTimeout(()=>{port1.close();reject(Error(unavailable))},5000);
   port1.onmessage=({data})=>{
    clearTimeout(timer);port1.close();
-   if(data instanceof File&&data.type==='application/pdf'&&data.size>0&&data.size<=8388608)resolve(data);
+   const files=Array.isArray(data)?data:[data];
+   if(files.length>=1&&files.length<=2&&files.every(f=>f instanceof File&&f.type==='application/pdf'&&f.size>0)&&files.reduce((n,f)=>n+f.size,0)<=8388608)resolve(files);
    else reject(Error(unavailable));
   };
   worker.postMessage({action:'recibir-pdf',id},[port2]);
@@ -22,6 +23,7 @@ function retrieve(id){
 // Ni el archivo ni el acceso del asesor se comunican a otras pestañas.
 export function compartir({$,guard,say,update,send,current,getToken}){
  const dialog=$('share'),ok=$('shareOk'),help=$('loginHelp'),intro=help.textContent;
+ const defaultText=$('shareText').textContent;
  let pending=null,job=null,timer,until=0;
  function clear(){
   clearTimeout(timer);pending=null;job=null;until=0;
@@ -39,9 +41,12 @@ export function compartir({$,guard,say,update,send,current,getToken}){
    }
    return;
   }
+  const card=j.extra==='Tarjeta NSS';
+  if(!card&&pending.length>1){clear();say('Comparte un solo PDF para este servicio. Solo Tarjeta NSS admite dos archivos.',true);return}
   job={id:j.id,claimed:j.claimed,assigned:j.assigned,extra:j.extra};
   $('shareJob').textContent=j.extra||'Semanas cotizadas';
-  $('shareRef').textContent='Folio '+j.id.slice(0,8)+' · '+Math.ceil(pending.size/1024)+' KB';
+  $('shareRef').textContent='Folio '+j.id.slice(0,8)+' · '+pending.length+' PDF · '+Math.ceil(pending.reduce((n,f)=>n+f.size,0)/1024)+' KB';
+  $('shareText').textContent=card?'Confirma el folio. Se entregarán juntas la tarjeta NSS y la hoja de asignación. Si falta una, adjúntala después desde Descargas en esta misma ventana.':defaultText;
   ok.disabled=false;dialog.showModal();
  }
  async function receive(){
@@ -49,7 +54,7 @@ export function compartir({$,guard,say,update,send,current,getToken}){
   if(!url.searchParams.has('compartir'))return;
   const id=url.hash.slice(1);
   history.replaceState(null,'',url.pathname);
-  if(id==='invalido')return say('Comparte un solo PDF original de hasta 8 MB. No se subió ningún archivo.',true);
+  if(id==='invalido')return say('Comparte un solo PDF original o los dos de Tarjeta NSS, hasta 8 MB en total. No se subió ningún archivo.',true);
   if(!/^[a-f0-9-]{36}$/.test(id))return say(unavailable,true);
   try{
    pending=await retrieve(id);

@@ -1,7 +1,7 @@
-import {vigilar} from './carpeta.mjs?v=2';
+import {vigilar} from './carpeta.mjs?v=3';
 import {shiftView} from './turnos.mjs?v=1';
-import {compartir} from './compartir.mjs?v=1';
-import {orientacion} from './guia.mjs?v=1';
+import {compartir} from './compartir.mjs?v=2';
+import {orientacion} from './guia.mjs?v=2';
 const $=id=>document.getElementById(id);
 const control=new URLSearchParams(location.search).get('vista')==='control';
 const api='https://api-326bly7kmq-uc.a.run.app/api/v1/'+(control?'admin/panel/':'')+'operaciones-imss';
@@ -18,6 +18,10 @@ const button=(text,cls,fn)=>{const b=make('button',text,cls);b.type='button';b.o
 const badge=(text,state)=>make('span',text,'badge '+state);
 const say=(text,bad=false)=>{$('toast').hidden=false;$('toast').className=bad?'bad':'';$('toast').textContent=text};
 let model,working=false,refreshing=false,epoch=0,manualId='',promptInstall=null;
+let manualClaim=0,partial=null;
+const isCard=j=>j?.extra==='Tarjeta NSS';
+const sameJob=(a,b)=>!!a&&!!b&&a.id===b.id&&a.claimed===b.claimed&&a.assigned===b.assigned&&a.extra===b.extra;
+const missingLabel=kind=>kind==='tarjeta'?'la tarjeta NSS':'la hoja de asignación';
 const current=()=>model&&[...(model.trials||[]),...model.items].find(j=>j.state==='trabajando'&&j.curp);
 const watcher=vigilar({active:current,send:(f,id)=>guard(()=>{
  // Si la lectura previa ya encontró un PDF, cancelar el diálogo antes de validar el documento.
@@ -31,7 +35,9 @@ const shared=control?null:compartir({$,guard,say,update,send,current,getToken});
 const android=/Android/i.test(navigator.userAgent);
 const installed=()=>window.matchMedia('(display-mode: standalone)').matches;
 let shareReady=false;
-const guide=control?null:orientacion({$,current,folder:()=>watcher.connected(),android,canShare:()=>shareReady&&installed()});
+const guide=control?null:orientacion({$,current,folder:()=>watcher.connected(),android,canShare:()=>shareReady&&installed(),missing:()=>partial?.missing});
+window.addEventListener('pagehide',()=>{partial=null;manualId='';$('manual').value=''});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!control&&model){renderStation();guide?.sync();guard(update)}});
 async function guard(fn){
  if(working)return;working=true;$('toast').hidden=true;
  try{await fn()}catch(e){say(e.message,true)}finally{working=false}
@@ -40,15 +46,15 @@ function closeSession(){
  guide?.clear();
  shared?.clear();
  shifts.clear();
- epoch++;watcher.clear();model=null;
+ epoch++;watcher.clear();model=null;partial=null;manualId='';$('manual').value='';
  if(!control)sessionStorage.removeItem(sessionKey);
  $('trials').replaceChildren();$('rows').replaceChildren();$('focus').replaceChildren();$('board').hidden=true;$('exit').hidden=true;$('login').hidden=control;
  $('issue').close();$('invitation').close();$('code').value='';$('pass').value=$('inv').value=$('again').value='';
 }
 async function rpc(route='',body){
- const file=body instanceof Blob;
+ const form=body instanceof FormData,file=body instanceof Blob||form;
  const res=await fetch(api+route,{method:body?'POST':'GET',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',
-    signal:AbortSignal.timeout(file?60000:20000),headers:{...(route==='/login'?{}:{Authorization:'Bearer '+getToken()}),...(body?{'Content-Type':file?'application/pdf':'application/json'}:{})},
+    signal:AbortSignal.timeout(file?60000:20000),headers:{...(route==='/login'?{}:{Authorization:'Bearer '+getToken()}),...(body&&!form?{'Content-Type':file?'application/pdf':'application/json'}:{})},
     body:body?(file?body:JSON.stringify(body)):undefined});
  const data=await res.json().catch(()=>({}));
  if(!res.ok||!data.success){
@@ -63,8 +69,10 @@ async function update(){
  try{
   const data=await rpc(control?'':'/cola');
   if(gen!==epoch)return;
-  const previous=current()?.id;model=data;
-  if(!control&&previous!==current()?.id)watcher.focus();
+  const previous=current();model=data;
+  if(!control&&!sameJob(previous,current())){
+   partial=null;manualId='';watcher.focus();
+  }
   $('login').hidden=true;$('board').hidden=false;$('exit').hidden=control;
   $('pilot').hidden=!control;$('station').hidden=control;
   if(control)renderAdmin();else renderStation();
@@ -181,17 +189,58 @@ function openIssue(j){
  modal.showModal();
 }
 $('abortIssue').onclick=()=>$('issue').close();
-async function send(file,id,via){
- if(!id||current()?.id!==id||!file.name.toLowerCase().endsWith('.pdf')||!file.size||file.size>8388608)throw Error('Revisa que corresponda al folio actual y sea un PDF de hasta 8 MB.');
- if(guide?.active())guide.close();
- say('Verificando la constancia. No repitas la carga.');
+async function send(input,id,via){
+ const j=current(),card=isCard(j),selected=Array.isArray(input)?input:[input];
+ if(!id||j?.id!==id||via==='manual'&&manualClaim!==j.claimed)throw Error('El folio cambió. Revisa la solicitud y selecciona el PDF de nuevo.');
+ if(!selected.length||selected.length>(card?2:1))throw Error(card?'Elige solo los dos PDF del mismo trámite.':'Selecciona un solo PDF.');
+ const pair=card&&sameJob(partial,j)&&selected.length===1?[partial.file,...selected]:selected;
+ if(pair.some(f=>!f.name.toLowerCase().endsWith('.pdf')||!f.size)||pair.reduce((n,f)=>n+f.size,0)>8388608)throw Error('Elige archivos PDF de hasta 8 MB en total.');
+ let file=pair[0];
+ if(card){
+  file=new FormData();file.set('claimed',String(j.claimed));
+  for(const f of pair)file.append('documento',f.type==='application/pdf'?f:f.slice(0,f.size,'application/pdf'),'documento.pdf');
+ }else if(guide?.active())guide.close();
+ say(card?'Verificando los documentos de la tarjeta NSS…':'Verificando la constancia. No repitas la carga.');
  try{
   const source=['carpeta','compartir'].includes(via)?via:'manual';
   const r=await rpc('/documento/'+encodeURIComponent(id)+'?via='+source,file);
+  if(card&&pair.length===1&&['asignacion','tarjeta'].includes(r.missing)&&sameJob(j,current())){
+   partial={id,assigned:j.assigned,claimed:j.claimed,extra:j.extra,file:pair[0],missing:r.missing};
+   say('Falta '+missingLabel(r.missing)+'. Adjunta el otro PDF en esta misma ventana. El folio sigue en atención.');
+   renderStation();guide?.sync();guide?.reveal();return;
+  }
   if(!r.delivered)throw Error('No se confirmó la entrega. Revisa el estado del folio.');
+  if(card){partial=null;guide?.close()}
   say(r.duplicate?'El archivo ya estaba entregado.':'PDF entregado en el folio '+id.slice(0,8)+'. '+({carpeta:'Carga automática desde la carpeta.',compartir:'Recibido desde Compartir.',manual:'Carga manual.'})[source]);
- }catch(e){say(e.name==='TimeoutError'||e.name==='TypeError'?'No se confirmó el resultado. Actualiza el folio antes de reintentar.':e.message,true)}
+ }catch(e){
+  if(card){partial=null;guide?.close()}
+  say(e.name==='TimeoutError'||e.name==='TypeError'?'No se confirmó el resultado. Actualiza el folio antes de reintentar.':e.message,true);
+ }
  await update();
+}
+function pick(j){
+ if(!sameJob(j,current()))throw Error('La solicitud cambió. Revisa la bandeja.');
+ manualId=j.id;manualClaim=j.claimed;
+ $('manual').multiple=isCard(j);$('manual').click();
+}
+function cardInputs(j){
+ const group=block('nssPair'),head=block('kicker'),grid=block('nssGrid');
+ const waiting=partial?.missing;
+ head.append(make('strong','Documentos obligatorios'),badge(waiting?'1 de 2':'0 de 2',waiting?'trabajando':'cola'));
+ const instructions=waiting?'Falta '+missingLabel(waiting)+'. Mantén abierta esta ventana y agrega el otro PDF.':
+  'Elige ambos PDF juntos o uno por uno, en cualquier orden. También puedes elegir un PDF que ya incluya las dos páginas.';
+ group.append(head,make('p',instructions));
+ for(const [kind,name] of [['asignacion','Hoja de asignación'],['tarjeta','Tarjeta NSS']]){
+  const ok=waiting&&kind!==waiting;
+  const b=button((ok?'✓ ':'+ ')+name,ok?'nssReady':'minor',()=>pick(j));
+  b.disabled=!!ok;
+  b.setAttribute('aria-label',(ok?'Recibida · ':'Adjuntar · ')+name);
+  if(kind===(waiting||'asignacion'))b.dataset.guide='pdf';
+  grid.append(b);
+ }
+ group.append(grid,make('small','Hasta 8 MB en total. Al coincidir ambos documentos, Novyra entregará un solo PDF al cliente.'));
+ if(waiting)group.append(button('Quitar archivo y volver a elegir','link',()=>{partial=null;renderStation();guide?.sync();guide?.reveal()}));
+ return group;
 }
 function renderStation(){
  $('name').textContent=model.people[0].name;folderUI();
@@ -216,9 +265,11 @@ function renderStation(){
  row.append(make('code',j.curp),copy);
  if(j.nss)row.append(make('code',j.nss),button('Copiar NSS','minor',async()=>{await navigator.clipboard.writeText(j.nss);say('NSS copiado.')}));
  panel.append(make('h2',(j.extra||'En atención')+' · '+j.id.slice(0,8)),row,steps,make('p','El paso 1 abre Llave MX y el paso 2 abre el portal del IMSS. Si se requiere verificar la identidad, debe hacerlo el titular. Nunca solicites contraseñas ni códigos. Si falta información, marca «Requiere al titular».'));
- const attach=button('Adjuntar PDF','primary',()=>{manualId=j.id;$('manual').click()});
- attach.dataset.guide='pdf';
- tools.append(attach,
+ if(isCard(j))panel.append(cardInputs(j));
+ else{
+  const attach=button('Adjuntar PDF','primary',()=>pick(j));attach.dataset.guide='pdf';tools.append(attach);
+ }
+ tools.append(
    button('Reportar error','danger',()=>openIssue(j)),
    button('Requiere al titular','minor',()=>action(j.id,'contact')),button('Pedir revisión','minor',()=>action(j.id,'review')),button('Devolver a mi cola','link',()=>action(j.id,'release')));
  panel.append(tools);
@@ -301,7 +352,7 @@ $('refresh').onclick=()=>guard(async()=>{await update();guide?.reveal()});
   const a=make('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download='Novyra-piloto-IMSS.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
  });
 $('back').hidden=!control;$('view').onchange=()=>{renderRows();guide?.sync()};
-$('manual').onchange=()=>{const f=$('manual').files[0];$('manual').value='';if(f)guard(()=>send(f,manualId,'manual'))};
+$('manual').onchange=()=>{const files=Array.from($('manual').files);$('manual').value='';if(files.length)guard(()=>send(files,manualId,'manual'))};
 $('folder').onclick=()=>guard(async()=>{
  if(watcher.connected())watcher.clear();
  else try{await watcher.choose(await window.showDirectoryPicker({mode:'read',id:'novyra-imss'}),folderName())}catch(e){if(e.name!=='AbortError')throw e}

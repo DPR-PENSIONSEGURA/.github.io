@@ -14,7 +14,7 @@ export function vigilar({active,send,warn}){
    if(seen.size)warn('La carpeta ya tenía archivos. Para uno anterior usa «Adjuntar PDF». Los nuevos se leerán automáticamente.');
  }
  function focus(){
-   holder=active()?.id||'';since=Date.now();staged.clear();
+   epoch++;holder=active()?.id||'';since=Date.now();staged.clear();
  }
  async function tick(){
    if(!folder||running)return;
@@ -34,15 +34,16 @@ export function vigilar({active,send,warn}){
     }
     if(turn!==epoch||assigned!==holder)return;
     for(const name of seen.keys())if(!names.has(name))seen.delete(name);
-    if(files.length>1){
+    if(files.length>(active()?.extra==='Tarjeta NSS'?2:1)){
       files.forEach(x=>seen.set(x.file.name,x.v));staged.clear();
       warn('Hay varios PDF nuevos. Ninguno se envió. Revisa el folio y elige el archivo manualmente.');return;
     }
     if(files.length===0){staged.clear();return}
-    const {file,v}=files[0];
-    if(staged.get(file.name)!==v){staged.set(file.name,v);return}
-    seen.set(file.name,v);staged.clear();
-    if(assigned===active()?.id&&turn===epoch)await send(file,assigned);
+    const stable=files.every(({file,v})=>staged.get(file.name)===v);
+    staged.clear();
+    if(!stable){for(const {file,v} of files)staged.set(file.name,v);return}
+    for(const {file,v} of files)seen.set(file.name,v);
+    if(assigned===active()?.id&&turn===epoch)await send(files.length===1?files[0].file:files.map(x=>x.file),assigned);
    }finally{running=false}
  }
  return {choose,clear,tick,focus,connected:()=>!!folder,name:()=>folder?.name||''};
