@@ -1,4 +1,5 @@
 import {vigilar} from './carpeta.mjs?v=2';
+import {shiftView} from './turnos.mjs?v=1';
 const $=id=>document.getElementById(id);
 const control=new URLSearchParams(location.search).get('vista')==='control';
 const api='https://api-326bly7kmq-uc.a.run.app/api/v1/'+(control?'admin/panel/':'')+'operaciones-imss';
@@ -23,11 +24,13 @@ const watcher=vigilar({active:current,send:(f,id)=>guard(()=>{
 }),warn:m=>say(m,true)});
 const folderName=()=>model.me==='uno'?'IMSS-1':'IMSS-2';
 const done=j=>['listo','cerrado','reembolsado'].includes(j.state);
+const shifts=shiftView({$,control,make,block,badge,button,guard,rpc,update,say,fmt});
 async function guard(fn){
  if(working)return;working=true;$('toast').hidden=true;
  try{await fn()}catch(e){say(e.message,true)}finally{working=false}
 }
 function closeSession(){
+ shifts.clear();
  epoch++;watcher.clear();model=null;
  if(!control)sessionStorage.removeItem(sessionKey);
  $('trials').replaceChildren();$('rows').replaceChildren();$('focus').replaceChildren();$('board').hidden=true;$('exit').hidden=true;$('login').hidden=control;
@@ -56,6 +59,7 @@ async function update(){
   $('login').hidden=true;$('board').hidden=false;$('exit').hidden=control;
   $('pilot').hidden=!control;$('station').hidden=control;
   if(control)renderAdmin();else renderStation();
+  shifts.render(data);
   renderTrials();renderRows();$('stamp').textContent='Actualizado el '+fmt(Date.now());
  }finally{refreshing=false}
 }

@@ -41,4 +41,14 @@ dialog>*+*{margin-top:16px}dialog::backdrop{background:#1e163777}
 @media(max-width:530px){#issue .actions button{width:100%}#issue{padding:18px}}
 #toast{position:sticky;top:9px;z-index:2;background:#e4f7ee;color:var(--green);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 6px 20px #28205214}
 #toast.bad{background:#fff0ed;color:#992e23}
+#planner{padding:0}#schedule{padding:23px;gap:14px}#schedule p,#schedule small,.shiftBox p{font-size:13px}
+.pair,#shiftCards,.shiftGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#shiftCards{grid-template-columns:repeat(auto-fit,minmax(min(395px,100%),1fr));max-height:64vh;overflow:auto;padding:3px}
+.shiftBox{padding:14px 0 4px;display:grid;gap:8px;align-content:start;min-width:0;overflow-wrap:anywhere}
+.shiftGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr));gap:6px}
+.shiftCell{display:grid;background:#f7f5fd;padding:9px;border-radius:11px;align-content:space-between;font-size:14px}
+.shiftCell small{font-size:12px}.amount{color:var(--purple);font-size:16px}
+#notifications{padding:12px 15px;border-radius:12px;background:#f1edfc;color:#43288d;margin-top:10px}
+.warning{color:var(--orange)}#planner label{min-width:0}#schedule input{min-width:0}
+@media(max-width:420px){.shiftGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{grid-template-columns:1fr}#shifts .actions{gap:5px}}
 @media(max-width:740px){main{padding-top:20px}#team,#login{grid-template-columns:1fr}#login{margin:0}.cover svg,.tip,.identity span{display:none}.cover{gap:7px}.cover br{display:none}#metrics{grid-template-columns:1fr 1fr;gap:9px}.row{grid-template-columns:1fr 1fr}.white,.banner{padding:16px}.row .actions{justify-content:start}nav{min-height:60px}.banner .number{font-size:29px}input,select{font-size:16px}.actions button{min-height:44px}.identity{font-size:18px}.title{gap:8px}}

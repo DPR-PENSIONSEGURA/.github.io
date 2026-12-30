@@ -6,7 +6,7 @@
  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://api-326bly7kmq-uc.a.run.app; object-src 'none'; base-uri 'none'; form-action 'none'">
  <title>Centro de operaciones IMSS · Novyra</title>
  <link rel="icon" href="/icons/novyra-192.png"><link rel="manifest" href="./app.webmanifest">
- <link rel="stylesheet" href="./estilo.css?v=3">
+ <link rel="stylesheet" href="./estilo.css?v=4">
 </head>
 <body>
  <header><nav><div class="identity"><img src="/icons/novyra-192.png" alt="" width="36" height="36"><strong>Novyra</strong><span>Operaciones</span></div><a id="back" hidden href="/admin.html">Volver al panel</a><button hidden class="minor" id="exit">Cerrar sesión</button></nav></header>
@@ -57,6 +57,25 @@
    <div id="focus" hidden class="white work"></div>
    <input hidden id="manual" type="file" accept="application/pdf,.pdf">
   </div>
+  <section id="shifts" class="white" hidden aria-labelledby="shiftHeading">
+   <div class="title"><h2 id="shiftHeading">Mi turno</h2><div class="actions">
+    <button class="minor" id="history" type="button">Historial</button>
+    <button class="primary" type="button" hidden id="program">Programar turno</button></div>
+   </div>
+   <div id="notifications" role="status" hidden></div><div id="shiftCards"></div>
+  </section>
+  <dialog id="planner" aria-labelledby="planTitle">
+   <form id="schedule">
+    <h2 id="planTitle">Programar turno</h2>
+    <label>Asesor<select name="agent" required></select></label>
+    <label>Fecha en Ciudad de México<input type="date" name="date" required></label>
+    <div class="pair"><label>Entrada<input type="time" name="start" required></label><label>Salida<input type="time" name="end" required></label></div>
+    <div class="pair"><label>MXN por Semanas<input type="number" name="rate" min="0.01" max="1000" step="0.01" required></label><label>Mínimo por turno<input type="number" name="guarantee" min="0.01" max="100000" step="0.01" required></label></div>
+    <p>Se tomará el mayor de ambos importes, por producción o mínimo garantizado. Verifica el mínimo aplicable y las prestaciones por separado.</p>
+    <small>Solo para Semanas normales. Una jornada por día. El asesor verá las condiciones al guardar. El cierre no transfiere dinero.</small>
+    <div class="actions"><button type="button" class="minor" id="cancelShift">Cancelar</button><button class="primary">Guardar turno</button></div>
+   </form>
+  </dialog>
   <section class="white tray" hidden id="trials" aria-label="Pruebas de Tarjeta NSS y Vigencia"></section>
   <div id="metrics"></div>
   <dialog id="issue" aria-labelledby="issueTitle">
@@ -76,5 +95,5 @@
  <div class="actions"><button class="minor" id="copyUrl">Copiar enlace</button><button class="minor" id="copyCode">Copiar código</button><button class="primary" id="done">Cerrar</button></div>
  <p id="copied" role="status"></p></dialog>
  </main>
- <script type="module" src="./app.mjs?v=6"></script>
+ <script type="module" src="./app.mjs?v=7"></script>
 </body></html>
