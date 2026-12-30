@@ -285,14 +285,15 @@ function renderTrials(){
  document.querySelector('#board .tag').textContent=jobs.length?'OPERACIONES IMSS':'SEMANAS COTIZADAS NORMALES';
  document.querySelector('#rows').parentElement.querySelector('h2').textContent=jobs.length?'Bandeja de Semanas cotizadas':'Bandeja de solicitudes';
  if(!jobs.length)return;
- const second=jobs.some(j=>j.segundaRonda),batch=jobs.filter(j=>!!j.segundaRonda===second);
+ const pair=jobs.some(j=>j.parNss),second=jobs.some(j=>j.segundaRonda);
+ const batch=jobs.filter(j=>pair?j.parNss:!!j.segundaRonda===second);
  const head=block('title'),n=batch.filter(j=>j.state==='listo').length,refunded=batch.filter(j=>j.state==='reembolsado').length;
- head.append(make('h2',second?'Prueba de Diafer · Segunda ronda':'Prueba de Diafer · Solicitudes reales'),badge(n+' de '+batch.length+' entregadas','listo'));
+ head.append(make('h2',pair?'Diafer · Tarjeta NSS':second?'Prueba de Diafer · Segunda ronda':'Prueba de Diafer · Solicitudes reales'),badge(pair?states[batch[0].state]||'Próxima del portal':n+' de '+batch.length+' entregadas',pair?batch[0].state:'listo'));
  if(refunded)head.append(badge(refunded+' con devolución','reembolsado'));
- box.append(head,make('p',(second?'Dos tarjetas NSS y dos vigencias':'Una por servicio')+', fuera del piloto de Semanas. Solo podrás atenderlas cuando aparezca el folio.','muted'));
- const previous=second?jobs.filter(j=>!j.segundaRonda):[];
+ box.append(head,make('p',pair?'Se requieren la tarjeta NSS y la hoja de asignación. Novyra las une en un solo PDF.':(second?'Dos tarjetas NSS y dos vigencias':'Una por servicio')+', fuera del piloto de Semanas. Solo podrás atenderlas cuando aparezca el folio.','muted'));
+ const previous=pair?jobs.filter(j=>!j.parNss).sort((a,b)=>b.at-a.at):second?jobs.filter(j=>!j.segundaRonda):[];
  for(const j of [...batch,...previous]){
-  if(j===previous[0])box.append(make('h3','Primera ronda'));
+  if(j===previous[0])box.append(make('h3',pair?'Pruebas anteriores':'Primera ronda'));
   const row=block('row'),details=block(),actions=block('actions'),status=block();
   details.append(make('strong',j.extra),make('small',j.id?'Folio '+j.id.slice(0,8):'Próxima del portal'));
   status.append(badge(j.id?states[j.state]:'Esperando solicitud',j.state));
