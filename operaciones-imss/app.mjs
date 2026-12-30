@@ -1,4 +1,4 @@
-import {vigilar,enlaceCarpeta} from './carpeta.mjs?v=5';
+import {vigilar,enlaceCarpeta} from './carpeta.mjs?v=6';
 import {shiftView} from './turnos.mjs?v=3';
 import {registroEquipo} from './registro.mjs?v=1';
 import {compartir} from './compartir.mjs?v=2';
@@ -26,7 +26,7 @@ const missingLabel=kind=>kind==='tarjeta'?'la tarjeta NSS':'la hoja de asignaci�
 const current=()=>model&&[...(model.trials||[]),...model.items].find(j=>j.state==='trabajando'&&j.curp);
 const canScan=()=>!working&&!refreshing&&!$('issue').open&&!$('share').open&&getToken()&&current();
 const watcher=vigilar({active:current,send:(f,id)=>canScan()?guard(()=>send(f,id,'carpeta')):false,warn:m=>say(m,true)});
-const folderName=()=>({uno:'IMSS-1',dos:'IMSS-2',tres:'IMSS-3'})[model.me];
+const folderName=()=>({uno:'IMSS-1',dos:'IMSS-2',tres:'IMSS-3',cuatro:'IMSS-4'})[model.me];
 const done=j=>['listo','cerrado','reembolsado'].includes(j.state);
 const shifts=shiftView({$,control,make,block,badge,button,guard,rpc,update,say,fmt});
 const enrollment=control?null:registroEquipo({$,make,guard,rpc,update,say,fmt});
@@ -97,7 +97,7 @@ async function update(){
  }finally{refreshing=false}
 }
 async function admin(action,agent,id){
- const pause=model.lote20?agent!=='uno':agent!=='tres';
+ const pause=(model.lote20?['dos','tres']:['uno','dos']).includes(agent);
  if(['invite','revoke'].includes(action)&&model.people.find(p=>p.id===agent)?.status!=='pendiente'&&!confirm(pause?'El acceso anterior quedará invalidado y se pausarán las entradas. ¿Continuar?':'Se invalidará el acceso anterior. ¿Continuar?'))return;
  const r=await rpc('',{action,agent,id});
  if(r.secret){
@@ -112,7 +112,7 @@ function renderAdmin(){
  $('export').hidden=false;$('export').disabled=!items.length;
  const full=items.length>=limit;
  const batch=model.lote20;
- const ready=batch?['dos','tres'].every(id=>people.some(p=>p.id===id&&p.status==='activo'&&p.registro)):people.filter(p=>p.id!=='tres').every(p=>p.status==='activo');
+ const ready=batch?['dos','tres'].every(id=>people.some(p=>p.id===id&&p.status==='activo'&&p.registro)):['uno','dos'].every(id=>people.some(p=>p.id===id&&p.status==='activo'));
  $('pilotTitle').textContent='Piloto de '+limit+' solicitudes';
  $('pilotLimit').textContent=' / '+limit;$('progress').max=limit;
  $('flag').textContent=full?'Cupo completo':enabled?'En curso':model.started?'En pausa':'Preparado';
@@ -145,7 +145,7 @@ function renderAdmin(){
  for(const [idx,p] of people.entries()){
    const list=items.filter(j=>j.assigned===p.id),results=list.filter(j=>j.state==='listo');
    const card=block('white person'),header=block('kicker'),tools=block('actions');
-   header.append(make('strong',(idx+1)+' · '+p.name+(p.id==='tres'?' · Apoyo por asignación':'')),badge(account[p.status],p.status));
+   header.append(make('strong',(idx+1)+' · '+p.name+(p.id==='tres'?' · Apoyo por asignación':p.id==='cuatro'?' · Asignación manual':'')),badge(account[p.status],p.status));
    const avg=results.length?Math.round(results.reduce((n,j)=>n+j.updated-j.at,0)/results.length/60000)+' min en promedio':'Sin tiempo medio aún';
    card.append(header,make('p',list.length+' asignadas · '+results.length+' entregadas · '+avg));
    if(p.registro){
@@ -369,7 +369,7 @@ function renderRows(){
   state.append(badge(states[j.state],j.state));if(j.note)state.append(make('small',j.note));
   const allowed=['cola','revision','contacto'].includes(j.state);
   if(control){
-   const others=model.people.filter(p=>p.id!==j.assigned&&p.status==='activo'&&(p.id!=='tres'||p.registro));
+   const others=model.people.filter(p=>p.id!==j.assigned&&p.status==='activo'&&(['uno','dos'].includes(p.id)||p.registro));
    actions.append(button('Copiar folio','link',async()=>{await navigator.clipboard.writeText(j.id);say('Folio completo copiado.')}));
    if(allowed||j.state==='trabajando')for(const other of others)actions.append(button('Reasignar a '+other.name,'minor',()=>confirm('¿Transferir este folio a '+other.name+'?')&&admin('assign',other.id,j.id)));
   }else if(allowed&&!current())actions.append(attend(j));
