@@ -90,7 +90,9 @@ function renderAdmin(){
  $('run').hidden=full;$('run').textContent=enabled?'Pausar entradas':model.started?'Reanudar piloto':'Iniciar piloto';
  if(model.soloUno){
   $('flag').textContent='Prueba · Asesor 1';
-  $('brief').textContent='Solo la próxima solicitud de Semanas normales del portal se asignará al Asesor 1. El piloto general sigue en pausa.';
+  $('brief').textContent=(model.pendientesUno===2
+   ?'Las próximas dos solicitudes de Semanas normales del portal se asignarán al Asesor 1.'
+   :'La próxima solicitud de Semanas normales del portal se asignará al Asesor 1.')+' El piloto general sigue en pausa.';
   $('run').textContent='Cancelar reserva';
  }
  $('run').disabled=!enabled&&!people.every(p=>p.status==='activo');
