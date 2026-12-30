@@ -93,6 +93,17 @@ progress::-webkit-progress-bar{background:transparent}progress::-webkit-progress
 .row{display:grid;grid-template-columns:1.3fr 1fr 1.1fr 1fr;gap:9px;align-items:center;padding:14px 0;border-top:1px solid var(--line);font-size:14px}
 #rows{margin-top:16px}.row>*{min-width:0;overflow-wrap:anywhere}.row small{display:block;margin-top:4px}
 .row .actions{justify-content:end}.empty{padding:30px 5px;text-align:center}
+.serviceLabel{display:block;width:fit-content;max-width:100%;padding:4px 10px;font-size:15px;line-height:1.35;color:#49298a;background:#f1ecff;border-radius:8px}
+.serviceLabel[data-kind=nss]{background:#fff0de;color:#8c3905}
+.serviceLabel[data-kind=vigencia]{background:#dbf8f1;color:#005947}
+#focus .serviceLabel{font-size:19px}#focus h2 small{display:block;margin-top:5px;font-size:13px;font-weight:500;letter-spacing:0}
+@media(max-width:740px){
+ #rows .row>div:first-child,#trials .row>div:first-child{grid-column:1/-1}
+ #rows .row>.actions,#trials .row>.actions{grid-column:1/-1}
+ .row>.actions:empty{display:none}
+ .row .serviceLabel{font-size:16px}
+ .row .actions [data-guide=take]{width:100%}
+}
 footer,.folder p{font-size:13px}.folder>div:first-child{max-width:670px}.work{border-left:5px solid var(--purple);display:grid;gap:12px}
 .work code{font-size:clamp(18px,3vw,24px);font-weight:bold;letter-spacing:.3px;overflow-wrap:anywhere}dialog{width:min(460px,93%);color:var(--ink)}
 dialog>*+*{margin-top:16px}dialog::backdrop{background:#1e163777}

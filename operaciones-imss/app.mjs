@@ -21,6 +21,12 @@ const say=(text,bad=false)=>{$('toast').hidden=false;$('toast').className=bad?'b
 let model,working=false,refreshing=false,epoch=0,manualId='',promptInstall=null;
 let manualClaim=0,partial=null;
 const isCard=j=>j?.extra==='Tarjeta NSS';
+const serviceName=j=>j.extra||'Semanas cotizadas';
+function serviceLabel(j){
+ const label=make('strong',serviceName(j),'serviceLabel');
+ label.dataset.kind=isCard(j)?'nss':j.extra?'vigencia':'semanas';
+ return label;
+}
 const sameJob=(a,b)=>!!a&&!!b&&a.id===b.id&&a.claimed===b.claimed&&a.assigned===b.assigned&&a.extra===b.extra;
 const missingLabel=kind=>kind==='tarjeta'?'la tarjeta NSS':'la hoja de asignación';
 const current=()=>model&&[...(model.trials||[]),...model.items].find(j=>j.state==='trabajando'&&j.curp);
@@ -110,14 +116,14 @@ async function admin(action,agent,id){
 function renderAdmin(){
  const {people,items,enabled,limit}=model;
  $('export').hidden=false;$('export').disabled=!items.length;
- const full=items.length>=limit;
+ const used=items.filter(j=>!j.rutaUno).length,full=used>=limit;
  const batch=model.lote20;
  const ready=batch?['dos','tres'].every(id=>people.some(p=>p.id===id&&p.status==='activo'&&p.registro)):['uno','dos'].every(id=>people.some(p=>p.id===id&&p.status==='activo'));
  $('pilotTitle').textContent='Piloto de '+limit+' solicitudes';
  $('pilotLimit').textContent=' / '+limit;$('progress').max=limit;
  $('flag').textContent=full?'Cupo completo':enabled?'En curso':model.started?'En pausa':'Preparado';
  $('brief').textContent=full?'Las solicitudes nuevas siguen la ruta habitual.':enabled?'Las nuevas solicitudes del portal se alternan entre los asesores 1 y 2.':!ready?'Activa los dos accesos antes de iniciar. Las solicitudes siguen la ruta habitual.':'Al iniciar, los folios del piloto quedarán exclusivamente en estas bandejas.';
- $('used').textContent=items.length;$('progress').value=items.length;
+ $('used').textContent=used;$('progress').value=used;
  $('run').hidden=full;$('run').textContent=enabled?'Pausar entradas':model.started?'Reanudar piloto':'Iniciar piloto';
  if(model.soloUno){
   $('flag').textContent='Prueba · Asesor 1';
@@ -135,12 +141,27 @@ function renderAdmin(){
  if(exclusiva&&!full){
   $('flag').textContent=enabled?'En curso · Solo Diafer':'En pausa · Solo Diafer';
   $('brief').textContent=(enabled?'Diafer Escamilla recibe':'Al reanudar, Diafer Escamilla recibirá')+
-   ' en exclusiva las solicitudes nuevas de Semanas normales del portal. Lugares disponibles: '+(limit-items.length)+'.';
+   ' en exclusiva las solicitudes nuevas de Semanas normales del portal. Lugares disponibles: '+(limit-used)+'.';
  }
  $('run').disabled=!enabled&&!(exclusiva?people.some(p=>p.id==='dos'&&p.status==='activo'&&p.registro):ready);
  $('run').onclick=()=>guard(async()=>{
-  if(confirm(enabled?'Los folios asignados seguirán disponibles. ¿Pausar nuevas entradas?':'¿Asignar '+destino+' las siguientes '+(limit-items.length)+' solicitudes de Semanas normales del portal sin enviarlas a proveedores?'))await admin(enabled?'pause':'start',!enabled&&exclusiva?'dos':undefined);
+  if(confirm(enabled?'Los folios asignados seguirán disponibles. ¿Pausar nuevas entradas?':'¿Asignar '+destino+' las siguientes '+(limit-used)+' solicitudes de Semanas normales del portal sin enviarlas a proveedores?'))await admin(enabled?'pause':'start',!enabled&&exclusiva?'dos':undefined);
  });
+ if(model.prioridadUno){
+  const {activa,libre}=model.prioridadUno;
+  $('pilotTitle').textContent='Reparto de Rodolfo';
+  $('flag').textContent=activa?'Activo':'En pausa';
+  $('brief').textContent=activa?'Primero Tarjeta NSS y Vigencia de Derechos. '+(libre?'Disponible para una solicitud de Semanas.':'Las demás Semanas siguen su ruta habitual.'):'Las solicitudes nuevas siguen su ruta habitual. Los folios asignados se conservan.';
+  $('progress').hidden=true;
+  $('used').textContent=items.filter(j=>j.assigned==='uno'&&!done(j)).length;
+  $('pilotLimit').textContent=' abiertas';
+  $('run').hidden=false;
+  $('run').disabled=!activa&&!people.some(p=>p.id==='uno'&&p.status==='activo'&&p.registro);
+  $('run').textContent=activa?'Pausar reparto de Rodolfo':'Reanudar reparto de Rodolfo';
+  $('run').onclick=()=>guard(async()=>{
+   if(confirm(activa?'¿Pausar entradas nuevas para Rodolfo? Conservará sus folios.':'¿Reactivar NSS, Vigencias y una solicitud de Semanas cuando quede libre?'))await admin(activa?'priorityOff':'priorityOn','uno');
+  });
+ }
  $('team').replaceChildren();
  for(const [idx,p] of people.entries()){
    const list=items.filter(j=>j.assigned===p.id),results=list.filter(j=>j.state==='listo');
@@ -313,7 +334,8 @@ function renderStation(){
  copy.dataset.guide='curp';
  row.append(make('code',j.curp),copy);
  if(j.nss)row.append(make('code',j.nss),button('Copiar NSS','minor',async()=>{await navigator.clipboard.writeText(j.nss);say('NSS copiado.')}));
- panel.append(make('h2',(j.extra||'En atención')+' · '+j.id.slice(0,8)),row,steps,make('p','El paso 1 abre Llave MX y el paso 2 abre el portal del IMSS. Si se requiere verificar la identidad, debe hacerlo el titular. Nunca solicites contraseñas ni códigos. Si falta información, marca «Requiere al titular».'));
+ const title=make('h2');title.append(serviceLabel(j),make('small','En atención · Folio '+j.id.slice(0,8)));
+ panel.append(title,row,steps,make('p','El paso 1 abre Llave MX y el paso 2 abre el portal del IMSS. Si se requiere verificar la identidad, debe hacerlo el titular. Nunca solicites contraseñas ni códigos. Si falta información, marca «Requiere al titular».'));
  if(isCard(j))panel.append(cardInputs(j));
  else{
   const attach=button('Adjuntar PDF','primary',()=>pick(j));attach.dataset.guide='pdf';tools.append(attach);
@@ -331,8 +353,8 @@ function attend(j){
 function renderTrials(){
  const box=$('trials'),jobs=model.trials||[];
  box.replaceChildren();box.hidden=!jobs.length;
- document.querySelector('#board .tag').textContent=jobs.length?'OPERACIONES IMSS':'SEMANAS COTIZADAS NORMALES';
- document.querySelector('#rows').parentElement.querySelector('h2').textContent=jobs.length?'Bandeja de Semanas cotizadas':'Bandeja de solicitudes';
+ document.querySelector('#board .tag').textContent='OPERACIONES IMSS';
+ document.querySelector('#rows').parentElement.querySelector('h2').textContent='Bandeja de solicitudes';
  if(!jobs.length)return;
  const pair=jobs.some(j=>j.parNss),second=jobs.some(j=>j.segundaRonda);
  const batch=jobs.filter(j=>pair?j.parNss:!!j.segundaRonda===second);
@@ -344,7 +366,7 @@ function renderTrials(){
  for(const j of [...batch,...previous]){
   if(j===previous[0])box.append(make('h3',pair?'Pruebas anteriores':'Primera ronda'));
   const row=block('row'),details=block(),actions=block('actions'),status=block();
-  details.append(make('strong',j.extra),make('small',j.id?'Folio '+j.id.slice(0,8):'Próxima del portal'));
+  details.append(serviceLabel(j),make('small',j.id?'Folio '+j.id.slice(0,8):'Próxima del portal'));
   status.append(badge(j.id?states[j.state]:'Esperando solicitud',j.state));
   if(j.note)status.append(make('small',j.note));
   if(control&&j.id)actions.append(button('Copiar folio','link',async()=>{await navigator.clipboard.writeText(j.id);say('Folio copiado.')}));
@@ -356,23 +378,30 @@ function renderRows(){
  const all=model.items,by=state=>all.filter(j=>j.state===state).length;
  $('metrics').replaceChildren();
  for(const [label,n] of [['Por atender',all.filter(j=>!done(j)).length],['Entregadas',by('listo')],['Falta el titular',by('contacto')],['En revisión',by('revision')]]){
-  const caption=(model.trials?.length?'Semanas · ':'')+label;
+  const caption=(model.trials?.length?'Bandeja · ':'')+label;
   const stat=block('white stat');stat.append(make('small',caption),make('b',String(n)));$('metrics').append(stat);
  }
  const filter=$('view').value,rows=all.filter(j=>filter==='all'||(filter==='open'?!done(j):j.state===filter));
+ if(filter==='open'){
+  const order=j=>j.state==='trabajando'?0:j.state==='cola'?(j.extra?1:2):3;
+  rows.sort((a,b)=>order(a)-order(b)||a.at-b.at);
+ }
  const box=$('rows');box.replaceChildren();
  if(!rows.length)box.append(make('p',filter==='open'?'No hay solicitudes por atender.':'Sin solicitudes en esta vista.','empty'));
  for(const j of rows){
   const row=block('row'),details=block(),actions=block('actions'),state=block();
-  details.append(make('strong','Folio '+j.id.slice(0,8)),make('small',fmt(j.at)));
+  details.append(serviceLabel(j),make('small','Folio '+j.id.slice(0,8)+' · '+fmt(j.at)));
   const person=model.people.find(p=>p.id===j.assigned);
   state.append(badge(states[j.state],j.state));if(j.note)state.append(make('small',j.note));
   const allowed=['cola','revision','contacto'].includes(j.state);
   if(control){
    const others=model.people.filter(p=>p.id!==j.assigned&&p.status==='activo'&&(['uno','dos'].includes(p.id)||p.registro));
    actions.append(button('Copiar folio','link',async()=>{await navigator.clipboard.writeText(j.id);say('Folio completo copiado.')}));
-   if(allowed||j.state==='trabajando')for(const other of others)actions.append(button('Reasignar a '+other.name,'minor',()=>confirm('¿Transferir este folio a '+other.name+'?')&&admin('assign',other.id,j.id)));
-  }else if(allowed&&!current())actions.append(attend(j));
+   if(!j.extra&&(allowed||j.state==='trabajando'))for(const other of others)actions.append(button('Reasignar a '+other.name,'minor',()=>confirm('¿Transferir este folio a '+other.name+'?')&&admin('assign',other.id,j.id)));
+  }else if(allowed&&!current()){
+   if(model.prioridadUno?.activa&&!j.extra&&all.some(x=>x.extra&&x.state==='cola'))actions.append(make('small','Primero atiende NSS y vigencias.'));
+   else actions.append(attend(j));
+  }
   row.append(details,make('span',person.name),state,actions);box.append(row);
  }
 }
@@ -396,8 +425,8 @@ $('refresh').onclick=()=>guard(async()=>{await update();guide?.reveal()});
  $('export').onclick=()=>guard(async()=>{
   if(!control)return;
   await update();
-  const lines=[['Folio','Responsable actual','Estado','Entrada CDMX','Último cambio CDMX','Minutos a entrega','Requirió al titular','Tuvo revisión','Motivo o resultado']];
-  for(const j of model.items)lines.push([j.id,model.people.find(p=>p.id===j.assigned).name,states[j.state],fmt(j.at),fmt(j.updated),j.state==='listo'?Math.round((j.updated-j.at)/6000)/10:'',j.contact?'Sí':'No',j.review?'Sí':'No',j.note||'']);
+  const lines=[['Folio','Trámite','Responsable actual','Estado','Entrada CDMX','Último cambio CDMX','Minutos a entrega','Requirió al titular','Tuvo revisión','Motivo o resultado']];
+  for(const j of model.items)lines.push([j.id,serviceName(j),model.people.find(p=>p.id===j.assigned).name,states[j.state],fmt(j.at),fmt(j.updated),j.state==='listo'?Math.round((j.updated-j.at)/6000)/10:'',j.contact?'Sí':'No',j.review?'Sí':'No',j.note||'']);
   const text=lines.map(line=>line.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
   const a=make('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download='Novyra-piloto-IMSS.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
  });
