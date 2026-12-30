@@ -23,15 +23,31 @@ export function shiftView({$,control,make,block,badge,button,guard,rpc,update,sa
   const flag=answer?.action==='accept'?'Corte aceptado':answer?'Revisión solicitada':row.changed?'Hay cambios':!plan?'Solo medición':closing?active?'Por confirmar':'Sin actividad':'Programado';
   head.append(make('strong',title),badge(flag,answer?.action==='accept'?'listo':closing?'revision':''));
   box.append(head);
-  if(plan)box.append(make('p',(!control&&closing?day(row.date)+' · ':'')+'Horario de '+time(plan.start)+' a '+time(plan.end)+' · '+(row.byExtra?'Base '+mx(plan.guarantee)+' · '+mx(plan.rate)+' por entrega adicional desde la 51':mx(plan.rate)+' por PDF · Mínimo '+mx(plan.guarantee)),'muted'));
+  if(plan)box.append(make('p',(!control&&closing?day(row.date)+' · ':'')+'Horario de '+time(plan.start)+' a '+time(plan.end)+' · '+(row.byExtra?'Base '+mx(plan.guarantee)+' por las primeras 50 entregas. Desde la 51, '+mx(plan.rate)+' por Semanas y '+mx(row.services?.nss.rate??500)+' por Vigencia o tarjeta NSS, en orden de entrega.':mx(plan.rate)+' por PDF · Mínimo '+mx(plan.guarantee)),'muted'));
   for(const [label,at] of [['Acceso al portal',row.firstLogin],['Primera atención',row.first],['Último PDF',row.last],['Salida registrada',row.exit]]){
    const cell=block('shiftCell');cell.append(make('small',label),make('strong',time(at)));details.append(cell);
   }
   box.append(details);
-  const count=completed+' '+(completed===1?'documento':'documentos')+' de Semanas';
+  const count=completed+' '+(completed===1?'folio':'folios')+(control||!closing?(completed===1?' entregado':' entregados'):'');
   const info=(!control&&closing?'Entregaste ':'')+count;
   box.append(make('strong',info+(amount!==null?' · '+(control?'Importe':closing?'Tu pago estimado':'Estimado')+' '+mx(amount):''),'amount'));
-  const other=[row.other+' PDF de otros servicios',row.refunds+' con devolución'];
+  if(row.services){
+   const counts=block('shiftGrid');
+   for(const [key,label] of [['weeks','Semanas'],['vigencia','Vigencias'],['nss','Tarjetas NSS']]){
+    const part=row.services[key],cell=block('shiftCell');
+    cell.append(make('small',label),make('strong',String(part.count)));
+    if(row.byExtra&&part.extra)cell.append(make('small',part.extra+' × '+mx(part.rate)+' = '+mx(part.commission)));
+    counts.append(cell);
+   }
+   if(row.byExtra){
+    const cell=block('shiftCell');
+    cell.append(make('small','Incluidas en la base'),make('strong',String(completed-row.extraCount)+' de 50'));
+    counts.append(cell);
+   }
+   box.append(counts);
+  }
+  const other=[row.refunds+' con devolución'];
+  if(row.other)other.unshift(row.other+' PDF de otros servicios');
   if(row.logout)other.push('Último cierre de sesión '+time(row.logout));
   box.append(make('small',other.join(' · ')));
   if(plan&&amount!==null){
@@ -122,7 +138,7 @@ export function shiftView({$,control,make,block,badge,button,guard,rpc,update,sa
   guard(async()=>{
    const body=Object.fromEntries(new FormData(form));body.previous=previous;
    for(const k of ['rate','guarantee'])body[k]=Math.round(Number(body[k])*100);
-   if(!confirm('¿Guardar el turno de '+fields.agent.selectedOptions[0].text+' del '+day(body.date)+' de '+body.start+' a '+body.end+' con base de '+mx(body.guarantee)+' y '+mx(body.rate)+' por cada entrega a partir de la 51?'))return;
+   if(!confirm('¿Guardar el turno de '+fields.agent.selectedOptions[0].text+' del '+day(body.date)+' de '+body.start+' a '+body.end+' con base de '+mx(body.guarantee)+' por las primeras 50 entregas combinadas y, desde la 51, '+mx(body.rate)+' por Semanas y $5 por Vigencia o tarjeta NSS?'))return;
    planner.close();await rpc('/turno',body);await update();say('Turno programado. No se realizó ningún pago.');
   });
  };

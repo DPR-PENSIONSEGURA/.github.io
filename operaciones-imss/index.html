@@ -106,9 +106,9 @@
     <label>Asesor<select name="agent" required></select></label>
     <label>Fecha en Ciudad de México<input type="date" name="date" required></label>
     <div class="pair"><label>Entrada<input type="time" name="start" required></label><label>Salida<input type="time" name="end" required></label></div>
-    <div class="pair"><label>MXN extra desde la 51<input type="number" name="rate" min="7" max="1000" step="0.01" required></label><label>Base por jornada<input type="number" name="guarantee" min="350" max="100000" step="0.01" required></label></div>
-    <p>Turno diurno de hasta 8 horas entre las 06:00 y las 20:00. Las primeras 50 entregas se incluyen en la base. Verifica el mínimo profesional aplicable y las prestaciones.</p>
-    <small>Solo para Semanas normales. Una jornada por día. El asesor verá las condiciones al guardar. El cierre no transfiere dinero.</small>
+    <div class="pair"><label>Comisión de Semanas (MXN)<input type="number" name="rate" min="7" max="1000" step="0.01" required></label><label>Base por jornada<input type="number" name="guarantee" min="350" max="100000" step="0.01" required></label></div>
+    <p>La base incluye las primeras 50 entregas combinadas. Desde la 51 se paga la comisión indicada para Semanas y $5 por cada Vigencia o tarjeta NSS, en orden de entrega. Una tarjeta cuenta una vez por folio.</p>
+    <small>Un turno diurno de hasta 8 horas al día entre las 06:00 y las 20:00. Verifica el mínimo profesional aplicable y las prestaciones. El cierre no transfiere dinero.</small>
     <div class="actions"><button type="button" class="minor" id="cancelShift">Cancelar</button><button class="primary">Guardar turno</button></div>
    </form>
   </dialog>
@@ -146,5 +146,5 @@
    <div class="guideNav"><button type="button" class="link" id="guidePrev">Atrás</button><button type="button" class="minor" id="guideNext"></button></div>
   </div>
  </aside>
- <script type="module" src="./app.mjs?v=23"></script>
+ <script type="module" src="./app.mjs?v=24"></script>
 </body></html>

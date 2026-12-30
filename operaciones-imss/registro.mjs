@@ -25,7 +25,7 @@ export function registroEquipo({$,make,guard,rpc,update,say,fmt}){
   const info=data.registro;
   if(!info){clear();return false}
   const {terms,receipt}=info;
-  const signature=[data.me,info.version,receipt?.id||'pending'].join('/');
+  const signature=[data.me,info.version,receipt?.id||'pending',info.payUpdate?.join(' ')].join('/');
   // La actualización periódica de la cola respeta lo escrito en el formulario.
   if(signature===code)return required;
   clear();code=signature;owner=data.me;version=info.version;required=info.required;
@@ -42,15 +42,21 @@ export function registroEquipo({$,make,guard,rpc,update,say,fmt}){
     $('regReceipt').append(make('small',label),make('strong',value));
    }
   }
+  if(receipt&&info.payUpdate){
+   const updateBox=make('section',null,'regSection');
+   updateBox.append(make('h3','Comisiones vigentes'),...info.payUpdate.map(text=>make('p',text)),
+    make('strong','Debajo se conserva la constancia original. Para calcular tu pago se usa el esquema vigente de arriba.'));
+   sections.append(updateBox);
+  }
   for(const [i,k] of ['privacy','work','confidentiality'].entries()){
    const section=make('section',null,'regSection'),item=terms[k];
    const head=make('h3');head.append(make('span',String(i+1)),document.createTextNode(item.title));
    section.append(head,make('p',item.intro));
-   if(k==='work'){
+   if(k==='work'&&!info.payUpdate){
     for(const text of item.paragraphs)section.append(make('p',text));
    }else{
     const more=make('details');details.push(more);
-    more.append(make('summary',k==='privacy'?'Leer aviso completo':'Ver obligaciones de confidencialidad'));
+    more.append(make('summary',k==='work'?'Consultar condiciones anteriores':k==='privacy'?'Leer aviso completo':'Ver obligaciones de confidencialidad'));
     for(const text of item.paragraphs)more.append(make('p',text));
     section.append(more);
    }

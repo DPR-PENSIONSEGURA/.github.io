@@ -1,6 +1,6 @@
 import {vigilar,enlaceCarpeta} from './carpeta.mjs?v=6';
-import {shiftView} from './turnos.mjs?v=3';
-import {registroEquipo} from './registro.mjs?v=1';
+import {shiftView} from './turnos.mjs?v=4';
+import {registroEquipo} from './registro.mjs?v=2';
 import {compartir} from './compartir.mjs?v=2';
 import {orientacion} from './guia.mjs?v=3';
 const $=id=>document.getElementById(id);
