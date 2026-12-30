@@ -41,6 +41,12 @@ dialog>*+*{margin-top:16px}dialog::backdrop{background:#1e163777}
 @media(max-width:530px){#issue .actions button{width:100%}#issue{padding:18px}}
 #toast{position:sticky;top:9px;z-index:2;background:#e4f7ee;color:var(--green);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 6px 20px #28205214}
 #toast.bad{background:#fff0ed;color:#992e23}
+#share .tag{margin:0;color:var(--orange)}
+#share h2{margin-top:5px;font-size:23px}
+.shareJob{display:grid;gap:4px;border-radius:12px;padding:14px;background:#f3effe;color:#43288d;border-left:4px solid var(--purple)}
+.shareJob span{font-size:14px;overflow-wrap:anywhere}
+#share .actions button{min-height:46px;flex:1 0 auto}
+@media(max-width:480px){#share .actions button{width:100%}.folder p{font-size:14px}}
 #planner{padding:0}#schedule{padding:23px;gap:14px}#schedule p,#schedule small,.shiftBox p{font-size:13px}
 .pair,#shiftCards,.shiftGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #shiftCards{grid-template-columns:repeat(auto-fit,minmax(min(395px,100%),1fr));max-height:64vh;overflow:auto;padding:3px}

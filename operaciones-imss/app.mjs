@@ -1,5 +1,6 @@
 import {vigilar} from './carpeta.mjs?v=2';
 import {shiftView} from './turnos.mjs?v=1';
+import {compartir} from './compartir.mjs?v=1';
 const $=id=>document.getElementById(id);
 const control=new URLSearchParams(location.search).get('vista')==='control';
 const api='https://api-326bly7kmq-uc.a.run.app/api/v1/'+(control?'admin/panel/':'')+'operaciones-imss';
@@ -25,11 +26,16 @@ const watcher=vigilar({active:current,send:(f,id)=>guard(()=>{
 const folderName=()=>model.me==='uno'?'IMSS-1':'IMSS-2';
 const done=j=>['listo','cerrado','reembolsado'].includes(j.state);
 const shifts=shiftView({$,control,make,block,badge,button,guard,rpc,update,say,fmt});
+const shared=control?null:compartir({$,guard,say,update,send,current,getToken});
+const android=/Android/i.test(navigator.userAgent);
+const installed=()=>window.matchMedia('(display-mode: standalone)').matches;
+let shareReady=false;
 async function guard(fn){
  if(working)return;working=true;$('toast').hidden=true;
  try{await fn()}catch(e){say(e.message,true)}finally{working=false}
 }
 function closeSession(){
+ shared?.clear();
  shifts.clear();
  epoch++;watcher.clear();model=null;
  if(!control)sessionStorage.removeItem(sessionKey);
@@ -61,6 +67,7 @@ async function update(){
   if(control)renderAdmin();else renderStation();
   shifts.render(data);
   renderTrials();renderRows();$('stamp').textContent='Actualizado el '+fmt(Date.now());
+  shared?.check();
  }finally{refreshing=false}
 }
 async function admin(action,agent,id){
@@ -99,6 +106,14 @@ function renderAdmin(){
 }
 function folderUI(){
  const on=watcher.connected();
+ if(android){
+  $('folder').hidden=true;
+  $('fstatus').textContent=shareReady?'Compartir PDF desde Android':'Adjuntar desde el celular';
+  $('fhelp').textContent=!shareReady?'Pulsa «Atender» y elige «Adjuntar PDF» desde Descargas.':
+    installed()?'Pulsa «Atender». Abre el PDF y elige Compartir → Novyra IMSS. Revisa el folio y confirma. También puedes usar «Adjuntar PDF».':
+    'Instala Novyra IMSS desde el menú de Chrome. Abre la aplicación y pulsa «Atender». En el PDF elige Compartir → Novyra IMSS. También puedes adjuntarlo desde Descargas.';
+  return;
+ }
  $('folder').textContent=on?'Desvincular':'Vincular carpeta';
  $('folder').hidden=!window.showDirectoryPicker;
  $('fstatus').textContent=on?'Carpeta activa · '+watcher.name():'Carga automática de PDF';
@@ -158,12 +173,10 @@ async function send(file,id,via){
  if(!id||current()?.id!==id||!file.name.toLowerCase().endsWith('.pdf')||!file.size||file.size>8388608)throw Error('Revisa que corresponda al folio actual y sea un PDF de hasta 8 MB.');
  say('Verificando la constancia. No repitas la carga.');
  try{
-  // Solo para distinguir la vía de carga en el registro de la petición.
-  // El servidor comprueba el operador, el folio y el PDF en ambos casos.
-  const source=via==='carpeta'?'carpeta':'manual';
+  const source=['carpeta','compartir'].includes(via)?via:'manual';
   const r=await rpc('/documento/'+encodeURIComponent(id)+'?via='+source,file);
   if(!r.delivered)throw Error('No se confirmó la entrega. Revisa el estado del folio.');
-  say(r.duplicate?'El archivo ya estaba entregado.':'PDF entregado en el folio '+id.slice(0,8)+'. '+(source==='carpeta'?'Carga automática desde la carpeta.':'Carga manual.'));
+  say(r.duplicate?'El archivo ya estaba entregado.':'PDF entregado en el folio '+id.slice(0,8)+'. '+({carpeta:'Carga automática desde la carpeta.',compartir:'Recibido desde Compartir.',manual:'Carga manual.'})[source]);
  }catch(e){say(e.name==='TimeoutError'||e.name==='TypeError'?'No se confirmó el resultado. Actualiza el folio antes de reintentar.':e.message,true)}
  await update();
 }
@@ -268,12 +281,23 @@ for(const [id,target] of [['copyUrl','url'],['copyCode','code']])$(id).onclick=a
  try{await navigator.clipboard.writeText($(target).value);$('copied').textContent='Copiado.'}catch{$(target).select();$('copied').textContent='Selecciona y copia el texto.'}
 };
 window.addEventListener('beforeinstallprompt',e=>{
- if(control)return;e.preventDefault();promptInstall=e;$('install').hidden=false;
+ if(control)return;e.preventDefault();promptInstall=e;$('install').hidden=android&&!shareReady;
 });
 $('install').onclick=async()=>{await promptInstall?.prompt();$('install').hidden=true;promptInstall=null};
-if(!getToken()){
- if(control)say('Abre esta sección desde el menú de administración con tu cuenta propietaria.',true);
+if(!control&&navigator.serviceWorker){
+ navigator.serviceWorker.register('./recibir.js',{scope:'./',updateViaCache:'none'})
+  .then(()=>navigator.serviceWorker.ready).then(reg=>{
+   if(reg.scope!==new URL('./',location.href).href)return;
+   shareReady=true;
+   if(model)folderUI();
+   if(promptInstall)$('install').hidden=false;
+  }).catch(()=>{}); // Adjuntar PDF sigue disponible con el registro desactivado.
+}
+guard(async()=>{
+ await shared?.receive();
+ if(getToken())await update();
+ else if(control)say('Abre esta sección desde el menú de administración con tu cuenta propietaria.',true);
  else $('login').hidden=false;
-}else guard(update);
-setInterval(()=>{if(!working&&!refreshing&&getToken()&&!$('invitation').open&&!$('issue').open)update().catch(()=>say('No se pudo actualizar la bandeja. Revisa la conexión.',true))},30000);
-if(!control)setInterval(()=>{if(!working&&!refreshing&&!$('issue').open&&getToken()&&current())watcher.tick().catch(()=>{watcher.clear();if(model)folderUI();say('Se perdió acceso a la carpeta. Vuelve a vincularla.',true)})},2400);
+});
+setInterval(()=>{if(!working&&!refreshing&&getToken()&&!$('invitation').open&&!$('issue').open&&!$('share').open)update().catch(()=>say('No se pudo actualizar la bandeja. Revisa la conexión.',true))},30000);
+if(!control)setInterval(()=>{if(!working&&!refreshing&&!$('issue').open&&!$('share').open&&getToken()&&current())watcher.tick().catch(()=>{watcher.clear();if(model)folderUI();say('Se perdió acceso a la carpeta. Vuelve a vincularla.',true)})},2400);

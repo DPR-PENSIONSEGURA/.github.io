@@ -6,7 +6,7 @@
  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://api-326bly7kmq-uc.a.run.app; object-src 'none'; base-uri 'none'; form-action 'none'">
  <title>Centro de operaciones IMSS · Novyra</title>
  <link rel="icon" href="/icons/novyra-192.png"><link rel="manifest" href="./app.webmanifest">
- <link rel="stylesheet" href="./estilo.css?v=4">
+ <link rel="stylesheet" href="./estilo.css?v=5">
 </head>
 <body>
  <header><nav><div class="identity"><img src="/icons/novyra-192.png" alt="" width="36" height="36"><strong>Novyra</strong><span>Operaciones</span></div><a id="back" hidden href="/admin.html">Volver al panel</a><button hidden class="minor" id="exit">Cerrar sesión</button></nav></header>
@@ -27,11 +27,11 @@
    <path d="M260 77l11 11 18-22" stroke="#382967" stroke-width="5"/>
    </g>
   </svg>
-  <p class="tip">Acceso exclusivo de operadores. Usa una carpeta independiente para los PDF del turno.</p>
+  <p class="tip">Acceso exclusivo de operadores. Comparte el PDF desde Android o vincula tu carpeta de trabajo en la computadora.</p>
  </div>
  <form id="signin">
    <h2 id="heading">Inicia sesión</h2>
-   <p class="muted">Usa tu acceso de Operaciones IMSS.</p>
+   <p class="muted" id="loginHelp">Usa tu acceso de Operaciones IMSS.</p>
    <label>Usuario<select id="who" name="username"><option value="uno">Asesor 1</option><option value="dos">Asesor 2</option></select></label>
    <label id="invLabel" hidden>Código de invitación<input type="password" id="inv" autocomplete="off" spellcheck="false"></label>
    <label><span id="passTitle">Contraseña</span><input type="password" id="pass" required minlength="12" maxlength="160" autocomplete="current-password"></label>
@@ -53,7 +53,7 @@
     <div id="team"></div>
   </div>
   <div id="station" hidden>
-   <div class="white folder"><div><h2 id="fstatus">Carga automática de PDF</h2><p id="fhelp"></p></div><div class="actions"><button id="folder" class="primary">Vincular carpeta</button><button class="minor" id="install" hidden>Instalar aplicación</button></div></div>
+   <div class="white folder"><div><h2 id="fstatus">Carga de PDF</h2><p id="fhelp"></p></div><div class="actions"><button id="folder" class="primary">Vincular carpeta</button><button class="minor" id="install" hidden>Instalar aplicación</button></div></div>
    <div id="focus" hidden class="white work"></div>
    <input hidden id="manual" type="file" accept="application/pdf,.pdf">
   </div>
@@ -78,6 +78,13 @@
   </dialog>
   <section class="white tray" hidden id="trials" aria-label="Pruebas de Tarjeta NSS y Vigencia"></section>
   <div id="metrics"></div>
+  <dialog id="share" aria-labelledby="shareTitle" aria-describedby="shareText">
+   <div class="tag">PDF COMPARTIDO</div>
+   <h2 id="shareTitle">¿Subir a este folio?</h2>
+   <div class="shareJob"><strong id="shareJob"></strong><span id="shareRef"></span></div>
+   <p id="shareText">Confirma el trámite y el folio. Novyra verificará los datos del PDF antes de entregarlo.</p>
+   <div class="actions"><button type="button" id="shareOk" class="primary">Confirmar y subir</button><button type="button" id="shareCancel" class="minor">Cancelar</button></div>
+  </dialog>
   <dialog id="issue" aria-labelledby="issueTitle">
    <div class="tag" id="issueRef"></div>
    <h2 id="issueTitle">Reportar error</h2>
@@ -95,5 +102,5 @@
  <div class="actions"><button class="minor" id="copyUrl">Copiar enlace</button><button class="minor" id="copyCode">Copiar código</button><button class="primary" id="done">Cerrar</button></div>
  <p id="copied" role="status"></p></dialog>
  </main>
- <script type="module" src="./app.mjs?v=7"></script>
+ <script type="module" src="./app.mjs?v=8"></script>
 </body></html>
