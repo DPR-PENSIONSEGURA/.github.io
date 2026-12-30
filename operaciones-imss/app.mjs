@@ -88,6 +88,11 @@ function renderAdmin(){
  $('brief').textContent=full?'Las solicitudes nuevas siguen la ruta habitual.':enabled?'Las nuevas solicitudes del portal se asignan por turnos.':!people.every(p=>p.status==='activo')?'Activa los dos accesos antes de iniciar. Las solicitudes siguen la ruta habitual.':'Al iniciar, los folios del piloto quedarán exclusivamente en estas bandejas.';
  $('used').textContent=items.length;$('progress').value=items.length;
  $('run').hidden=full;$('run').textContent=enabled?'Pausar entradas':model.started?'Reanudar piloto':'Iniciar piloto';
+ if(model.soloUno){
+  $('flag').textContent='Prueba · Asesor 1';
+  $('brief').textContent='Solo la próxima solicitud de Semanas normales del portal se asignará al Asesor 1. El piloto general sigue en pausa.';
+  $('run').textContent='Cancelar reserva';
+ }
  $('run').disabled=!enabled&&!people.every(p=>p.status==='activo');
  $('run').onclick=()=>guard(async()=>{
   if(confirm(enabled?'Los folios asignados seguirán disponibles. ¿Pausar nuevas entradas?':'¿Asignar a este equipo las siguientes '+(limit-items.length)+' Semanas normales del portal sin enviarlas a proveedores?'))await admin(enabled?'pause':'start');
@@ -184,13 +189,13 @@ function renderStation(){
  $('name').textContent=model.people[0].name;folderUI();
  const j=current(),panel=$('focus');panel.hidden=!j;panel.replaceChildren();
  if(!j)return;
- const row=block('actions'),tools=block('actions'),link=make('a','Abrir portal del IMSS','minor');
- const portal={'Tarjeta NSS':'imss02008','Vigencia de Derechos':'imss02020'};
- link.href='https://www.imss.gob.mx/tramites/'+(portal[j.extra]||'imss02025a');link.rel='noopener noreferrer';link.target='_blank';
+ const row=block('actions'),tools=block('actions'),link=make('a','Abrir Llave MX','minor');
+ link.href='https://www.llave.gob.mx/RegistroCiudadano.xhtml?faces-redirect=true';
+ link.rel='noopener noreferrer';link.target='_blank';
  row.append(make('code',j.curp),button('Copiar CURP','minor',async()=>{await navigator.clipboard.writeText(j.curp);say('CURP copiada.')}));
  if(j.nss)row.append(make('code',j.nss),button('Copiar NSS','minor',async()=>{await navigator.clipboard.writeText(j.nss);say('NSS copiado.')}));
  row.append(link);
- panel.append(make('h2',(j.extra||'En atención')+' · '+j.id.slice(0,8)),row,make('p','El titular debe validar su identidad en el portal oficial cuando corresponda. Nunca solicites contraseñas ni códigos. Si falta información, marca «Requiere al titular».'));
+ panel.append(make('h2',(j.extra||'En atención')+' · '+j.id.slice(0,8)),row,make('p','El titular debe realizar el registro y la verificación de identidad en Llave MX cuando corresponda. Nunca solicites contraseñas ni códigos. Si falta información, marca «Requiere al titular».'));
  tools.append(button('Adjuntar PDF','primary',()=>{manualId=j.id;$('manual').click()}),
    button('Reportar error','danger',()=>openIssue(j)),
    button('Requiere al titular','minor',()=>action(j.id,'contact')),button('Pedir revisión','minor',()=>action(j.id,'review')),button('Devolver a mi cola','link',()=>action(j.id,'release')));
