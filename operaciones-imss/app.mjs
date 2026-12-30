@@ -1,6 +1,7 @@
 import {vigilar} from './carpeta.mjs?v=2';
 import {shiftView} from './turnos.mjs?v=1';
 import {compartir} from './compartir.mjs?v=1';
+import {orientacion} from './guia.mjs?v=1';
 const $=id=>document.getElementById(id);
 const control=new URLSearchParams(location.search).get('vista')==='control';
 const api='https://api-326bly7kmq-uc.a.run.app/api/v1/'+(control?'admin/panel/':'')+'operaciones-imss';
@@ -30,11 +31,13 @@ const shared=control?null:compartir({$,guard,say,update,send,current,getToken});
 const android=/Android/i.test(navigator.userAgent);
 const installed=()=>window.matchMedia('(display-mode: standalone)').matches;
 let shareReady=false;
+const guide=control?null:orientacion({$,current,folder:()=>watcher.connected(),android,canShare:()=>shareReady&&installed()});
 async function guard(fn){
  if(working)return;working=true;$('toast').hidden=true;
  try{await fn()}catch(e){say(e.message,true)}finally{working=false}
 }
 function closeSession(){
+ guide?.clear();
  shared?.clear();
  shifts.clear();
  epoch++;watcher.clear();model=null;
@@ -68,6 +71,7 @@ async function update(){
   shifts.render(data);
   renderTrials();renderRows();$('stamp').textContent='Actualizado el '+fmt(Date.now());
   shared?.check();
+  guide?.sync();
  }finally{refreshing=false}
 }
 async function admin(action,agent,id){
@@ -131,6 +135,7 @@ async function action(id,action){
 }
 function openIssue(j){
  if(control||!j?.id||j.id!==current()?.id||refreshing||$('issue').open)return;
+ guide?.close();
  const modal=$('issue'),select=$('reason'),go=$('commitIssue'),impact=$('impact');
  const reasons=model.reasons||{};
  const benefit={saldo:'Se devolverá al saldo del cliente el importe cobrado por este folio.',paquete:'Se restituirá un uso al paquete del cliente.',premium:'Se restituirá la consulta incluida en Premium.'}[j.billing];
@@ -178,6 +183,7 @@ function openIssue(j){
 $('abortIssue').onclick=()=>$('issue').close();
 async function send(file,id,via){
  if(!id||current()?.id!==id||!file.name.toLowerCase().endsWith('.pdf')||!file.size||file.size>8388608)throw Error('Revisa que corresponda al folio actual y sea un PDF de hasta 8 MB.');
+ if(guide?.active())guide.close();
  say('Verificando la constancia. No repitas la carga.');
  try{
   const source=['carpeta','compartir'].includes(via)?via:'manual';
@@ -198,15 +204,29 @@ function renderStation(){
  ]){
   const link=make('a',label,'minor');
   link.href=url;link.title=site+' · Abre en otra pestaña';
+  link.dataset.guide=site==='IMSS'?'imss':'llave';
   link.rel='noopener noreferrer';link.target='_blank';steps.append(link);
  }
- row.append(make('code',j.curp),button('Copiar CURP','minor',async()=>{await navigator.clipboard.writeText(j.curp);say('CURP copiada.')}));
+ const copy=button('Copiar CURP','minor',async()=>{
+  try{await navigator.clipboard.writeText(j.curp)}
+  catch{throw Error('No se pudo copiar. Selecciona la CURP y cópiala manualmente.')}
+  say('CURP copiada.');guide?.copied(j.id);
+ });
+ copy.dataset.guide='curp';
+ row.append(make('code',j.curp),copy);
  if(j.nss)row.append(make('code',j.nss),button('Copiar NSS','minor',async()=>{await navigator.clipboard.writeText(j.nss);say('NSS copiado.')}));
  panel.append(make('h2',(j.extra||'En atención')+' · '+j.id.slice(0,8)),row,steps,make('p','El paso 1 abre Llave MX y el paso 2 abre el portal del IMSS. Si se requiere verificar la identidad, debe hacerlo el titular. Nunca solicites contraseñas ni códigos. Si falta información, marca «Requiere al titular».'));
- tools.append(button('Adjuntar PDF','primary',()=>{manualId=j.id;$('manual').click()}),
+ const attach=button('Adjuntar PDF','primary',()=>{manualId=j.id;$('manual').click()});
+ attach.dataset.guide='pdf';
+ tools.append(attach,
    button('Reportar error','danger',()=>openIssue(j)),
    button('Requiere al titular','minor',()=>action(j.id,'contact')),button('Pedir revisión','minor',()=>action(j.id,'review')),button('Devolver a mi cola','link',()=>action(j.id,'release')));
  panel.append(tools);
+}
+function attend(j){
+ const b=button('Atender','minor',()=>action(j.id,'take'));
+ b.dataset.guide='take';b.dataset.state=j.state;
+ return b;
 }
 function renderTrials(){
  const box=$('trials'),jobs=model.trials||[];
@@ -227,7 +247,7 @@ function renderTrials(){
   status.append(badge(j.id?states[j.state]:'Esperando solicitud',j.state));
   if(j.note)status.append(make('small',j.note));
   if(control&&j.id)actions.append(button('Copiar folio','link',async()=>{await navigator.clipboard.writeText(j.id);say('Folio copiado.')}));
-  if(!control&&j.id&&['cola','contacto','revision'].includes(j.state)&&!current())actions.append(button('Atender','minor',()=>action(j.id,'take')));
+  if(!control&&j.id&&['cola','contacto','revision'].includes(j.state)&&!current())actions.append(attend(j));
   row.append(details,make('span',j.at?fmt(j.at):'Sin asignar'),status,actions);box.append(row);
  }
 }
@@ -251,7 +271,7 @@ function renderRows(){
    const other=model.people.find(p=>p.id!==j.assigned&&p.status==='activo');
    actions.append(button('Copiar folio','link',async()=>{await navigator.clipboard.writeText(j.id);say('Folio completo copiado.')}));
    if(other&&(allowed||j.state==='trabajando'))actions.append(button('Reasignar','minor',()=>confirm('¿Transferir este folio a '+other.name+'?')&&admin('assign',other.id,j.id)));
-  }else if(allowed&&!current())actions.append(button('Atender','minor',()=>action(j.id,'take')));
+  }else if(allowed&&!current())actions.append(attend(j));
   row.append(details,make('span',person.name),state,actions);box.append(row);
  }
 }
@@ -271,7 +291,7 @@ $('signin').onsubmit=e=>{e.preventDefault();guard(async()=>{
  await update();
 })};
 $('exit').onclick=()=>guard(async()=>{try{await rpc('/logout',{})}finally{closeSession()}});
-$('refresh').onclick=()=>guard(update);
+$('refresh').onclick=()=>guard(async()=>{await update();guide?.reveal()});
  $('export').onclick=()=>guard(async()=>{
   if(!control)return;
   await update();
@@ -280,12 +300,12 @@ $('refresh').onclick=()=>guard(update);
   const text=lines.map(line=>line.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
   const a=make('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download='Novyra-piloto-IMSS.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
  });
-$('back').hidden=!control;$('view').onchange=renderRows;
+$('back').hidden=!control;$('view').onchange=()=>{renderRows();guide?.sync()};
 $('manual').onchange=()=>{const f=$('manual').files[0];$('manual').value='';if(f)guard(()=>send(f,manualId,'manual'))};
 $('folder').onclick=()=>guard(async()=>{
  if(watcher.connected())watcher.clear();
  else try{await watcher.choose(await window.showDirectoryPicker({mode:'read',id:'novyra-imss'}),folderName())}catch(e){if(e.name!=='AbortError')throw e}
- folderUI();
+ folderUI();guide?.sync();
 });
 $('done').onclick=()=>$('invitation').close();
 $('invitation').onclose=()=>{$('code').value='';$('copied').textContent=''};

@@ -1,4 +1,23 @@
 *{box-sizing:border-box} [hidden]{display:none!important}
+#board #guideStart{background:linear-gradient(115deg,#412589,#7040c7);color:white;min-height:44px;box-shadow:0 3px 9px #5637aa26}
+#guideStart svg{color:#ffcc90}
+#guidePanel{position:absolute;z-index:4;isolation:isolate;width:min(348px,calc(100% - 20px));background:white;border:1px solid #c9baf2;border-radius:18px;box-shadow:0 12px 36px #2b1b6333,0 2px 6px #3720580f}
+#guidePanel::before{content:"";position:absolute;z-index:-1;left:var(--tip,50%);top:-8px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:white;border-left:1px solid #c9baf2;border-top:1px solid #c9baf2}
+#guidePanel.guideAbove::before{top:auto;bottom:-8px;transform:translateX(-50%) rotate(225deg)}
+.guideBody{padding:8px 18px 16px;overflow:auto;max-height:calc(100dvh - 106px);border-radius:inherit}
+.guideTop,.guideNav,#guideTrack{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.guideTop strong{font-size:12px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:#5637aa}
+#guideClose{font:23px/1 Arial;color:#544774;background:transparent;padding:0;width:40px;height:40px;margin-right:-9px}
+#guideClose:hover{background:#f5f2fb}
+#guideTrack{margin:1px 0 12px}
+#guideTrack i{height:4px;flex:1;border-radius:4px;background:#ece8f6}
+#guideTrack .on{background:linear-gradient(90deg,#5637aa,#8758cb)}
+#guideTitle{font-size:19px;line-height:1.2}
+#guideText{color:#494460;font-size:14px;line-height:1.48;margin-top:6px}
+.guideNav button{margin-top:12px;min-height:42px}
+#guideNext{margin-left:auto}
+#board .guideTarget{position:relative;outline:3px solid #ef812f;outline-offset:3px;box-shadow:0 0 0 7px #ffb46d42;z-index:1}
+@media(prefers-reduced-motion:no-preference){#board .guideTarget{animation:guideRing 1.5s ease-out 2}@keyframes guideRing{0%{box-shadow:0 0 0 5px #ff9c504d}100%{box-shadow:0 0 0 13px #ff9c5000}}}
 :root{color-scheme:light;--bg:#f6f5fb;--ink:#221d45;--muted:#68647d;--purple:#5637aa;--line:#e8e5f1;--green:#006853;--orange:#b24208}
 body{margin:0;background:var(--bg);font:15px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink)}
 header{background:white;border-bottom:1px solid var(--line)}

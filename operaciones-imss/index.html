@@ -6,7 +6,7 @@
  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://api-326bly7kmq-uc.a.run.app; object-src 'none'; base-uri 'none'; form-action 'none'">
  <title>Centro de operaciones IMSS · Novyra</title>
  <link rel="icon" href="/icons/novyra-192.png"><link rel="manifest" href="./app.webmanifest">
- <link rel="stylesheet" href="./estilo.css?v=6">
+ <link rel="stylesheet" href="./estilo.css?v=7">
 </head>
 <body>
  <header><nav><div class="identity"><img src="/icons/novyra-192.png" alt="" width="36" height="36"><strong>Novyra</strong><span>Operaciones</span></div><a id="back" hidden href="/admin.html">Volver al panel</a><button hidden class="minor" id="exit">Cerrar sesión</button></nav></header>
@@ -42,7 +42,13 @@
  </section>
  <section id="board" hidden>
   <div class="title"><div><div class="tag">SEMANAS COTIZADAS NORMALES</div><h1 id="name">Centro de operaciones IMSS</h1></div>
-    <div class="actions"><button class="minor" id="export" hidden>Descargar corte</button><button class="minor" id="refresh">Actualizar</button><button id="run" class="primary" hidden></button></div>
+    <div class="actions">
+     <button type="button" id="guideStart" aria-controls="guidePanel" aria-expanded="false" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m16.5 7.5-3 6-6 3 3-6z"/></svg>
+      Guía paso a paso
+     </button>
+     <button class="minor" id="export" hidden>Descargar corte</button><button class="minor" id="refresh">Actualizar</button><button id="run" class="primary" hidden></button>
+    </div>
   </div>
   <div id="pilot" hidden>
     <div class="banner">
@@ -102,5 +108,13 @@
  <div class="actions"><button class="minor" id="copyUrl">Copiar enlace</button><button class="minor" id="copyCode">Copiar código</button><button class="primary" id="done">Cerrar</button></div>
  <p id="copied" role="status"></p></dialog>
  </main>
- <script type="module" src="./app.mjs?v=11"></script>
+ <aside hidden id="guidePanel" aria-labelledby="guideTitle">
+  <div class="guideBody">
+   <div class="guideTop"><strong id="guideCount"></strong><button type="button" id="guideClose" aria-label="Cerrar guía" title="Cerrar guía">×</button></div>
+   <div id="guideTrack" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+   <div aria-live="polite" aria-atomic="true"><h2 id="guideTitle"></h2><p id="guideText"></p></div>
+   <div class="guideNav"><button type="button" class="link" id="guidePrev">Atrás</button><button type="button" class="minor" id="guideNext"></button></div>
+  </div>
+ </aside>
+ <script type="module" src="./app.mjs?v=12"></script>
 </body></html>
