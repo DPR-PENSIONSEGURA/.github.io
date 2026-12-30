@@ -4,7 +4,7 @@ export function vigilar({active,send,warn}){
  function clear(){epoch++;folder=null;holder='';seen.clear();staged.clear()}
  async function choose(directory,expected){
    clear();
-   if(!/^IMSS-[12]$/.test(expected)||directory.name.trim().toUpperCase().replace(/^IMSS[ -]+/,'IMSS-')!==expected)throw Error('Selecciona la carpeta de tu usuario. Puede llamarse '+expected+' o '+expected.replace('-',' ')+'.');
+   if(!/^IMSS-[123]$/.test(expected)||directory.name.trim().toUpperCase().replace(/^IMSS[ -]+/,'IMSS-')!==expected)throw Error('Selecciona la carpeta de tu usuario. Puede llamarse '+expected+' o '+expected.replace('-',' ')+'.');
    const turn=epoch,previous=new Map();
    for await(const h of directory.values()){
     if(turn!==epoch)return;
@@ -86,7 +86,7 @@ export function enlaceCarpeta(watcher,notify){
   if(old)directoryStore(old,'delete').catch(()=>{});
  }
  async function restore(expected){
-  if(expected===key||!/^IMSS-[12]$/.test(expected))return;
+  if(expected===key||!/^IMSS-[123]$/.test(expected))return;
   if(key)forget();
   key=expected;
   const marker=sessionStorage.getItem(sessionKey);

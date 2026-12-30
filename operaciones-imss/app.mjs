@@ -1,5 +1,5 @@
-import {vigilar,enlaceCarpeta} from './carpeta.mjs?v=4';
-import {shiftView} from './turnos.mjs?v=2';
+import {vigilar,enlaceCarpeta} from './carpeta.mjs?v=5';
+import {shiftView} from './turnos.mjs?v=3';
 import {registroEquipo} from './registro.mjs?v=1';
 import {compartir} from './compartir.mjs?v=2';
 import {orientacion} from './guia.mjs?v=3';
@@ -26,7 +26,7 @@ const missingLabel=kind=>kind==='tarjeta'?'la tarjeta NSS':'la hoja de asignaci�
 const current=()=>model&&[...(model.trials||[]),...model.items].find(j=>j.state==='trabajando'&&j.curp);
 const canScan=()=>!working&&!refreshing&&!$('issue').open&&!$('share').open&&getToken()&&current();
 const watcher=vigilar({active:current,send:(f,id)=>canScan()?guard(()=>send(f,id,'carpeta')):false,warn:m=>say(m,true)});
-const folderName=()=>model.me==='uno'?'IMSS-1':'IMSS-2';
+const folderName=()=>({uno:'IMSS-1',dos:'IMSS-2',tres:'IMSS-3'})[model.me];
 const done=j=>['listo','cerrado','reembolsado'].includes(j.state);
 const shifts=shiftView({$,control,make,block,badge,button,guard,rpc,update,say,fmt});
 const enrollment=control?null:registroEquipo({$,make,guard,rpc,update,say,fmt});
@@ -97,7 +97,7 @@ async function update(){
  }finally{refreshing=false}
 }
 async function admin(action,agent,id){
- if(['invite','revoke'].includes(action)&&model.people.find(p=>p.id===agent)?.status!=='pendiente'&&!confirm('El acceso anterior quedará invalidado y se pausarán las entradas. ¿Continuar?'))return;
+ if(['invite','revoke'].includes(action)&&model.people.find(p=>p.id===agent)?.status!=='pendiente'&&!confirm(agent==='tres'?'Se invalidará el acceso de apoyo. ¿Continuar?':'El acceso anterior quedará invalidado y se pausarán las entradas. ¿Continuar?'))return;
  const r=await rpc('',{action,agent,id});
  if(r.secret){
    $('invitationTitle').textContent=model.people.find(p=>p.id===agent).name;
@@ -110,8 +110,9 @@ function renderAdmin(){
  const {people,items,enabled,limit}=model;
  $('export').hidden=false;$('export').disabled=!items.length;
  const full=items.length>=limit;
+ const ready=people.filter(p=>p.id!=='tres').every(p=>p.status==='activo');
  $('flag').textContent=full?'Cupo completo':enabled?'En curso':model.started?'En pausa':'Preparado';
- $('brief').textContent=full?'Las solicitudes nuevas siguen la ruta habitual.':enabled?'Las nuevas solicitudes del portal se asignan por turnos.':!people.every(p=>p.status==='activo')?'Activa los dos accesos antes de iniciar. Las solicitudes siguen la ruta habitual.':'Al iniciar, los folios del piloto quedarán exclusivamente en estas bandejas.';
+ $('brief').textContent=full?'Las solicitudes nuevas siguen la ruta habitual.':enabled?'Las nuevas solicitudes del portal se alternan entre los asesores 1 y 2.':!ready?'Activa los dos accesos antes de iniciar. Las solicitudes siguen la ruta habitual.':'Al iniciar, los folios del piloto quedarán exclusivamente en estas bandejas.';
  $('used').textContent=items.length;$('progress').value=items.length;
  $('run').hidden=full;$('run').textContent=enabled?'Pausar entradas':model.started?'Reanudar piloto':'Iniciar piloto';
  if(model.soloUno){
@@ -122,13 +123,13 @@ function renderAdmin(){
   $('run').textContent='Cancelar reserva';
  }
  const exclusiva=model.exclusivo==='dos';
- const destino=exclusiva?'solo a Diafer Escamilla':'a este equipo';
+ const destino=exclusiva?'solo a Diafer Escamilla':'a los asesores 1 y 2';
  if(exclusiva&&!full){
   $('flag').textContent=enabled?'En curso · Solo Diafer':'En pausa · Solo Diafer';
   $('brief').textContent=(enabled?'Diafer Escamilla recibe':'Al reanudar, Diafer Escamilla recibirá')+
    ' en exclusiva las solicitudes nuevas de Semanas normales del portal. Lugares disponibles: '+(limit-items.length)+'.';
  }
- $('run').disabled=!enabled&&!(exclusiva?people.some(p=>p.id==='dos'&&p.status==='activo'&&p.registro):people.every(p=>p.status==='activo'));
+ $('run').disabled=!enabled&&!(exclusiva?people.some(p=>p.id==='dos'&&p.status==='activo'&&p.registro):ready);
  $('run').onclick=()=>guard(async()=>{
   if(confirm(enabled?'Los folios asignados seguirán disponibles. ¿Pausar nuevas entradas?':'¿Asignar '+destino+' las siguientes '+(limit-items.length)+' solicitudes de Semanas normales del portal sin enviarlas a proveedores?'))await admin(enabled?'pause':'start',!enabled&&exclusiva?'dos':undefined);
  });
@@ -136,13 +137,13 @@ function renderAdmin(){
  for(const [idx,p] of people.entries()){
    const list=items.filter(j=>j.assigned===p.id),results=list.filter(j=>j.state==='listo');
    const card=block('white person'),header=block('kicker'),tools=block('actions');
-   header.append(make('strong',(idx+1)+' · '+p.name),badge(account[p.status],p.status));
+   header.append(make('strong',(idx+1)+' · '+p.name+(p.id==='tres'?' · Apoyo por asignación':'')),badge(account[p.status],p.status));
    const avg=results.length?Math.round(results.reduce((n,j)=>n+j.updated-j.at,0)/results.length/60000)+' min en promedio':'Sin tiempo medio aún';
    card.append(header,make('p',list.length+' asignadas · '+results.length+' entregadas · '+avg));
    if(p.registro){
     const proof=make('details',null,'adminReg');
     proof.append(make('summary','Registro confirmado · '+fmt(p.registro.at)),make('strong',p.registro.name),
-     make('p','Teléfono · '+p.registro.phone),make('small','Privacidad, jornada y confidencialidad · Versión '+p.registro.edition),
+     make('p','Teléfono · '+p.registro.phone),make('small',(p.id==='tres'?'Privacidad, apoyo y confidencialidad':'Privacidad, jornada y confidencialidad')+' · Versión '+p.registro.edition),
      make('small','Folio de registro · '+p.registro.id));
     card.append(proof);
    }else if(p.status==='activo')card.append(make('p','Pendiente de completar su registro','warning'));
@@ -360,9 +361,9 @@ function renderRows(){
   state.append(badge(states[j.state],j.state));if(j.note)state.append(make('small',j.note));
   const allowed=['cola','revision','contacto'].includes(j.state);
   if(control){
-   const other=model.people.find(p=>p.id!==j.assigned&&p.status==='activo');
+   const others=model.people.filter(p=>p.id!==j.assigned&&p.status==='activo'&&(p.id!=='tres'||p.registro));
    actions.append(button('Copiar folio','link',async()=>{await navigator.clipboard.writeText(j.id);say('Folio completo copiado.')}));
-   if(other&&(allowed||j.state==='trabajando'))actions.append(button('Reasignar','minor',()=>confirm('¿Transferir este folio a '+other.name+'?')&&admin('assign',other.id,j.id)));
+   if(allowed||j.state==='trabajando')for(const other of others)actions.append(button('Reasignar a '+other.name,'minor',()=>confirm('¿Transferir este folio a '+other.name+'?')&&admin('assign',other.id,j.id)));
   }else if(allowed&&!current())actions.append(attend(j));
   row.append(details,make('span',person.name),state,actions);box.append(row);
  }

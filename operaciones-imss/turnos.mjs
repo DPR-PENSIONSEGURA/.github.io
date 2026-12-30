@@ -109,7 +109,7 @@ export function shiftView({$,control,make,block,badge,button,guard,rpc,update,sa
  fields.agent.onchange=fields.date.onchange=preset;
  $('program').onclick=()=>{
   if(!control||!data)return;
-  fields.agent.replaceChildren(...data.people.map(p=>new Option(p.name,p.id)));
+  fields.agent.replaceChildren(...data.people.filter(p=>p.id!=='tres').map(p=>new Option(p.name,p.id)));
   fields.date.min=data.shifts.today;
   const d=new Date(data.shifts.today+'T12:00:00Z');
   fields.date.value=new Date(+d+86400000).toISOString().slice(0,10);
