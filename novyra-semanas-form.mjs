@@ -1,4 +1,4 @@
-import {errorCurpPortal,curpValida,leerCurpsSemanas,leerParesSemanas,cotizarSemanas,precioSemanas} from './novyra-semanas-pares.mjs?v=curp-20261230-1';
+import {errorCurpPortal,curpValida,leerCurpsSemanas,leerParesSemanas,cotizarSemanas,precioSemanas} from './novyra-semanas-pares.mjs?v=semanas-17-20261230';
 
 export function crearFormularioSemanas({content,t,api,beneficios,actualizar,finalizar,notificar=message=>alert(message),confirmar=message=>confirm(message)}) {
     const doc=content.ownerDocument;

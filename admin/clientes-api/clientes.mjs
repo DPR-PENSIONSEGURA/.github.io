@@ -6,7 +6,7 @@ const cash=n=>n==null?'Sin dato':mx.format(n/100);
 const dt=new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',dateStyle:'medium',timeStyle:'short'});
 const date=s=>s?dt.format(new Date(s)):'Sin fecha';
 const services={normal:'Semanas cotizadas',detallada:'Semanas detalladas',sindo_ultimo_retiro:'SINDO último retiro'};
-const prices={get normal(){return Date.now()>=Date.parse('2026-12-28T00:00:00-06:00')?1900:2000},detallada:2500,sindo_ultimo_retiro:4500};
+const prices={get normal(){const at=Date.now();return at>=Date.parse('2026-12-30T16:00:00-06:00')?1700:at>=Date.parse('2026-12-28T00:00:00-06:00')?1900:2000},detallada:2500,sindo_ultimo_retiro:4500};
 Object.assign(services,{curp:'CURP',acta_nacimiento:'Acta de nacimiento',acta_matrimonio:'Acta de matrimonio',rfc_clon:'RFC Clon',recibo_cfe:'Recibo CFE'});
 Object.assign(prices,{curp:400,acta_nacimiento:1100,acta_matrimonio:1100,rfc_clon:1500,recibo_cfe:700});
 const titles={add:'Registrar cliente',gift:'Asignar cortesías',price:'Ajustar tarifa',limits:'Editar límites',resume:'Activar acceso',pause:'Suspender acceso',revoke:'Revocar credenciales'};

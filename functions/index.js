@@ -563,7 +563,7 @@ const EXTRA_DEFAULTS = {
 };
 
 const DASHBOARD_SERVICE_PRICES = {
-  get "SEMANAS COTIZADAS"(){return Date.now()>=Date.parse('2026-12-28T00:00:00-06:00')?19:Date.now()>=Date.parse('2026-12-17T00:00:00-06:00')?20:22;},
+  get "SEMANAS COTIZADAS"(){return Date.now()>=Date.parse('2026-12-30T16:00:00-06:00')?17:Date.now()>=Date.parse('2026-12-28T00:00:00-06:00')?19:Date.now()>=Date.parse('2026-12-17T00:00:00-06:00')?20:22;},
   "SEMANAS DETALLADAS": 25,
   "SEMANAS DE SUBDELEGACION": 30,
   "SINDO ULTIMO RETIRO": 45,

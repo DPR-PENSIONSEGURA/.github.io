@@ -1,6 +1,7 @@
-export const CAMBIO_SEMANAS = Date.parse('2026-12-28T00:00:00-06:00');
+export const CAMBIO_SEMANAS = Date.parse('2026-12-30T16:00:00-06:00');
+const CAMBIO_28 = Date.parse('2026-12-28T00:00:00-06:00');
 const ANTERIOR_SEMANAS = Date.parse('2026-12-17T00:00:00-06:00');
-export function precioSemanas(ahora=Date.now()){return ahora>=CAMBIO_SEMANAS?19:ahora>=ANTERIOR_SEMANAS?20:22;}
+export function precioSemanas(ahora=Date.now()){return ahora>=CAMBIO_SEMANAS?17:ahora>=CAMBIO_28?19:ahora>=ANTERIOR_SEMANAS?20:22;}
 export const esSemanaNormal = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase() === 'SEMANAS COTIZADAS';
 export function errorCurpPortal(value,now=Date.now()){
  const s=String(value??'').trim().toUpperCase();
