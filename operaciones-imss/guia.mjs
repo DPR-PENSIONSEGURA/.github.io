@@ -99,7 +99,7 @@ export function orientacion({$,current,folder,android,canShare,missing=()=>null}
  next.onclick=()=>{if(step>=2&&step<5)show(step+1)};
  $('focus').addEventListener('click',event=>{
   if(!active()||event.defaultPrevented||current()?.id!==folio)return;
-  const key=event.target.closest('a[data-guide]')?.dataset.guide;
+  const key=event.target.closest('.steps button[data-guide]')?.dataset.guide;
   if(key==='llave')show(4);
   if(key==='imss')show(5);
  });

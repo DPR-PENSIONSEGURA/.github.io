@@ -1,7 +1,7 @@
 import {vigilar} from './carpeta.mjs?v=3';
 import {shiftView} from './turnos.mjs?v=1';
 import {compartir} from './compartir.mjs?v=2';
-import {orientacion} from './guia.mjs?v=2';
+import {orientacion} from './guia.mjs?v=3';
 const $=id=>document.getElementById(id);
 const control=new URLSearchParams(location.search).get('vista')==='control';
 const api='https://api-326bly7kmq-uc.a.run.app/api/v1/'+(control?'admin/panel/':'')+'operaciones-imss';
@@ -247,14 +247,21 @@ function renderStation(){
  const j=current(),panel=$('focus');panel.hidden=!j;panel.replaceChildren();
  if(!j)return;
  const row=block('actions'),steps=block('actions steps'),tools=block('actions');
- for(const [label,site,url] of [
-  ['Abrir paso 1','Llave MX','https://www.llave.gob.mx/RegistroCiudadano.xhtml?faces-redirect=true'],
-  ['Abrir paso 2','IMSS','https://lmxi.imss.gob.mx/home']
- ]){
-  const link=make('a',label,'minor');
-  link.href=url;link.title=site+' · Abre en otra pestaña';
-  link.dataset.guide=site==='IMSS'?'imss':'llave';
-  link.rel='noopener noreferrer';link.target='_blank';steps.append(link);
+ for(const [label,site,step] of [['Abrir paso 1','Llave MX','llave'],['Abrir paso 2','IMSS','imss']]){
+  const open=make('button',label,'minor');
+  open.type='button';open.title=site+' · Abre en otra pestaña';open.dataset.guide=step;
+  open.onclick=e=>{
+   const active=current();
+   try{
+    if(!getToken()||!sameJob(j,active)||control||!active.pasos?.[step])throw Error();
+    const url=new URL(active.pasos[step]);
+    if(url.protocol!=='https:'||url.port||url.username||url.password||!url.hostname.endsWith('.gob.mx'))throw Error();
+    window.open(url.href,'_blank','noopener,noreferrer');
+   }catch{
+    e.preventDefault();say('Paso no disponible. Actualiza la bandeja y confirma que el folio siga en atención.',true);
+   }
+  };
+  steps.append(open);
  }
  const copy=button('Copiar CURP','minor',async()=>{
   try{await navigator.clipboard.writeText(j.curp)}
