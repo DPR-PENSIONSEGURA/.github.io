@@ -1,5 +1,6 @@
 import {vigilar} from './carpeta.mjs?v=3';
-import {shiftView} from './turnos.mjs?v=1';
+import {shiftView} from './turnos.mjs?v=2';
+import {registroEquipo} from './registro.mjs?v=1';
 import {compartir} from './compartir.mjs?v=2';
 import {orientacion} from './guia.mjs?v=3';
 const $=id=>document.getElementById(id);
@@ -31,18 +32,21 @@ const watcher=vigilar({active:current,send:(f,id)=>guard(()=>{
 const folderName=()=>model.me==='uno'?'IMSS-1':'IMSS-2';
 const done=j=>['listo','cerrado','reembolsado'].includes(j.state);
 const shifts=shiftView({$,control,make,block,badge,button,guard,rpc,update,say,fmt});
+const enrollment=control?null:registroEquipo({$,make,guard,rpc,update,say,fmt});
 const shared=control?null:compartir({$,guard,say,update,send,current,getToken});
 const android=/Android/i.test(navigator.userAgent);
 const installed=()=>window.matchMedia('(display-mode: standalone)').matches;
 let shareReady=false;
 const guide=control?null:orientacion({$,current,folder:()=>watcher.connected(),android,canShare:()=>shareReady&&installed(),missing:()=>partial?.missing});
 window.addEventListener('pagehide',()=>{partial=null;manualId='';$('manual').value=''});
-window.addEventListener('pageshow',e=>{if(e.persisted&&!control&&model){renderStation();guide?.sync();guard(update)}});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!control&&model)guard(update)});
 async function guard(fn){
  if(working)return;working=true;$('toast').hidden=true;
  try{await fn()}catch(e){say(e.message,true)}finally{working=false}
 }
 function closeSession(){
+ enrollment?.clear();
+ $('team').replaceChildren();$('name').textContent='Centro de operaciones IMSS';
  guide?.clear();
  shared?.clear();
  shifts.clear();
@@ -67,13 +71,22 @@ async function update(){
  if(!getToken())return;
  const gen=++epoch;refreshing=true;
  try{
-  const data=await rpc(control?'':'/cola');
+  const data=await rpc(control?'':'/cola?registro=1');
   if(gen!==epoch)return;
   const previous=current();model=data;
   if(!control&&!sameJob(previous,current())){
    partial=null;manualId='';watcher.focus();
   }
   $('login').hidden=true;$('board').hidden=false;$('exit').hidden=control;
+  const blocked=enrollment?.render(data)===true;
+  $('board').classList.toggle('needsRegistration',blocked);
+  if(blocked){
+   guide?.clear();watcher.clear();partial=null;manualId='';$('manual').value='';
+   $('name').textContent=data.people[0].name;document.querySelector('#board .tag').textContent='EQUIPO NOVYRA';
+   for(const id of ['pilot','station','trials'])$(id).hidden=true;
+   for(const id of ['trials','rows','focus','metrics'])$(id).replaceChildren();
+   shifts.render(data);$('stamp').textContent='Actualizado el '+fmt(Date.now());return;
+  }
   $('pilot').hidden=!control;$('station').hidden=control;
   if(control)renderAdmin();else renderStation();
   shifts.render(data);
@@ -118,6 +131,13 @@ function renderAdmin(){
    header.append(make('strong',(idx+1)+' · '+p.name),badge(account[p.status],p.status));
    const avg=results.length?Math.round(results.reduce((n,j)=>n+j.updated-j.at,0)/results.length/60000)+' min en promedio':'Sin tiempo medio aún';
    card.append(header,make('p',list.length+' asignadas · '+results.length+' entregadas · '+avg));
+   if(p.registro){
+    const proof=make('details',null,'adminReg');
+    proof.append(make('summary','Registro confirmado · '+fmt(p.registro.at)),make('strong',p.registro.name),
+     make('p','Teléfono · '+p.registro.phone),make('small','Privacidad, jornada y confidencialidad · Versión '+p.registro.edition),
+     make('small','Folio de registro · '+p.registro.id));
+    card.append(proof);
+   }else if(p.status==='activo')card.append(make('p','Pendiente de completar su registro','warning'));
    tools.append(button(p.status==='pendiente'?'Generar invitación':p.status==='invitado'?'Nueva invitación':'Restablecer acceso','minor',()=>admin('invite',p.id)));
    if(p.status!=='pendiente')tools.append(button('Revocar','link',()=>admin('revoke',p.id)));
    card.append(tools);$('team').append(card);

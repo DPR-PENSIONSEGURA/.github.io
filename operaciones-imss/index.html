@@ -6,7 +6,7 @@
  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://api-326bly7kmq-uc.a.run.app; object-src 'none'; base-uri 'none'; form-action 'none'">
  <title>Centro de operaciones IMSS · Novyra</title>
  <link rel="icon" href="/icons/novyra-192.png"><link rel="manifest" href="./app.webmanifest">
- <link rel="stylesheet" href="./estilo.css?v=pasos1">
+ <link rel="stylesheet" href="./estilo.css?v=equipo1">
 </head>
 <body>
  <header><nav><div class="identity"><img src="/icons/novyra-192.png" alt="" width="36" height="36"><strong>Novyra</strong><span>Operaciones</span></div><a id="back" hidden href="/admin.html">Volver al panel</a><button hidden class="minor" id="exit">Cerrar sesión</button></nav></header>
@@ -38,11 +38,13 @@
    <label id="againLabel" hidden>Repite la contraseña<input id="again" type="password" autocomplete="new-password"></label>
    <button class="primary" id="enter">Entrar al centro</button>
    <button class="link" type="button" id="activate">Primera vez · Activar mi acceso</button>
+   <small class="muted">Al activar tu acceso completarás tu nombre, teléfono y acuerdos del equipo.</small>
  </form>
  </section>
  <section id="board" hidden>
   <div class="title"><div><div class="tag">SEMANAS COTIZADAS NORMALES</div><h1 id="name">Centro de operaciones IMSS</h1></div>
     <div class="actions">
+     <button type="button" id="myRecord" class="minor" aria-controls="register" aria-expanded="false" hidden>Mi registro</button>
      <button type="button" id="guideStart" aria-controls="guidePanel" aria-expanded="false" hidden>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m16.5 7.5-3 6-6 3 3-6z"/></svg>
       Guía paso a paso
@@ -50,6 +52,34 @@
      <button class="minor" id="export" hidden>Descargar corte</button><button class="minor" id="refresh">Actualizar</button><button id="run" class="primary" hidden></button>
     </div>
   </div>
+  <section id="register" hidden aria-labelledby="regTitle">
+   <form id="regForm">
+    <div class="regSide white">
+     <div class="regTop">
+      <div class="tag">OPERACIONES IMSS</div>
+      <h2 id="regTitle">Registro de asesor</h2>
+      <p id="regSub">Confirma tus datos y revisa los acuerdos antes de atender tu primer folio.</p>
+     </div>
+     <div id="regInputs">
+      <label>Nombre completo<input id="regName" autocomplete="name" maxlength="120" required placeholder="Nombre y apellidos"></label>
+      <label>Teléfono de México<input id="regPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="32" aria-describedby="phoneHint" required placeholder="10 dígitos"></label>
+      <small id="phoneHint">Puedes incluir +52. Lo usaremos para contactarte sobre tu trabajo.</small>
+     </div>
+     <div id="regReceipt" hidden></div>
+     <div class="regContact">¿Tienes dudas o necesitas corregir tus datos? <a href="mailto:contacto@novyraservices.org">contacto@novyraservices.org</a></div>
+    </div>
+    <div class="regMain white">
+     <div class="regLabels"><h2>Acuerdos del equipo</h2><span id="regEdition"></span></div>
+     <div id="regSections"></div>
+     <div class="actions regActions">
+      <button id="regSubmit" class="primary" type="submit">Confirmar y guardar registro</button>
+      <button id="regPrint" class="minor" type="button" hidden>Imprimir constancia</button>
+      <button id="regClose" class="link" type="button" hidden>Volver a mi bandeja</button>
+     </div>
+     <p id="regProblem" role="alert" hidden></p>
+    </div>
+   </form>
+  </section>
   <div id="pilot" hidden>
     <div class="banner">
       <div><div class="actions"><strong>Piloto de 50 solicitudes</strong><span id="flag"></span></div>
@@ -76,8 +106,8 @@
     <label>Asesor<select name="agent" required></select></label>
     <label>Fecha en Ciudad de México<input type="date" name="date" required></label>
     <div class="pair"><label>Entrada<input type="time" name="start" required></label><label>Salida<input type="time" name="end" required></label></div>
-    <div class="pair"><label>MXN por Semanas<input type="number" name="rate" min="0.01" max="1000" step="0.01" required></label><label>Mínimo por turno<input type="number" name="guarantee" min="0.01" max="100000" step="0.01" required></label></div>
-    <p>Se tomará el mayor de ambos importes, por producción o mínimo garantizado. Verifica el mínimo aplicable y las prestaciones por separado.</p>
+    <div class="pair"><label>MXN extra desde la 51<input type="number" name="rate" min="7" max="1000" step="0.01" required></label><label>Base por jornada<input type="number" name="guarantee" min="350" max="100000" step="0.01" required></label></div>
+    <p>Turno diurno de hasta 8 horas entre las 06:00 y las 20:00. Las primeras 50 entregas se incluyen en la base. Verifica el mínimo profesional aplicable y las prestaciones.</p>
     <small>Solo para Semanas normales. Una jornada por día. El asesor verá las condiciones al guardar. El cierre no transfiere dinero.</small>
     <div class="actions"><button type="button" class="minor" id="cancelShift">Cancelar</button><button class="primary">Guardar turno</button></div>
    </form>
@@ -116,5 +146,5 @@
    <div class="guideNav"><button type="button" class="link" id="guidePrev">Atrás</button><button type="button" class="minor" id="guideNext"></button></div>
   </div>
  </aside>
- <script type="module" src="./app.mjs?v=15"></script>
+ <script type="module" src="./app.mjs?v=16"></script>
 </body></html>

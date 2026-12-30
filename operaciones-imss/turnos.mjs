@@ -23,7 +23,7 @@ export function shiftView({$,control,make,block,badge,button,guard,rpc,update,sa
   const flag=answer?.action==='accept'?'Corte aceptado':answer?'Revisión solicitada':row.changed?'Hay cambios':!plan?'Solo medición':closing?active?'Por confirmar':'Sin actividad':'Programado';
   head.append(make('strong',title),badge(flag,answer?.action==='accept'?'listo':closing?'revision':''));
   box.append(head);
-  if(plan)box.append(make('p',(!control&&closing?day(row.date)+' · ':'')+'Horario de '+time(plan.start)+' a '+time(plan.end)+' · '+mx(plan.rate)+' por PDF · Mínimo '+mx(plan.guarantee),'muted'));
+  if(plan)box.append(make('p',(!control&&closing?day(row.date)+' · ':'')+'Horario de '+time(plan.start)+' a '+time(plan.end)+' · '+(row.byExtra?'Base '+mx(plan.guarantee)+' · '+mx(plan.rate)+' por entrega adicional desde la 51':mx(plan.rate)+' por PDF · Mínimo '+mx(plan.guarantee)),'muted'));
   for(const [label,at] of [['Acceso al portal',row.firstLogin],['Primera atención',row.first],['Último PDF',row.last],['Salida registrada',row.exit]]){
    const cell=block('shiftCell');cell.append(make('small',label),make('strong',time(at)));details.append(cell);
   }
@@ -35,7 +35,9 @@ export function shiftView({$,control,make,block,badge,button,guard,rpc,update,sa
   if(row.logout)other.push('Último cierre de sesión '+time(row.logout));
   box.append(make('small',other.join(' · ')));
   if(plan&&amount!==null){
-   box.append(make('p','Producción '+mx(row.variable)+(amount>row.variable?' + complemento '+mx(amount-row.variable):'')+' · Pago previsto el '+day(row.payday)));
+   const detail=row.byExtra?'Base '+mx(plan.guarantee)+' + '+mx(row.commission)+' de comisión ('+row.extraCount+' adicionales)':'Producción '+mx(row.variable)+(amount>row.variable?' + complemento '+mx(amount-row.variable):'');
+   box.append(make('p',detail+' · Pago previsto el '+day(row.payday)));
+   if(row.lowVolume)box.append(make('p','Menos de 20 entregas · Revisión de actividad sin retener el pago de la jornada.','checkVolume'));
   }
   if(row.changed)box.append(make('p','Se actualizaron los resultados. El nuevo total sustituye al anterior para el mismo día.','warning'));
   if(answer)box.append(make('p',(answer.action==='accept'?'Confirmación':'Solicitud de revisión')+' recibida el '+fmt(answer.at)+'. No acredita pago.'));
@@ -61,10 +63,18 @@ export function shiftView({$,control,make,block,badge,button,guard,rpc,update,sa
   const notify=$('notifications');
   const latest=rows.filter(s=>s.answer||s.changed).sort((a,b)=>(b.answer?.at||0)-(a.answer?.at||0));
   const newest=latest[0],alerts=latest.filter(s=>s.changed||s.answer?.action==='review').length;
-  notify.hidden=!control||!newest;
+  const low=rows.filter(s=>s.lowVolume);
+  notify.hidden=!control||(!newest&&!low.length);
   if(!notify.hidden){
-   const name=data.people.find(p=>p.id===newest.agent).name;
-   notify.textContent=name+' · '+(newest.changed?'Corte actualizado':newest.answer.action==='accept'?'Corte aceptado':'Revisión solicitada')+' · '+day(newest.date)+' · '+mx(newest.amount)+(alerts?' · '+alerts+' por revisar en el historial':'');
+   notify.replaceChildren();
+   if(newest){
+    const name=data.people.find(p=>p.id===newest.agent).name;
+    notify.textContent=name+' · '+(newest.changed?'Corte actualizado':newest.answer.action==='accept'?'Corte aceptado':'Revisión solicitada')+' · '+day(newest.date)+' · '+mx(newest.amount)+(alerts?' · '+alerts+' por revisar en el historial':'');
+   }
+   if(low.length){
+    const item=low[0],name=data.people.find(p=>p.id===item.agent).name;
+    notify.append(make('p',name+' · '+day(item.date)+' · '+item.completed+' entregas. Revisar actividad sin retener el pago.'+(low.length>1?' Hay '+low.length+' jornadas con menos de 20 entregas en el historial.':''),'checkVolume'));
+   }
   }
   const visible=rows.filter(s=>history||s.date===today||(s.closing&&s.active&&s.answer?.action!=='accept')||s.date>today&&s.date===rows.filter(k=>k.agent===s.agent&&k.date>today).at(-1)?.date);
   visible.sort((x,y)=>Number(y.date===today)-Number(x.date===today));
@@ -94,7 +104,7 @@ export function shiftView({$,control,make,block,badge,button,guard,rpc,update,sa
   const plan=data.shifts.rows.find(s=>s.agent===fields.agent.value&&s.date===fields.date.value)?.plan;
   previous=plan?.setAt||0;
   fields.start.value=plan?time(plan.start):'';fields.end.value=plan?time(plan.end):'';
-  fields.rate.value=plan?plan.rate/100:'';fields.guarantee.value=plan?plan.guarantee/100:'';
+  fields.rate.value=plan?plan.rate/100:7;fields.guarantee.value=plan?plan.guarantee/100:350;
  };
  fields.agent.onchange=fields.date.onchange=preset;
  $('program').onclick=()=>{
@@ -112,7 +122,7 @@ export function shiftView({$,control,make,block,badge,button,guard,rpc,update,sa
   guard(async()=>{
    const body=Object.fromEntries(new FormData(form));body.previous=previous;
    for(const k of ['rate','guarantee'])body[k]=Math.round(Number(body[k])*100);
-   if(!confirm('¿Guardar el turno de '+fields.agent.selectedOptions[0].text+' del '+day(body.date)+' de '+body.start+' a '+body.end+' con '+mx(body.rate)+' por PDF y un mínimo de '+mx(body.guarantee)+'?'))return;
+   if(!confirm('¿Guardar el turno de '+fields.agent.selectedOptions[0].text+' del '+day(body.date)+' de '+body.start+' a '+body.end+' con base de '+mx(body.guarantee)+' y '+mx(body.rate)+' por cada entrega a partir de la 51?'))return;
    planner.close();await rpc('/turno',body);await update();say('Turno programado. No se realizó ningún pago.');
   });
  };
