@@ -55,6 +55,13 @@ header{background:linear-gradient(110deg,#302461,#6239b4 80%,#8a4faf);border-bot
 #focus code{color:#403471;letter-spacing:0;overflow-wrap:anywhere;min-width:0}
 #focus p{font-size:14px;line-height:1.55;margin:0}
 #nextImss small{display:block;margin-top:6px}
+#nextImss{border-left:4px solid #693bc2;scroll-margin-top:78px}
+#nextImss h2{color:#665d7a;font-size:14px;margin:0 0 5px}
+#nextImss .primary{min-height:48px;display:flex;align-items:center;justify-content:center;gap:15px}
+#nextImss .primary::after{content:"";height:8px;width:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.folioTimes{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:#4d367f;background:#f5f1ff;border-radius:12px;padding:10px 14px}
+.folioTimes span{line-height:1.55}
+#clockMX{color:#6432ad}
 #issue,#proofDialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
 #evidenceInput{display:grid;gap:10px;margin:10px 0;padding:14px;background:#f7f6fc;border-radius:12px}
 #shot{max-width:100%;min-width:0}

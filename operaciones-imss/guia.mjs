@@ -45,8 +45,8 @@ export function orientacion({$,current,folder,android,canShare,missing=()=>null}
   frame=requestAnimationFrame(()=>{place(revealNext);revealNext=false});
  }
  function info(j){
-  if(waiting)return ['Espera un folio disponible','Cuando aparezca una solicitud, te señalaré «Atender». Revisa el filtro de la bandeja o pulsa «Actualizar».'];
-  if(step===1)return ['Asígnate una solicitud','Elige un folio y pulsa «Atender». La guía te llevará a los datos de esa persona.'];
+  if(waiting)return ['Espera un folio disponible','Cuando llegue un folio, te señalaré «Siguiente solicitud». También puedes pulsar «Actualizar».'];
+  if(step===1)return ['Asígnate una solicitud','Pulsa «Siguiente solicitud» para tomar el folio que aparece arriba o «Atender» en la bandeja. La guía te llevará a los datos del trámite.'];
   if(step===2)return ['Copia la CURP','Pulsa «Copiar CURP» para llevarla al portal.'+(j.nss?' Usa «Copiar NSS» si el IMSS lo solicita.':''),'Ya la copié'];
   if(step===3)return ['Abre Llave MX','Pulsa «Abrir paso 1» si el titular necesita crear su cuenta. Pídele que verifique su identidad personalmente. No le pidas contraseñas ni códigos.','Ya tiene cuenta'];
   if(j.extra==='Tarjeta NSS'){

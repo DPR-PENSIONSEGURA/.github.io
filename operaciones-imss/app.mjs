@@ -4,7 +4,7 @@ import {vigilar,enlaceCarpeta} from './carpeta.mjs?v=6';
 import {shiftView} from './turnos.mjs?v=4';
 import {registroEquipo} from './registro.mjs?v=2';
 import {compartir} from './compartir.mjs?v=2';
-import {orientacion} from './guia.mjs?v=3';
+import {orientacion} from './guia.mjs?v=4';
 const $=id=>document.getElementById(id);
 const control=new URLSearchParams(location.search).get('vista')==='control';
 const api='https://api-326bly7kmq-uc.a.run.app/api/v1/'+(control?'admin/panel/':'')+'operaciones-imss';
@@ -14,7 +14,14 @@ const states={reserva:'Confirmando',cola:'En cola',trabajando:'En atención',rev
 const account={activo:'Acceso activo',pendiente:'Sin activar',invitado:'Invitación vigente'};
 Object.assign(states,{devolviendo:'Verificando devolución',reembolsado:'Reembolsada'});
 for(const s of ['devolviendo','reembolsado'])$('view').add(new Option(states[s],s));
-const fmt=at=>new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(at));
+const dateMX=new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const fmt=at=>dateMX.format(new Date(at));
+const clockMX=new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const received=j=>j.receivedAt||j.at;
+const arrival=j=>received(j)?'Recibida '+fmt(received(j))+' CDMX':'Hora de entrada pendiente';
+const jobs=()=>[...(model?.items||[]),...(model?.trials||[])];
+const pending=()=>jobs().filter(x=>x.id&&x.state==='cola').sort((a,b)=>Number(!!b.extra)-Number(!!a.extra)||received(a)-received(b));
+const processing=()=>jobs().find(x=>['trabajando','devolviendo','subiendo'].includes(x.state));
 const make=(tag,text,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 const block=cls=>make('div',null,cls);
 const button=(text,cls,fn)=>{const b=make('button',text,cls);b.type='button';b.onclick=()=>guard(fn);return b};
@@ -251,6 +258,10 @@ function folderUI(){
 async function action(id,action){
  await rpc('/folio',{id,action});await update();
  if(action==='take'&&!guide?.active())$('focus').scrollIntoView({block:'nearest'});
+ else if(action!=='take')showNext();
+}
+function showNext(){
+ if(!control&&getToken()&&!current()&&!$('nextImss').hidden&&!guide?.active())$('nextImss').scrollIntoView({block:'center'});
 }
 function openIssue(j){
  if(control||!j?.id||j.id!==current()?.id||refreshing||$('issue').open)return;
@@ -258,7 +269,7 @@ function openIssue(j){
  const modal=$('issue'),select=$('reason'),go=$('commitIssue'),impact=$('impact');
  const reasons=model.reasons||{};
  const benefit={saldo:'Se devolverá al saldo del cliente el importe cobrado por este folio.',paquete:'Se restituirá un uso al paquete del cliente.',premium:'Se restituirá la consulta incluida en Premium.'}[j.billing];
- $('issueRef').textContent=(j.extra||'Semanas cotizadas')+' · Folio '+j.id.slice(0,8);
+ $('issueRef').textContent=(j.extra||'Semanas cotizadas')+' · Folio '+j.id.slice(0,8)+' · '+arrival(j);
  const group=(name,items)=>{
   const opt=make('optgroup');opt.label=name;
   for(const [code,title] of Object.entries(items))opt.append(new Option(title,code));
@@ -294,9 +305,11 @@ function openIssue(j){
    if(!r.refunded)throw Error('Devolución sin confirmar. Actualiza la bandeja antes de continuar.');
    say('Folio '+j.id.slice(0,8)+' · '+(r.kind==='saldo'?'Saldo devuelto al cliente.':'Uso restituido al cliente.'));
   }catch(e){
-   say(e.name==='TimeoutError'||e.name==='TypeError'?'Resultado sin confirmar. Actualiza antes de continuar.':e.message,true);
+   say('Reporte sin confirmar para el folio '+j.id.slice(0,8)+'. '+(e.name==='TimeoutError'||e.name==='TypeError'?'Actualiza la bandeja antes de continuar.':e.message),true);
   }
   await update();
+  if(sameJob(j,current()))$('focus').scrollIntoView({block:'start'});
+  else showNext();
  });
  modal.showModal();
 }
@@ -328,7 +341,7 @@ async function send(input,id,via){
   if(card){partial=null;guide?.close()}
   say(e.name==='TimeoutError'||e.name==='TypeError'?'No se confirmó el resultado. Actualiza el folio antes de reintentar.':e.message,true);
  }
- await update();
+ await update();showNext();
 }
 function pick(j){
  if(!sameJob(j,current()))throw Error('La solicitud cambió. Revisa la bandeja.');
@@ -355,16 +368,39 @@ function cardInputs(j){
  return group;
 }
 const masked=(s,n=4)=>s?String(s).slice(0,n)+'••••••••'+String(s).slice(-2):'Protegido';
+async function takeNext(expected){
+ // Re-read before claiming. Never release, close or refund a stale active folio.
+ await update();
+ if(!getToken()||!model||$('station').hidden)return;
+ const active=processing(),first=pending()[0];
+ if(active){
+  if(current())$('focus').scrollIntoView({block:'start'});
+  return say(active.state==='trabajando'?
+   'El folio '+active.id.slice(0,8)+' sigue en atención. Entrega el PDF, confirma el error o pide revisión antes de avanzar.':
+   'Novyra aún verifica el resultado del folio '+active.id.slice(0,8)+'. Espera la confirmación.',true);
+ }
+ if(model.ritmo?.daily?.[0]?.mode==='break')return say('Finaliza tu descanso para continuar.');
+ if(!first)return say('No hay solicitudes nuevas en cola.');
+ if(expected!==first.id)return say('Cambió la cola. Revisa el folio que aparece ahora y pulsa «Siguiente solicitud».');
+ await action(first.id,'take');
+ if(current()?.id===first.id&&!guide?.active())$('focus').scrollIntoView({block:'start'});
+}
 function nextJob(){
- const next=$('nextImss'),items=[...model.items,...(model.trials||[])];
- next.replaceChildren();next.hidden=!!current();if(next.hidden)return;
- const j=items.filter(x=>x.id&&x.state==='cola').sort((a,b)=>Number(!!b.extra)-Number(!!a.extra)||a.at-b.at)[0];
+ const next=$('nextImss'),queue=pending(),j=queue[0],active=processing();
+ next.replaceChildren();next.hidden=!!current()&&!j;if(next.hidden)return;
  const stop=model.ritmo?.daily?.[0]?.mode==='break';
- const intro=block(),title=make('h2',stop?'Descanso en curso':j?'Siguiente solicitud':'Sin solicitudes en cola');
- intro.append(title);
- if(j){intro.append(serviceLabel(j),make('small','Folio '+j.id.slice(0,8)+' · '+fmt(j.at)));next.append(intro);
-  if(!stop)next.append(button('Gestionar trámite','primary',()=>action(j.id,'take')));
- }else{intro.append(make('small','La bandeja se actualiza automáticamente.'));next.append(intro)}
+ const verifying=active&&!current();
+ const intro=block(),title=make('h2',stop?'Descanso en curso':verifying?'Verificando el folio '+active.id.slice(0,8):j?queue.length+' en cola':'Sin solicitudes en cola');
+ intro.append(title);next.append(intro);
+ if(j){
+  intro.append(serviceLabel(j),make('small','Folio '+j.id.slice(0,8)+' · '+arrival(j)));
+  if(!stop&&!verifying){
+   const advance=button('Siguiente solicitud','primary',()=>takeNext(j.id));
+   advance.dataset.guide='take';advance.dataset.state='cola';next.append(advance);
+  }
+ }
+ if(verifying)intro.append(make('small','Espera la confirmación antes de continuar. La bandeja se actualiza sola.'));
+ else if(!j)intro.append(make('small','La bandeja se actualiza automáticamente.'));
 }
 async function verifyReceipt(j){
  await update();
@@ -406,6 +442,10 @@ function renderStation(){
  row.append(make('code',masked(j.curp)),copy);
  if(j.nss)row.append(make('code',masked(j.nss,2)),button('Copiar NSS','minor',async()=>{await navigator.clipboard.writeText(j.nss);say('NSS copiado.')}));
  const title=make('h2');title.append(serviceLabel(j),make('small','En atención · Folio '+j.id.slice(0,8)));
+ const times=block('folioTimes');
+ times.append(make('span',arrival(j)));
+ if(j.claimed)times.append(make('span','Tomada '+fmt(j.claimed)));
+ const clock=make('span','Ahora '+clockMX.format(Date.now())+' CDMX');clock.id='clockMX';times.append(clock);
  if(j.etapaCap)title.append(make('small','Capacitación · Solicitud real'));
  const contact=block('protectedData');
  for(const field of ['Correo electrónico','Teléfono']){const unit=block();unit.append(make('small',field),make('strong','🔒 Protegido'));contact.append(unit)}
@@ -413,7 +453,7 @@ function renderStation(){
  const commands=block('commands');
  const guideAction=button('Gestionar trámite','primary',()=>{steps.scrollIntoView({block:'center',behavior:'smooth'});steps.firstElementChild?.focus({preventScroll:true})});
  commands.append(guideAction,button('Verificar recepción del PDF','verify',()=>verifyReceipt(j)),button('Reportar error','danger',()=>openIssue(j)));
- panel.append(state,title,row,contact,commands,steps,make('p','El paso 1 abre Llave MX y el paso 2 abre el portal del IMSS. Si se requiere verificar la identidad, debe hacerlo el titular. Nunca solicites contraseñas ni códigos. Si falta información, marca «Requiere al titular».'));
+ panel.append(state,title,times,row,contact,commands,steps,make('p','El paso 1 abre Llave MX y el paso 2 abre el portal del IMSS. Si se requiere verificar la identidad, debe hacerlo el titular. Nunca solicites contraseñas ni códigos. Si falta información, marca «Requiere al titular».'));
  if(isCard(j))panel.append(cardInputs(j));
  else{
   const attach=button('Adjuntar PDF','primary',()=>pick(j));attach.dataset.guide='pdf';tools.append(attach);
@@ -452,7 +492,7 @@ function renderTrials(){
   if(control&&j.id)actions.append(button('Copiar folio','link',async()=>{await navigator.clipboard.writeText(j.id);say('Folio copiado.')}));
   proofLink(j,actions);
   if(!control&&j.id&&['cola','contacto','revision'].includes(j.state)&&!current())actions.append(attend(j));
-  row.append(details,make('span',j.at?fmt(j.at):'Sin asignar'),status,actions);box.append(row);
+  row.append(details,make('span',j.at?arrival(j):'Sin asignar'),status,actions);box.append(row);
  }
 }
 async function transferToDiafer(jobs){
@@ -475,7 +515,7 @@ function renderRows(){
  const filter=$('view').value,rows=all.filter(j=>filter==='all'||(filter==='open'?!done(j):j.state===filter));
  if(filter==='open'){
   const order=j=>j.state==='trabajando'?0:j.state==='cola'?(j.extra?1:2):3;
-  rows.sort((a,b)=>order(a)-order(b)||a.at-b.at);
+  rows.sort((a,b)=>order(a)-order(b)||received(a)-received(b));
  }
  const box=$('rows');box.replaceChildren();
  const queued=control?rows.filter(j=>j.pasarADiafer&&j.state==='cola').slice(0,25):[];
@@ -487,7 +527,7 @@ function renderRows(){
  if(!rows.length)box.append(make('p',filter==='open'?'No hay solicitudes por atender.':'Sin solicitudes en esta vista.','empty'));
  for(const j of rows){
   const row=block('row'),details=block(),actions=block('actions'),state=block();
-  details.append(serviceLabel(j),make('small','Folio '+j.id.slice(0,8)+' · '+fmt(j.at)));
+  details.append(serviceLabel(j),make('small','Folio '+j.id.slice(0,8)+' · '+arrival(j)));
   if(j.etapaCap)details.append(make('small','Capacitación · Solicitud real'));
   const person=model.people.find(p=>p.id===j.assigned);
   state.append(badge(states[j.state],j.state));if(j.note)state.append(make('small',j.note));
@@ -557,7 +597,10 @@ guard(async()=>{
  else if(control)say('Abre esta sección desde el menú de administración con tu cuenta propietaria.',true);
  else $('login').hidden=false;
 });
-setInterval(()=>{if(!working&&!refreshing&&getToken()&&!$('proofDialog').open&&!$('invitation').open&&!$('issue').open&&!$('share').open)update().catch(()=>say('No se pudo actualizar la bandeja. Revisa la conexión.',true))},15000);
+setInterval(()=>{
+ const clock=$('clockMX');if(clock)clock.textContent='Ahora '+clockMX.format(Date.now())+' CDMX';
+ if(!working&&!refreshing&&getToken()&&!$('proofDialog').open&&!$('invitation').open&&!$('issue').open&&!$('share').open)update().catch(()=>say('No se pudo actualizar la bandeja. Revisa la conexión.',true));
+},15000);
 if(link){
  const scan=async()=>{
   if(!model||!getToken()||working||refreshing||$('station').hidden)return;
