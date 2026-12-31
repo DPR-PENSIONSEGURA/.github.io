@@ -140,7 +140,7 @@ function renderCapacitacion(){
 function renderAdmin(){
  const {people,items,enabled,limit}=model;
  $('export').hidden=false;$('export').disabled=!items.length;
- const used=items.filter(j=>!j.rutaUno&&!j.etapaCap).length,full=used>=limit;
+ const used=items.filter(j=>!j.rutaUno&&!j.rutaCuatro&&!j.etapaCap).length,full=used>=limit;
  const batch=model.lote20;
  const ready=batch?['dos','tres'].every(id=>people.some(p=>p.id===id&&p.status==='activo'&&p.registro)):['uno','dos'].every(id=>people.some(p=>p.id===id&&p.status==='activo'));
  $('pilotTitle').textContent='Piloto de '+limit+' solicitudes';
@@ -191,9 +191,17 @@ function renderAdmin(){
  for(const [idx,p] of people.entries()){
    const list=items.filter(j=>j.assigned===p.id),results=list.filter(j=>j.state==='listo');
    const card=block('white person'),header=block('kicker'),tools=block('actions');
-   header.append(make('strong',(idx+1)+' · '+p.name+(p.id==='tres'?' · Apoyo por asignación':p.id==='cuatro'?' · Asignación manual':'')),badge(account[p.status],p.status));
+   const carolina=p.id==='cuatro'&&model.prioridadCuatro;
+   header.append(make('strong',(idx+1)+' · '+p.name+(p.id==='tres'?' · Apoyo por asignación':p.id==='cuatro'&&!carolina?' · Asignación manual':'')),badge(account[p.status],p.status));
    const avg=results.length?Math.round(results.reduce((n,j)=>n+j.updated-j.at,0)/results.length/60000)+' min en promedio':'Sin tiempo medio aún';
    card.append(header,make('p',list.length+' asignadas · '+results.length+' entregadas · '+avg));
+   if(carolina){
+     const on=carolina.activa;
+     card.append(make('small',on?'Reparto activo · Prioridad para NSS y Vigencias. Una solicitud de Semanas cuando la bandeja esté libre.':'Reparto en pausa · Conserva los folios que ya tiene.'));
+     if(on||p.status==='activo'&&p.registro)tools.append(button(on?'Pausar reparto de Carolina':'Reanudar reparto de Carolina','minor',async()=>{
+      if(confirm(on?'¿Pausar las nuevas asignaciones a Carolina? Conservará sus folios.':'¿Reactivar NSS, Vigencias y Semanas para Carolina?'))await admin(on?'priorityOff':'priorityOn','cuatro');
+     }));
+   }
    if(p.registro){
     const proof=make('details',null,'adminReg');
     proof.append(make('summary','Registro confirmado · '+fmt(p.registro.at)),make('strong',p.registro.name),
@@ -443,7 +451,7 @@ function renderRows(){
    actions.append(button('Copiar folio','link',async()=>{await navigator.clipboard.writeText(j.id);say('Folio completo copiado.')}));
    if(!j.extra&&(allowed||j.state==='trabajando'))for(const other of others)actions.append(button('Reasignar a '+other.name,'minor',()=>confirm('¿Transferir este folio a '+other.name+'?')&&admin('assign',other.id,j.id)));
   }else if(allowed&&!current()){
-   if(model.prioridadUno?.activa&&!j.extra&&all.some(x=>x.extra&&x.state==='cola'))actions.append(make('small','Primero atiende NSS y vigencias.'));
+   if((model.prioridadUno?.activa||model.prioridadCuatro?.activa)&&!j.extra&&all.some(x=>x.extra&&x.state==='cola'))actions.append(make('small','Primero atiende NSS y vigencias.'));
    else actions.append(attend(j));
   }
   row.append(details,make('span',person.name),state,actions);box.append(row);
