@@ -400,6 +400,16 @@ function renderTrials(){
   row.append(details,make('span',j.at?fmt(j.at):'Sin asignar'),status,actions);box.append(row);
  }
 }
+async function transferToDiafer(jobs){
+ const active=jobs.some(j=>j.state==='trabajando');
+ const note=active?'Rodolfo ya tomó esta Vigencia. Al transferirla perderá el acceso al folio. ':'';
+ const label=jobs.length===1?'la Vigencia '+jobs[0].id.slice(0,8):'las '+jobs.length+' Vigencias en cola de Rodolfo';
+ if(!confirm(note+'¿Reasignar '+label+' a Diafer? Se conservarán los folios y los cargos originales.'))return;
+ const id=jobs.map(({id,updated,state})=>({id,updated,state}));
+ const r=await rpc('',{action:'transferVigencias',agent:'dos',id});
+ await update();
+ say(r.moved===1?'Vigencia reasignada a Diafer.':r.moved+' Vigencias reasignadas a Diafer.');
+}
 function renderRows(){
  const all=model.items,by=state=>all.filter(j=>j.state===state).length;
  $('metrics').replaceChildren();
@@ -413,6 +423,12 @@ function renderRows(){
   rows.sort((a,b)=>order(a)-order(b)||a.at-b.at);
  }
  const box=$('rows');box.replaceChildren();
+ const queued=control?rows.filter(j=>j.pasarADiafer&&j.state==='cola').slice(0,25):[];
+ if(queued.length>1){
+  const batch=block('title');
+  batch.append(make('strong','Vigencias de Rodolfo en cola'),button('Reasignar '+queued.length+' a Diafer','primary',()=>transferToDiafer(queued)));
+  box.append(batch);
+ }
  if(!rows.length)box.append(make('p',filter==='open'?'No hay solicitudes por atender.':'Sin solicitudes en esta vista.','empty'));
  for(const j of rows){
   const row=block('row'),details=block(),actions=block('actions'),state=block();
@@ -423,6 +439,7 @@ function renderRows(){
   const allowed=['cola','revision','contacto'].includes(j.state);
   if(control){
    const others=model.people.filter(p=>p.id!==j.assigned&&p.status==='activo'&&(['uno','dos'].includes(p.id)||p.registro));
+   if(j.pasarADiafer)actions.append(button('Reasignar a Diafer','minor',()=>transferToDiafer([j])));
    actions.append(button('Copiar folio','link',async()=>{await navigator.clipboard.writeText(j.id);say('Folio completo copiado.')}));
    if(!j.extra&&(allowed||j.state==='trabajando'))for(const other of others)actions.append(button('Reasignar a '+other.name,'minor',()=>confirm('¿Transferir este folio a '+other.name+'?')&&admin('assign',other.id,j.id)));
   }else if(allowed&&!current()){
