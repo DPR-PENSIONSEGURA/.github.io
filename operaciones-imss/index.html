@@ -7,9 +7,10 @@
  <title>Centro de operaciones IMSS · Novyra</title>
  <link rel="icon" href="/icons/novyra-192.png"><link rel="manifest" href="./app.webmanifest">
  <link rel="stylesheet" href="./estilo.css?v=c70443e097a9-1">
+ <link rel="stylesheet" href="./privado.css?v=1">
 </head>
 <body>
- <header><nav><div class="identity"><img src="/icons/novyra-192.png" alt="" width="36" height="36"><strong>Novyra</strong><span>Operaciones</span></div><a id="back" hidden href="/admin.html">Volver al panel</a><button hidden class="minor" id="exit">Cerrar sesión</button></nav></header>
+ <header><nav><div class="identity"><img src="/icons/novyra-192.png" alt="" width="36" height="36"><strong>Novyra</strong><span>Operaciones IMSS</span></div><a id="back" hidden href="/admin.html">Volver al panel</a><button hidden class="minor" id="exit">Cerrar sesión</button></nav></header>
  <main>
  <div id="toast" role="status" hidden></div>
  <section id="login" hidden>
@@ -80,6 +81,7 @@
     </div>
    </form>
   </section>
+  <section id="rhythm" aria-label="Actividad y alertas de hoy" hidden></section>
   <div id="pilot" hidden>
     <div class="banner">
       <div><div class="actions"><strong id="pilotTitle">Piloto de Semanas</strong><span id="flag"></span></div>
@@ -90,7 +92,7 @@
   </div>
   <div id="station" hidden>
    <div class="white folder"><div><h2 id="fstatus" role="status" aria-live="polite" aria-atomic="true">Carga de PDF</h2><p id="fhelp"></p></div><div class="actions"><button id="folder" class="primary">Vincular carpeta</button><button class="minor" id="install" hidden>Instalar aplicación</button></div></div>
-   <div id="focus" hidden class="white work"></div>
+   <div id="focus" hidden class="white work"></div><div id="nextImss" hidden class="white"></div>
    <input hidden id="manual" type="file" accept="application/pdf,.pdf">
   </div>
   <section id="shifts" class="white" hidden aria-labelledby="shiftHeading">
@@ -121,11 +123,20 @@
    <p id="shareText">Confirma el trámite y el folio. Novyra verificará los datos del PDF antes de entregarlo.</p>
    <div class="actions"><button type="button" id="shareOk" class="primary">Confirmar y subir</button><button type="button" id="shareCancel" class="minor">Cancelar</button></div>
   </dialog>
+  <dialog id="proofDialog" aria-labelledby="proofLabel"><h2 id="proofLabel"></h2><canvas id="proofAdmin" width="512" height="168"></canvas><p>Uso interno de administración · No compartir</p><button class="minor" id="proofClose">Cerrar</button></dialog>
   <dialog id="issue" aria-labelledby="issueTitle">
    <div class="tag" id="issueRef"></div>
    <h2 id="issueTitle">Reportar error</h2>
    <label>Motivo del reporte<select id="reason" required></select></label>
-   <p id="impact" aria-live="polite"></p>
+   <section id="evidenceInput" hidden>
+ <label>Captura del aviso del IMSS<input id="shot" type="file" accept="image/jpeg,image/png,image/webp"></label>
+ <small>Recorta solo el error. El original permanece en el dispositivo. Administración podrá ver el recorte durante 7 días.</small>
+ <canvas id="originalShot" hidden aria-label="Selecciona el área del aviso arrastrando sobre la imagen"></canvas>
+ <button type="button" class="link" id="cropCenter">Recortar la franja central</button>
+ <p id="proofStatus" role="status"></p>
+ <canvas id="proofShot" hidden aria-label="Recorte que se enviará a administración"></canvas>
+ <label class="consentProof"><input type="checkbox" id="noData" disabled>El recorte muestra el aviso correcto y no contiene datos personales.</label>
+ </section><p id="impact" aria-live="polite"></p>
    <div class="actions"><button type="button" class="minor" id="abortIssue">Cancelar</button><button type="button" class="danger" id="commitIssue" disabled>Confirmar</button></div>
   </dialog>
   <section class="white tray"><div class="title"><h2>Bandeja de solicitudes</h2><select id="view" aria-label="Filtrar solicitudes"><option value="open">Por atender</option><option value="all">Todas</option><option value="cola">En cola</option><option value="trabajando">En atención</option><option value="contacto">Requieren al titular</option><option value="revision">En revisión</option><option value="listo">Entregadas</option><option value="cerrado">Cerradas</option></select></div>
@@ -146,5 +157,5 @@
    <div class="guideNav"><button type="button" class="link" id="guidePrev">Atrás</button><button type="button" class="minor" id="guideNext"></button></div>
   </div>
  </aside>
- <script type="module" src="./app.mjs?v=26"></script>
+ <script type="module" src="./app.mjs?v=27"></script>
 </body></html>

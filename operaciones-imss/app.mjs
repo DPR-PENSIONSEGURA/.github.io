@@ -1,3 +1,5 @@
+import {panel} from './ritmo.mjs?v=1';
+import {evidenceForm,showProof} from './evidencia.mjs?v=1';
 import {vigilar,enlaceCarpeta} from './carpeta.mjs?v=6';
 import {shiftView} from './turnos.mjs?v=4';
 import {registroEquipo} from './registro.mjs?v=2';
@@ -37,6 +39,10 @@ const done=j=>['listo','cerrado','reembolsado'].includes(j.state);
 const shifts=shiftView({$,control,make,block,badge,button,guard,rpc,update,say,fmt});
 const enrollment=control?null:registroEquipo({$,make,guard,rpc,update,say,fmt});
 const shared=control?null:compartir({$,guard,say,update,send,current,getToken});
+const summaryPanel=panel({$,control,make,block,button,rpc,update,say});
+const evidence=evidenceForm();
+$('proofClose').onclick=()=>$('proofDialog').close();
+$('board').classList.toggle('advisor',!control);
 const android=/Android/i.test(navigator.userAgent);
 const link=!control&&!android&&window.showDirectoryPicker?enlaceCarpeta(watcher,()=>{
  if(model&&!$('station').hidden){folderUI();guide?.sync()}
@@ -51,6 +57,7 @@ async function guard(fn){
  try{await fn()}catch(e){say(e.message,true)}finally{working=false}
 }
 function closeSession(){
+ summaryPanel.clear();$('proofDialog').close();$('nextImss').replaceChildren();
  $('capacitacion')?.remove();
  enrollment?.clear();
  $('team').replaceChildren();$('name').textContent='Centro de operaciones IMSS';
@@ -88,6 +95,7 @@ async function update(){
   const blocked=enrollment?.render(data)===true;
   $('board').classList.toggle('needsRegistration',blocked);
   if(blocked){
+   summaryPanel.clear();$('nextImss').hidden=true;
    $('capacitacion')?.remove();
    guide?.clear();link?.forget();watcher.clear();partial=null;manualId='';$('manual').value='';
    $('name').textContent=data.people[0].name;document.querySelector('#board .tag').textContent='EQUIPO NOVYRA';
@@ -97,6 +105,7 @@ async function update(){
   }
   if(link){await link.restore(folderName());if(gen!==epoch)return}
   $('pilot').hidden=!control;$('station').hidden=control;
+  summaryPanel.render(data);
   if(control)renderAdmin();else renderStation();
   shifts.render(data);
   renderCapacitacion();renderTrials();renderRows();$('stamp').textContent='Actualizado el '+fmt(Date.now());
@@ -118,7 +127,7 @@ async function admin(action,agent,id){
 function renderCapacitacion(){
  $('capacitacion')?.remove();
  const c=model.capacitacion;
- if(!c?.progreso?.length)return;
+ if(!c?.progreso?.length||!control&&c.progreso.every(p=>p.terminadas>=23))return;
  const box=make('section',null,'white'),title=block('title');
  box.id='capacitacion';
  const completa=c.progreso.every(p=>p.asignadas>=23);
@@ -135,7 +144,7 @@ function renderCapacitacion(){
  if(control&&!completa)box.append(button(c.activa?'Pausar capacitación':'Reanudar capacitación','minor',async()=>{
   if(confirm(c.activa?'¿Pausar las nuevas asignaciones de capacitación? Se conservan los folios actuales.':'¿Continuar con las plazas pendientes de las tres asesoras?'))await admin(c.activa?'pausarCapacitacion':'continuarCapacitacion','equipo');
  }));
- $('station').before(box);
+ if(control)$('station').before(box);else $('shifts').after(box);
 }
 function renderAdmin(){
  const {people,items,enabled,limit}=model;
@@ -236,6 +245,7 @@ function folderUI(){
 }
 async function action(id,action){
  await rpc('/folio',{id,action});await update();
+ if(action==='take'&&!guide?.active())$('focus').scrollIntoView({block:'nearest'});
 }
 function openIssue(j){
  if(control||!j?.id||j.id!==current()?.id||refreshing||$('issue').open)return;
@@ -254,7 +264,7 @@ function openIssue(j){
  if(benefit)group('Cerrar y reembolsar',reasons);
  select.onchange=()=>{
   const code=select.value,final=Object.hasOwn(reasons,code);
-  go.disabled=!code;go.className=final?'danger':'primary';
+  evidence.select(code);go.disabled=!code;go.className=final?'danger':'primary';
   go.textContent=final?'Confirmar error y reembolsar':code?'Guardar sin reembolso':'Confirmar';
   impact.className=final?'final':'';
   impact.textContent=final?'Se cerrará el folio '+j.id.slice(0,8)+' por «'+reasons[code]+'». '+benefit+' Confirma solo si el error es definitivo y no hay un PDF pendiente de entrega.':
@@ -267,6 +277,7 @@ function openIssue(j){
   const code=select.value;
   if(!code||!modal.open)return;
   if(j.id!==current()?.id||current()?.claimed!==j.claimed){modal.close();throw Error('El folio cambió. Actualiza la bandeja.')}
+  let proof={};if(code==='ERR_INCONSISTENCIAS'){try{proof={evidence:evidence.confirmed()}}catch(err){$('proofStatus').textContent=err.message;$('proofStatus').scrollIntoView({block:'center'});return}}
   go.disabled=true;modal.close();
   try{
    if(code==='contact'||code==='temporary'){
@@ -274,7 +285,7 @@ function openIssue(j){
    }
    if(!benefit||!Object.hasOwn(reasons,code))throw Error('Motivo de cierre no permitido.');
    say('Confirmando la devolución. No repitas el envío.');
-   const r=await rpc('/error',{id:j.id,claimed:j.claimed,code,confirm:true});
+   const r=await rpc('/error',{id:j.id,claimed:j.claimed,code,confirm:true,...proof});
    if(!r.refunded)throw Error('Devolución sin confirmar. Actualiza la bandeja antes de continuar.');
    say('Folio '+j.id.slice(0,8)+' · '+(r.kind==='saldo'?'Saldo devuelto al cliente.':'Uso restituido al cliente.'));
   }catch(e){
@@ -338,8 +349,30 @@ function cardInputs(j){
  if(waiting)group.append(button('Quitar archivo y volver a elegir','link',()=>{partial=null;renderStation();guide?.sync();guide?.reveal()}));
  return group;
 }
+const masked=(s,n=4)=>s?String(s).slice(0,n)+'••••••••'+String(s).slice(-2):'Protegido';
+function nextJob(){
+ const next=$('nextImss'),items=[...model.items,...(model.trials||[])];
+ next.replaceChildren();next.hidden=!!current();if(next.hidden)return;
+ const j=items.filter(x=>x.id&&x.state==='cola').sort((a,b)=>Number(!!b.extra)-Number(!!a.extra)||a.at-b.at)[0];
+ const stop=model.ritmo?.daily?.[0]?.mode==='break';
+ const intro=block(),title=make('h2',stop?'Descanso en curso':j?'Siguiente solicitud':'Sin solicitudes en cola');
+ intro.append(title);
+ if(j){intro.append(serviceLabel(j),make('small','Folio '+j.id.slice(0,8)+' · '+fmt(j.at)));next.append(intro);
+  if(!stop)next.append(button('Gestionar trámite','primary',()=>action(j.id,'take')));
+ }else{intro.append(make('small','La bandeja se actualiza automáticamente.'));next.append(intro)}
+}
+async function verifyReceipt(j){
+ await update();
+ const found=[...model.items,...(model.trials||[])].find(x=>x.id===j.id);
+ if(found?.state==='listo')return say('Documento entregado correctamente en Novyra.');
+ if(!sameJob(current(),j))return say('El folio cambió. Comprueba su estado en la bandeja.',true);
+ if(watcher.connected()){
+  say('Todavía no hay entrega confirmada. Revisando la carpeta vinculada…');
+  setTimeout(async()=>{if(canScan()&&sameJob(current(),j))try{await watcher.tick();if(sameJob(current(),j)&&canScan())say('Aún sin entrega confirmada. Se revisan automáticamente los PDF nuevos.')}catch{say('Revisa la conexión de la carpeta.',true)}},160);
+ }else say('Todavía no hay un PDF entregado. Adjunta el documento o compártelo desde Android.');
+}
 function renderStation(){
- $('name').textContent=model.people[0].name;folderUI();
+ $('name').textContent=model.people[0].name;folderUI();nextJob();
  const j=current(),panel=$('focus');panel.hidden=!j;panel.replaceChildren();
  if(!j)return;
  const row=block('actions'),steps=block('actions steps'),tools=block('actions');
@@ -361,21 +394,26 @@ function renderStation(){
  }
  const copy=button('Copiar CURP','minor',async()=>{
   try{await navigator.clipboard.writeText(j.curp)}
-  catch{throw Error('No se pudo copiar. Selecciona la CURP y cópiala manualmente.')}
+  catch{throw Error('No se pudo copiar. Permite el acceso al portapapeles y vuelve a intentarlo.')}
   say('CURP copiada.');guide?.copied(j.id);
  });
  copy.dataset.guide='curp';
- row.append(make('code',j.curp),copy);
- if(j.nss)row.append(make('code',j.nss),button('Copiar NSS','minor',async()=>{await navigator.clipboard.writeText(j.nss);say('NSS copiado.')}));
+ row.append(make('code',masked(j.curp)),copy);
+ if(j.nss)row.append(make('code',masked(j.nss,2)),button('Copiar NSS','minor',async()=>{await navigator.clipboard.writeText(j.nss);say('NSS copiado.')}));
  const title=make('h2');title.append(serviceLabel(j),make('small','En atención · Folio '+j.id.slice(0,8)));
  if(j.etapaCap)title.append(make('small','Capacitación · Solicitud real'));
- panel.append(title,row,steps,make('p','El paso 1 abre Llave MX y el paso 2 abre el portal del IMSS. Si se requiere verificar la identidad, debe hacerlo el titular. Nunca solicites contraseñas ni códigos. Si falta información, marca «Requiere al titular».'));
+ const contact=block('protectedData');
+ for(const field of ['Correo electrónico','Teléfono']){const unit=block();unit.append(make('small',field),make('strong','🔒 Protegido'));contact.append(unit)}
+ const state=block('focusTop');state.append(make('span','Solicitud actual','tag'),make('span','Esperando documento','waitDoc'));
+ const commands=block('commands');
+ const guideAction=button('Gestionar trámite','primary',()=>{steps.scrollIntoView({block:'center',behavior:'smooth'});steps.firstElementChild?.focus({preventScroll:true})});
+ commands.append(guideAction,button('Verificar recepción del PDF','verify',()=>verifyReceipt(j)),button('Reportar error','danger',()=>openIssue(j)));
+ panel.append(state,title,row,contact,commands,steps,make('p','El paso 1 abre Llave MX y el paso 2 abre el portal del IMSS. Si se requiere verificar la identidad, debe hacerlo el titular. Nunca solicites contraseñas ni códigos. Si falta información, marca «Requiere al titular».'));
  if(isCard(j))panel.append(cardInputs(j));
  else{
   const attach=button('Adjuntar PDF','primary',()=>pick(j));attach.dataset.guide='pdf';tools.append(attach);
  }
  tools.append(
-   button('Reportar error','danger',()=>openIssue(j)),
    button('Requiere al titular','minor',()=>action(j.id,'contact')),button('Pedir revisión','minor',()=>action(j.id,'review')),button('Devolver a mi cola','link',()=>action(j.id,'release')));
  panel.append(tools);
 }
@@ -383,6 +421,9 @@ function attend(j){
  const b=button('Atender','minor',()=>action(j.id,'take'));
  b.dataset.guide='take';b.dataset.state=j.state;
  return b;
+}
+function proofLink(j,actions){
+ if(control&&j.evidencia)actions.append(button('Ver evidencia','minor',()=>showProof(rpc,j)));
 }
 function renderTrials(){
  const box=$('trials'),jobs=model.trials||[];
@@ -404,6 +445,7 @@ function renderTrials(){
   status.append(badge(j.id?states[j.state]:'Esperando solicitud',j.state));
   if(j.note)status.append(make('small',j.note));
   if(control&&j.id)actions.append(button('Copiar folio','link',async()=>{await navigator.clipboard.writeText(j.id);say('Folio copiado.')}));
+  proofLink(j,actions);
   if(!control&&j.id&&['cola','contacto','revision'].includes(j.state)&&!current())actions.append(attend(j));
   row.append(details,make('span',j.at?fmt(j.at):'Sin asignar'),status,actions);box.append(row);
  }
@@ -446,6 +488,7 @@ function renderRows(){
   state.append(badge(states[j.state],j.state));if(j.note)state.append(make('small',j.note));
   const allowed=['cola','revision','contacto'].includes(j.state);
   if(control){
+   proofLink(j,actions);
    const others=model.people.filter(p=>p.id!==j.assigned&&p.status==='activo'&&(['uno','dos'].includes(p.id)||p.registro));
    if(j.pasarADiafer)actions.append(button('Reasignar a Diafer','minor',()=>transferToDiafer([j])));
    actions.append(button('Copiar folio','link',async()=>{await navigator.clipboard.writeText(j.id);say('Folio completo copiado.')}));
@@ -509,7 +552,7 @@ guard(async()=>{
  else if(control)say('Abre esta sección desde el menú de administración con tu cuenta propietaria.',true);
  else $('login').hidden=false;
 });
-setInterval(()=>{if(!working&&!refreshing&&getToken()&&!$('invitation').open&&!$('issue').open&&!$('share').open)update().catch(()=>say('No se pudo actualizar la bandeja. Revisa la conexión.',true))},30000);
+setInterval(()=>{if(!working&&!refreshing&&getToken()&&!$('proofDialog').open&&!$('invitation').open&&!$('issue').open&&!$('share').open)update().catch(()=>say('No se pudo actualizar la bandeja. Revisa la conexión.',true))},15000);
 if(link){
  const scan=async()=>{
   if(!model||!getToken()||working||refreshing||$('station').hidden)return;
