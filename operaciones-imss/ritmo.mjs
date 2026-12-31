@@ -3,12 +3,28 @@ const clock=t=>t?new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City'
 const span=t=>Math.floor(t/3600000)+' h '+String(Math.floor(t/60000)%60).padStart(2,'0')+' min';
 const modes={off:'Fuera de turno',work:'En turno',wait:'En espera',break:'En descanso'};
 const warn=s=>s.type==='patron'?s.count+' de los últimos '+s.of+' cierres por inconsistencias. Revisa los motivos.':s.type==='folio'?'El folio lleva '+s.minutes+' min en atención. Verifica si necesita ayuda.':'Hay '+s.count+' en cola. Han pasado '+s.minutes+' min sin tomar una solicitud.';
+// La asistencia y el permiso para recibir nuevos folios son estados distintos.
+export function estadoReparto(data){
+ if(data.me!=='uno'||!data.prioridadUno)return null;
+ const {activa}=data.prioridadUno;
+ if(activa===false)return ['Reparto pausado','No recibirás solicitudes nuevas. Un aviso anterior de WhatsApp no cambia este estado.'];
+ if(activa===true)return ['Reparto habilitado','Consulta «Por atender» para ver tus folios. Un aviso de WhatsApp no asigna folios.'];
+ return ['Reparto sin confirmar','Actualiza la bandeja para comprobar el estado.'];
+}
 export function panel({$,control,make,block,button,rpc,update,say}){
  const root=$('rhythm');let previous=null,success=null;
+ let expiry,notice;
+ const forget=()=>{clearTimeout(expiry);notice=null};
+ function stale(){
+  if(!notice)return;
+  notice.className='attn';
+  notice.replaceChildren(make('strong','Reparto sin confirmar. '),make('span','Actualiza la bandeja antes de atender.'));
+ }
  const value=(name,v,cls='')=>{const p=block('statLive '+cls);p.append(make('small',name),make('strong',String(v)));return p};
- const clear=()=>{root.replaceChildren();root.hidden=true;previous=success=null};
+ const clear=()=>{forget();root.replaceChildren();root.hidden=true;previous=success=null};
  const info=(x)=>[x.entry?'Entrada '+clock(x.entry):'Sin entrada registrada',x.exit?'Salida '+clock(x.exit):'', 'En turno '+span(x.work+x.wait),'Descanso '+span(x.rest),'Espera '+span(x.wait)].filter(Boolean).join('   ·   ');
  function render(data){
+  forget();
   if(!data.ritmo)return clear();
   const r=data.ritmo;root.hidden=false;
   const expanded=new Set([...root.querySelectorAll('details[open]')].map(k=>k.id));root.replaceChildren();
@@ -58,6 +74,14 @@ export function panel({$,control,make,block,button,rpc,update,say}){
   status.append(title,cmd);
   const tiles=block('summaryLive');
   tiles.append(value('Solicitudes atendidas',x.closed),value('Documentos entregados',x.docs,'paid'),value('Errores registrados',x.errors,'err'),value('Pago acumulado',x.amount==null?'Solo medición':mx(x.amount),'money'));
+  const current=estadoReparto(data);
+  if(current){
+   notice=block(data.prioridadUno.activa===true?'doneLive':'attn');
+   notice.dataset.reparto='actual';
+   notice.append(make('strong',current[0]+'. '),make('span',current[1]));
+   root.append(notice);
+   expiry=setTimeout(stale,45000);
+  }
   root.append(status,tiles,make('p',info(x),'histText'));
   if(x.mode==='break')root.append(make('p','Descanso en curso. Termínalo para retomar la atención.','attn'));
   for(const sig of x.signals)root.append(make('p',warn(sig),'attn '+sig.type));
@@ -69,5 +93,5 @@ export function panel({$,control,make,block,button,rpc,update,say}){
   }
   root.append(details(x));
  }
- return {render,clear};
+ return {render,clear,stale};
 }

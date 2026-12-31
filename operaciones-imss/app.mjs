@@ -1,4 +1,4 @@
-import {panel} from './ritmo.mjs?v=1';
+import {panel} from './ritmo.mjs?v=2';
 import {evidenceForm,showProof} from './evidencia.mjs?v=1';
 import {vigilar,enlaceCarpeta} from './carpeta.mjs?v=6';
 import {shiftView} from './turnos.mjs?v=4';
@@ -40,6 +40,8 @@ const shifts=shiftView({$,control,make,block,badge,button,guard,rpc,update,say,f
 const enrollment=control?null:registroEquipo({$,make,guard,rpc,update,say,fmt});
 const shared=control?null:compartir({$,guard,say,update,send,current,getToken});
 const summaryPanel=panel({$,control,make,block,button,rpc,update,say});
+window.addEventListener('offline',summaryPanel.stale);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)summaryPanel.stale()});
 const evidence=evidenceForm();
 $('proofClose').onclick=()=>$('proofDialog').close();
 $('board').classList.toggle('advisor',!control);
@@ -111,6 +113,9 @@ async function update(){
   renderCapacitacion();renderTrials();renderRows();$('stamp').textContent='Actualizado el '+fmt(Date.now());
   shared?.check();
   guide?.sync();
+ }catch(e){
+  if(gen===epoch)summaryPanel.stale();
+  throw e;
  }finally{refreshing=false}
 }
 async function admin(action,agent,id){
